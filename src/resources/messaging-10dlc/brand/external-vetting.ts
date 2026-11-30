@@ -10,7 +10,8 @@ import { path } from '../../../internal/utils/path';
  */
 export class ExternalVettingResource extends APIResource {
   /**
-   * Get list of valid external vetting record for a given brand
+   * Get list of external vetting records for a given brand. Only ACTIVE records are
+   * returned unless `vettingStatus` is set.
    *
    * @example
    * ```ts
@@ -20,8 +21,12 @@ export class ExternalVettingResource extends APIResource {
    *   );
    * ```
    */
-  list(brandID: string, options?: RequestOptions): APIPromise<ExternalVettingListResponse> {
-    return this._client.get(path`/10dlc/brand/${brandID}/externalVetting`, options);
+  list(
+    brandID: string,
+    query: ExternalVettingListParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<ExternalVettingListResponse> {
+    return this._client.get(path`/10dlc/brand/${brandID}/externalVetting`, { query, ...options });
   }
 
   /**
@@ -33,7 +38,7 @@ export class ExternalVettingResource extends APIResource {
    *
    * @example
    * ```ts
-   * const externalVetting =
+   * const externalVetting10dlc =
    *   await client.messaging10dlc.brand.externalVetting.order(
    *     'brandId',
    *     { evpId: 'Evpid', vettingClass: 'Vettingclass' },
@@ -44,7 +49,7 @@ export class ExternalVettingResource extends APIResource {
     brandID: string,
     body: ExternalVettingOrderParams,
     options?: RequestOptions,
-  ): APIPromise<ExternalVetting> {
+  ): APIPromise<ExternalVetting10dlc> {
     return this._client.post(path`/10dlc/brand/${brandID}/externalVetting`, { body, ...options });
   }
 
@@ -56,7 +61,7 @@ export class ExternalVettingResource extends APIResource {
    *
    * @example
    * ```ts
-   * const externalVetting =
+   * const externalVetting10dlc =
    *   await client.messaging10dlc.brand.externalVetting.imports(
    *     'brandId',
    *     {
@@ -71,7 +76,7 @@ export class ExternalVettingResource extends APIResource {
     brandID: string,
     body: ExternalVettingImportsParams,
     options?: RequestOptions,
-  ): APIPromise<ExternalVetting> {
+  ): APIPromise<ExternalVetting10dlc> {
     return this._client.put(path`/10dlc/brand/${brandID}/externalVetting`, { body, ...options });
   }
 }
@@ -117,7 +122,73 @@ export interface ExternalVetting {
   vettingToken?: string;
 }
 
+export interface ExternalVetting10dlc {
+  /**
+   * Vetting submission date. This is the date when the vetting request is generated
+   * in ISO 8601 format.
+   */
+  createDate?: string;
+
+  /**
+   * External vetting provider ID for the brand.
+   */
+  evpId?: string;
+
+  /**
+   * Date the vet actually expired, in ISO 8601 format. Null while the record is
+   * active, and can also be null on some expired records.
+   */
+  expirationDate?: string | null;
+
+  /**
+   * Expiry date assigned to the vet by the vetting provider, in ISO 8601 format.
+   * This may differ from the date the vet actually expired (see expirationDate).
+   */
+  validUntil?: string | null;
+
+  /**
+   * Vetting effective date. This is the date when vetting was completed, or the
+   * starting effective date in ISO 8601 format. If this date is missing, then the
+   * vetting was not complete or not valid.
+   */
+  vettedDate?: string;
+
+  /**
+   * Identifies the vetting classification.
+   */
+  vettingClass?: string;
+
+  /**
+   * Unique ID that identifies a vetting transaction performed by a vetting provider.
+   * This ID is provided by the vetting provider at time of vetting.
+   */
+  vettingId?: string;
+
+  /**
+   * Vetting score ranging from 0-100.
+   */
+  vettingScore?: number;
+
+  /**
+   * Status of the vetting record.
+   */
+  vettingStatus?: 'PENDING' | 'UNSCORE' | 'ACTIVE' | 'FAILED' | 'EXPIRED';
+
+  /**
+   * Required by some providers for vetting record confirmation.
+   */
+  vettingToken?: string;
+}
+
 export type ExternalVettingListResponse = Array<ExternalVetting>;
+
+export interface ExternalVettingListParams {
+  /**
+   * Filter vetting records by status. Repeat the parameter to include multiple
+   * statuses, for example `?vettingStatus=ACTIVE&vettingStatus=EXPIRED`.
+   */
+  vettingStatus?: Array<'PENDING' | 'UNSCORE' | 'ACTIVE' | 'FAILED' | 'EXPIRED'>;
+}
 
 export interface ExternalVettingOrderParams {
   /**
@@ -152,7 +223,9 @@ export interface ExternalVettingImportsParams {
 export declare namespace ExternalVettingResource {
   export {
     type ExternalVetting as ExternalVetting,
+    type ExternalVetting10dlc as ExternalVetting10dlc,
     type ExternalVettingListResponse as ExternalVettingListResponse,
+    type ExternalVettingListParams as ExternalVettingListParams,
     type ExternalVettingOrderParams as ExternalVettingOrderParams,
     type ExternalVettingImportsParams as ExternalVettingImportsParams,
   };

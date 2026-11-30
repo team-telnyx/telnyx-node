@@ -113,6 +113,7 @@ describe('resource credentialConnections', () => {
       },
       sip_uri_calling_preference: 'disabled',
       tags: ['tag1', 'tag2'],
+      transfer_caller_id: 'from-transferee',
       webhook_api_version: '1',
       webhook_event_failover_url: 'https://failover.example.com',
       webhook_event_url: 'https://example.com',

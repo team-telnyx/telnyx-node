@@ -24,6 +24,7 @@ import {
   AutorespConfigRetrieveParams,
   AutorespConfigUpdateParams,
   AutorespConfigs,
+  MessagingAutoRespConfigCreateSchema,
 } from './autoresp-configs';
 import { APIPromise } from '../../core/api-promise';
 import { DefaultFlatPagination, type DefaultFlatPaginationParams, PagePromise } from '../../core/pagination';
@@ -1036,6 +1037,7 @@ export declare namespace MessagingProfiles {
     type AutoRespConfig as AutoRespConfig,
     type AutoRespConfigCreate as AutoRespConfigCreate,
     type AutoRespConfigResponse as AutoRespConfigResponse,
+    type MessagingAutoRespConfigCreateSchema as MessagingAutoRespConfigCreateSchema,
     type AutorespConfigListResponse as AutorespConfigListResponse,
     type AutorespConfigDeleteResponse as AutorespConfigDeleteResponse,
     type AutorespConfigListParams as AutorespConfigListParams,

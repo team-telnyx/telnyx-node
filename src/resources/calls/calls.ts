@@ -88,7 +88,6 @@ import {
   ActionUpdateClientStateParams,
   ActionUpdateClientStateResponse,
   Actions,
-  AssemblyAIVoiceSettings,
   AssistantMessage,
   AwsVoiceSettings,
   CallControlCommandResult,
@@ -460,6 +459,17 @@ export interface ConversationRelayEmbeddedConfig {
   dtmf_detection?: boolean;
 
   /**
+   * An opt-in array of outbound WebSocket message streams to subscribe to.
+   * Recognized values are `speaker-events` (sends `agentSpeaking` and
+   * `clientSpeaking` messages) and `tokens-played` (sends `tokensPlayed` messages
+   * carrying the text just played over text-to-speech). When omitted, none of these
+   * messages are sent. Unrecognized values are accepted and ignored. (The TeXML
+   * `<ConversationRelay events="...">` attribute accepts the equivalent
+   * space-separated string, which is normalized to this array.)
+   */
+  events?: Array<string>;
+
+  /**
    * Text played when the relay session starts.
    */
   greeting?: string;
@@ -509,7 +519,10 @@ export interface ConversationRelayEmbeddedConfig {
    * Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
    * `Telnyx` are supported for backward compatibility. For Conversation Relay, use
    * this field with `transcription_engine_config`; the `transcription` object is not
-   * supported.
+   * supported. Any other name is the unique name of a community-registered STT
+   * engine: its key goes in `transcription_engine_config.api_key_ref` and its model,
+   * if any, in `transcription_engine_config.transcription_model` — see
+   * [Community STT engines](/docs/voice/stt/community-engines).
    */
   transcription_engine?:
     | 'Google'
@@ -521,7 +534,8 @@ export interface ConversationRelayEmbeddedConfig {
     | 'Speechmatics'
     | 'Soniox'
     | 'A'
-    | 'B';
+    | 'B'
+    | (string & {});
 
   /**
    * Engine-specific transcription settings for Conversation Relay. This accepts the
@@ -567,8 +581,8 @@ export interface ConversationRelayEmbeddedConfig {
    *   `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`,
    *   `Max`, `TTS2`.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`,
-   *   `s1`. `VoiceId` is a Fish Voice-Library reference ID.
+   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
+   *   `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -596,8 +610,7 @@ export interface ConversationRelayEmbeddedConfig {
     | Shared.ResembleVoiceSettings
     | Shared.InworldVoiceSettings
     | Shared.XaiVoiceSettings
-    | ActionsAPI.SonioxVoiceSettings
-    | ActionsAPI.AssemblyAIVoiceSettings;
+    | ActionsAPI.SonioxVoiceSettings;
 }
 
 /**
@@ -632,9 +645,6 @@ export interface ConversationRelayInterruptionSettings {
   welcome_greeting_interruptible?: ActionsAPI.ConversationRelayInterruptible;
 }
 
-/**
- * Language-specific TTS and transcription settings for Conversation Relay.
- */
 export interface ConversationRelayLanguage {
   /**
    * BCP 47 language tag for this language configuration.
@@ -652,7 +662,11 @@ export interface ConversationRelayLanguage {
    * Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
    * `Telnyx` are supported for backward compatibility. When provided in a
    * Conversation Relay language entry, Telnyx derives `transcription_provider` and
-   * `speech_model` for that language.
+   * `speech_model` for that language. Any other name is the unique name of a
+   * community-registered STT engine: its key goes in
+   * `transcription_engine_config.api_key_ref` and its model, if any, in
+   * `transcription_engine_config.transcription_model` — see
+   * [Community STT engines](/docs/voice/stt/community-engines).
    */
   transcription_engine?:
     | 'Google'
@@ -664,7 +678,8 @@ export interface ConversationRelayLanguage {
     | 'Speechmatics'
     | 'Soniox'
     | 'A'
-    | 'B';
+    | 'B'
+    | (string & {});
 
   /**
    * Engine-specific transcription settings for Conversation Relay. This accepts the
@@ -706,8 +721,7 @@ export interface ConversationRelayLanguage {
     | Shared.ResembleVoiceSettings
     | Shared.InworldVoiceSettings
     | Shared.XaiVoiceSettings
-    | ActionsAPI.SonioxVoiceSettings
-    | ActionsAPI.AssemblyAIVoiceSettings;
+    | ActionsAPI.SonioxVoiceSettings;
 }
 
 export interface CustomSipHeader {
@@ -1080,6 +1094,18 @@ export interface CallDialParams {
   enable_dialogflow?: boolean;
 
   /**
+   * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+   * unexpectedly. A reconnect uses the same `stream_url`, including its query
+   * string, and the same authentication token. Telnyx currently makes up to 4
+   * connection attempts per disconnect, over several seconds. If the connection
+   * can't be restored, Telnyx sends a `streaming.failed` webhook and the call
+   * continues. When `false`, a disconnect ends the stream; if streaming had already
+   * started, Telnyx sends `streaming.stopped` instead of `streaming.failed`. See
+   * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+   */
+  enable_reconnect?: boolean;
+
+  /**
    * The `from_display_name` string to be used as the caller id name (SIP From
    * Display Name) presented to the destination (`to` number). The string should have
    * a maximum of 128 characters, containing only letters, numbers, spaces, and
@@ -1164,6 +1190,16 @@ export interface CallDialParams {
    * is 0 (infinite).
    */
   record_max_length?: number;
+
+  /**
+   * Applies to the recording started with `record`. Silences spoken details of the
+   * given kinds in the recording: `pci` (card number, expiry date, security code),
+   * `pii` (personal details such as names, phone numbers, addresses and other
+   * identifying numbers) and `phi` (health details such as medications, doses and
+   * conditions). Redaction works on English speech only. Redacted recordings are
+   * charged at the Deepgram speech-to-text rate.
+   */
+  record_redaction?: Array<'pci' | 'pii' | 'phi'>;
 
   /**
    * The number of seconds that Telnyx will wait for the recording to be stopped if
@@ -1657,7 +1693,6 @@ export declare namespace Calls {
   export {
     Actions as Actions,
     type AIAssistantJoinParticipant as AIAssistantJoinParticipant,
-    type AssemblyAIVoiceSettings as AssemblyAIVoiceSettings,
     type AssistantMessage as AssistantMessage,
     type AwsVoiceSettings as AwsVoiceSettings,
     type CallControlCommandResult as CallControlCommandResult,

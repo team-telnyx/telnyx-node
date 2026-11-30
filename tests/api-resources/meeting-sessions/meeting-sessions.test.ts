@@ -73,6 +73,8 @@ describe('resource meetingSessions', () => {
       metadata: { foo: 'bar' },
       recording: true,
       recording_export: { bucket: 'meeting-recordings', prefix: 'weekly-planning' },
+      recording_retention: { days: 30 },
+      recording_screenshare_participants: 'overlap',
       recording_view: 'speaker_view',
       speak_on_enter: 'x',
       summarize_on_end: true,
@@ -190,6 +192,34 @@ describe('resource meetingSessions', () => {
   // Mock server tests are disabled
   test.skip('retrieveRecordings', async () => {
     const responsePromise = client.meetingSessions.retrieveRecordings(
+      'mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+    );
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  // Mock server tests are disabled
+  test.skip('retrieveMeeting', async () => {
+    const responsePromise = client.meetingSessions.retrieveMeeting(
+      'mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+    );
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  // Mock server tests are disabled
+  test.skip('deleteTranscript', async () => {
+    const responsePromise = client.meetingSessions.deleteTranscript(
       'mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890',
     );
     const rawResponse = await responsePromise.asResponse();

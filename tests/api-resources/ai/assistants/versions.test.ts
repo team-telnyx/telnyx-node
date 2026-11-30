@@ -200,7 +200,7 @@ describe('resource versions', () => {
                 },
               ],
               language: 'language',
-              model: 'deepgram/flux',
+              model: 'my-whisper-engine/large-v3',
               region: 'region',
               settings: {
                 context: 'context',
@@ -339,7 +339,7 @@ describe('resource versions', () => {
                 },
               ],
               language: 'language',
-              model: 'deepgram/flux',
+              model: 'my-whisper-engine/large-v3',
               region: 'region',
               settings: {
                 context: 'context',
@@ -616,7 +616,7 @@ describe('resource versions', () => {
           },
         ],
         language: 'language',
-        model: 'deepgram/flux',
+        model: 'my-whisper-engine/large-v3',
         region: 'region',
         settings: {
           context: 'context',

@@ -2,7 +2,7 @@
 
 import { APIResource } from '../../core/resource';
 import * as ActionsAPI from './actions';
-import { PhoneNumberWithVoiceSettingsDefaultFlatPagination } from './actions';
+import { NumbersPhoneNumberWithVoiceSettingsDefaultFlatPagination } from './actions';
 import { APIPromise } from '../../core/api-promise';
 import { DefaultFlatPagination, type DefaultFlatPaginationParams, PagePromise } from '../../core/pagination';
 import { RequestOptions } from '../../internal/request-options';
@@ -20,7 +20,7 @@ export class Voice extends APIResource {
    * @example
    * ```ts
    * // Automatically fetches more pages as needed.
-   * for await (const phoneNumberWithVoiceSettings of client.phoneNumbers.voice.list()) {
+   * for await (const numbersPhoneNumberWithVoiceSettings of client.phoneNumbers.voice.list()) {
    *   // ...
    * }
    * ```
@@ -28,10 +28,13 @@ export class Voice extends APIResource {
   list(
     query: VoiceListParams | null | undefined = {},
     options?: RequestOptions,
-  ): PagePromise<PhoneNumberWithVoiceSettingsDefaultFlatPagination, ActionsAPI.PhoneNumberWithVoiceSettings> {
+  ): PagePromise<
+    NumbersPhoneNumberWithVoiceSettingsDefaultFlatPagination,
+    ActionsAPI.NumbersPhoneNumberWithVoiceSettings
+  > {
     return this._client.getAPIList(
       '/phone_numbers/voice',
-      DefaultFlatPagination<ActionsAPI.PhoneNumberWithVoiceSettings>,
+      DefaultFlatPagination<ActionsAPI.NumbersPhoneNumberWithVoiceSettings>,
       { query, ...options },
     );
   }
@@ -154,6 +157,66 @@ export interface MediaFeatures {
   t38_fax_gateway_enabled?: boolean;
 }
 
+export interface NumbersUpdatePhoneNumberVoiceSettingsRequest {
+  /**
+   * The call forwarding settings for a phone number.
+   */
+  call_forwarding?: CallForwarding;
+
+  /**
+   * The call recording settings for a phone number.
+   */
+  call_recording?: CallRecording;
+
+  /**
+   * Enables inbound caller name lookup for calls to this phone number. Turning
+   * lookup off retains the saved lookup tier.
+   */
+  caller_id_name_enabled?: boolean;
+
+  /**
+   * The inbound caller name lookup tier. The initial tier is `standard`. This
+   * setting applies when `caller_id_name_enabled` is true. Omit this field to keep
+   * the saved tier.
+   */
+  caller_id_name_lookup_tier?: 'standard' | 'enhanced';
+
+  /**
+   * The CNAM listing settings for a phone number.
+   */
+  cnam_listing?: CnamListing;
+
+  /**
+   * The inbound_call_screening setting is a phone number configuration option
+   * variable that allows users to configure their settings to block or flag
+   * fraudulent calls. It can be set to disabled, reject_calls, or flag_calls. This
+   * feature has an additional per-number monthly cost associated with it.
+   */
+  inbound_call_screening?: 'disabled' | 'reject_calls' | 'flag_calls';
+
+  /**
+   * The media features settings for a phone number.
+   */
+  media_features?: MediaFeatures;
+
+  /**
+   * Controls whether a tech prefix is enabled for this phone number.
+   */
+  tech_prefix_enabled?: boolean;
+
+  /**
+   * This field allows you to rewrite the destination number of an inbound call
+   * before the call is routed to you. The value of this field may be any
+   * alphanumeric value, and the value will replace the number originally dialed.
+   */
+  translated_number?: string;
+
+  /**
+   * Controls whether a number is billed per minute or uses your concurrent channels.
+   */
+  usage_payment_method?: 'pay-per-minute' | 'channel';
+}
+
 export interface UpdateVoiceSettings {
   /**
    * The call forwarding settings for a phone number.
@@ -207,11 +270,11 @@ export interface UpdateVoiceSettings {
 }
 
 export interface VoiceRetrieveResponse {
-  data?: ActionsAPI.PhoneNumberWithVoiceSettings;
+  data?: ActionsAPI.NumbersPhoneNumberWithVoiceSettings;
 }
 
 export interface VoiceUpdateResponse {
-  data?: ActionsAPI.PhoneNumberWithVoiceSettings;
+  data?: ActionsAPI.NumbersPhoneNumberWithVoiceSettings;
 }
 
 export interface VoiceListParams extends DefaultFlatPaginationParams {
@@ -283,9 +346,17 @@ export interface VoiceUpdateParams {
   call_recording?: CallRecording;
 
   /**
-   * Controls whether the caller ID name is enabled for this phone number.
+   * Enables inbound caller name lookup for calls to this phone number. Turning
+   * lookup off retains the saved lookup tier.
    */
   caller_id_name_enabled?: boolean;
+
+  /**
+   * The inbound caller name lookup tier. The initial tier is `standard`. This
+   * setting applies when `caller_id_name_enabled` is true. Omit this field to keep
+   * the saved tier.
+   */
+  caller_id_name_lookup_tier?: 'standard' | 'enhanced';
 
   /**
    * The CNAM listing settings for a phone number.
@@ -329,6 +400,7 @@ export declare namespace Voice {
     type CallRecording as CallRecording,
     type CnamListing as CnamListing,
     type MediaFeatures as MediaFeatures,
+    type NumbersUpdatePhoneNumberVoiceSettingsRequest as NumbersUpdatePhoneNumberVoiceSettingsRequest,
     type UpdateVoiceSettings as UpdateVoiceSettings,
     type VoiceRetrieveResponse as VoiceRetrieveResponse,
     type VoiceUpdateResponse as VoiceUpdateResponse,
@@ -337,4 +409,4 @@ export declare namespace Voice {
   };
 }
 
-export { type PhoneNumberWithVoiceSettingsDefaultFlatPagination };
+export { type NumbersPhoneNumberWithVoiceSettingsDefaultFlatPagination };

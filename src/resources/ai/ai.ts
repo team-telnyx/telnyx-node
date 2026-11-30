@@ -1,6 +1,7 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../../core/resource';
+import * as AIAPI from './ai';
 import * as AudioAPI from './audio';
 import {
   Audio,
@@ -43,6 +44,7 @@ import {
   McpServerUpdateParams,
   McpServers,
   McpServersDefaultFlatPaginationTopLevelArray,
+  McpStoreFieldMapping,
 } from './mcp-servers';
 import * as ToolsAPI from './tools';
 import {
@@ -172,8 +174,6 @@ import {
   EmbeddingURLParams,
   Embeddings,
 } from './embeddings/embeddings';
-import * as FineTuningAPI from './fine-tuning/fine-tuning';
-import { FineTuning } from './fine-tuning/fine-tuning';
 import * as IntegrationsAPI from './integrations/integrations';
 import { Integration, IntegrationListResponse, Integrations } from './integrations/integrations';
 import * as KnowledgeAPI from './knowledge/knowledge';
@@ -196,6 +196,27 @@ import {
 } from './missions/missions';
 import * as OpenAIAPI from './openai/openai';
 import { OpenAI, OpenAICreateResponseParams, OpenAICreateResponseResponse } from './openai/openai';
+import * as SandboxesAPI from './sandboxes/sandboxes';
+import {
+  GPUSpec,
+  ImageSpec,
+  LogStream,
+  ReadinessProbe,
+  Sandbox,
+  SandboxCreateParams,
+  SandboxListParams,
+  SandboxRespData,
+  SandboxRetrieveLogsParams,
+  SandboxRetrieveLogsResponse,
+  SandboxRetrieveMetricsParams,
+  SandboxRetrieveMetricsResponse,
+  SandboxRetrieveWaitParams,
+  SandboxState,
+  SandboxTerminateParams,
+  SandboxUpdateParams,
+  Sandboxes,
+  SandboxesDefaultFlatPagination,
+} from './sandboxes/sandboxes';
 import * as TestsAPI from './tests/tests';
 import { Tests } from './tests/tests';
 import * as TypesafeAPI from './typesafe/typesafe';
@@ -213,7 +234,6 @@ export class AI extends APIResource {
   collections: CollectionsAPI.Collections = new CollectionsAPI.Collections(this._client);
   conversations: ConversationsAPI.Conversations = new ConversationsAPI.Conversations(this._client);
   embeddings: EmbeddingsAPI.Embeddings = new EmbeddingsAPI.Embeddings(this._client);
-  fineTuning: FineTuningAPI.FineTuning = new FineTuningAPI.FineTuning(this._client);
   integrations: IntegrationsAPI.Integrations = new IntegrationsAPI.Integrations(this._client);
   mcpServers: McpServersAPI.McpServers = new McpServersAPI.McpServers(this._client);
   missions: MissionsAPI.Missions = new MissionsAPI.Missions(this._client);
@@ -225,6 +245,7 @@ export class AI extends APIResource {
   memory: MemoryAPI.Memory = new MemoryAPI.Memory(this._client);
   avatars: AvatarsAPI.Avatars = new AvatarsAPI.Avatars(this._client);
   tests: TestsAPI.Tests = new TestsAPI.Tests(this._client);
+  sandboxes: SandboxesAPI.Sandboxes = new SandboxesAPI.Sandboxes(this._client);
 
   /**
    * Generate a summary of a file's contents.
@@ -334,10 +355,65 @@ export class AI extends APIResource {
       { query, ...options },
     );
   }
+
+  /**
+   * Tells you whether Sandboxes is enabled for your organization. During the
+   * invite-only preview, only enabled organizations can use the other Sandboxes
+   * endpoints; for any other organization they answer
+   * `403 sandboxes_not_whitelisted`. This endpoint answers `200` either way.
+   *
+   * `whitelisted: true` doesn't override the other checks: account verification,
+   * quotas, and `sandboxes_disabled` or `sandbox_creation_paused` still apply.
+   *
+   * @example
+   * ```ts
+   * const response = await client.ai.retrieveSandboxAccess();
+   * ```
+   */
+  retrieveSandboxAccess(options?: RequestOptions): APIPromise<AIRetrieveSandboxAccessResponse> {
+    return this._client.get('/ai/sandbox-access', options);
+  }
+
+  /**
+   * Lists the GPU types you can rent: each with its GPU count per node, the CPU,
+   * memory and disk a sandbox of that type gets per GPU, and prices.
+   *
+   * A sandbox's `gpu.count` must be one of the type's `allowed_counts`. Currently
+   * each type lists exactly one, its node's GPU count, so a sandbox rents the whole
+   * node; read the count from this list rather than hard-coding it. A sandbox's CPU,
+   * memory and disk are the type's per-GPU defaults × its GPU count. Requesting a
+   * type or count that isn't listed fails with `resources_not_allowed`.
+   *
+   * @example
+   * ```ts
+   * const response = await client.ai.retrieveSandboxGPUTypes();
+   * ```
+   */
+  retrieveSandboxGPUTypes(
+    query: AIRetrieveSandboxGPUTypesParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<AIRetrieveSandboxGPUTypesResponse> {
+    return this._client.get('/ai/sandbox-gpu-types', { query, ...options });
+  }
 }
 
 export type AIRetrieveConversationHistoriesResponsesDefaultFlatPagination =
   DefaultFlatPagination<AIRetrieveConversationHistoriesResponse>;
+
+/**
+ * A whole-number resource per GPU.
+ */
+export interface IntRange {
+  /**
+   * Per GPU: what a sandbox of this type gets, multiplied by its GPU count.
+   */
+  default: number;
+
+  /**
+   * Equal to `default`.
+   */
+  max: number;
+}
 
 /**
  * Metadata for a model available on Telnyx Inference. Returned by
@@ -407,8 +483,8 @@ export interface ModelMetadata {
   base_model?: string | null;
 
   /**
-   * Whether the model is in beta. New Telnyx-hosted models launch with `beta: true`;
-   * the label is removed once the model is established.
+   * Whether the model is in preview. New Telnyx-hosted models launch in preview; the
+   * label is removed once the model is established.
    */
   beta?: boolean;
 
@@ -418,8 +494,8 @@ export interface ModelMetadata {
   description?: string | null;
 
   /**
-   * Whether the model can be used as a base for a fine-tuning job via
-   * `POST /v2/ai/fine_tuning/jobs`.
+   * Whether the model can be used as a base for fine-tuning. Fine-tuning jobs are no
+   * longer served by the Telnyx API.
    */
   is_fine_tunable?: boolean;
 
@@ -493,6 +569,31 @@ export interface ModelsResponse {
 }
 
 /**
+ * Pagination metadata for page-number lists (`page[number]` / `page[size]`).
+ */
+export interface SandboxesMeta {
+  /**
+   * The page returned (1-based).
+   */
+  page_number: number;
+
+  /**
+   * Items per page.
+   */
+  page_size: number;
+
+  /**
+   * Number of pages.
+   */
+  total_pages: number;
+
+  /**
+   * Number of items across all pages.
+   */
+  total_results: number;
+}
+
+/**
  * A single search result representing one chunk of a conversation history record.
  * Records are split into chunks of up to 480 tokens with 64-token overlap at
  * ingestion time.
@@ -560,6 +661,126 @@ export interface AIRetrieveConversationHistoriesResponse {
    * filter[field]=value query parameters.
    */
   metadata?: { [key: string]: unknown };
+}
+
+export interface AIRetrieveSandboxAccessResponse {
+  /**
+   * Whether Sandboxes is enabled for your organization.
+   */
+  data: AIRetrieveSandboxAccessResponse.Data;
+}
+
+export namespace AIRetrieveSandboxAccessResponse {
+  /**
+   * Whether Sandboxes is enabled for your organization.
+   */
+  export interface Data {
+    /**
+     * `true` when Sandboxes is enabled for your organization. Account verification,
+     * quotas and disabling (`sandboxes_disabled`, `sandbox_creation_paused`) still
+     * apply.
+     */
+    whitelisted: boolean;
+  }
+}
+
+export interface AIRetrieveSandboxGPUTypesResponse {
+  data: Array<AIRetrieveSandboxGPUTypesResponse.Data>;
+
+  /**
+   * Pagination metadata for page-number lists (`page[number]` / `page[size]`).
+   */
+  meta: SandboxesMeta;
+}
+
+export namespace AIRetrieveSandboxGPUTypesResponse {
+  /**
+   * A GPU type you can rent; only types you can rent now are listed. Currently a
+   * sandbox of this type gets a whole node.
+   */
+  export interface Data {
+    /**
+     * The GPU counts that can be requested as `gpu.count`. Currently each type lists
+     * exactly one, its node's GPU count, so a sandbox rents the whole node. Read
+     * `gpu.count` from this list rather than hard-coding it.
+     */
+    allowed_counts: Array<number>;
+
+    /**
+     * CPU cores per GPU: a sandbox of this type gets `default` × its GPU count.
+     */
+    cpu: Data.CPU;
+
+    /**
+     * Size in GiB of `/data`, the sandbox's own disk, per GPU: a sandbox of this type
+     * gets `default` × its GPU count.
+     */
+    disk_gib: AIAPI.IntRange;
+
+    /**
+     * Memory in MiB per GPU: a sandbox of this type gets `default` × its GPU count.
+     */
+    memory_mib: AIAPI.IntRange;
+
+    /**
+     * Prices, billed per second while running; `null` until published.
+     */
+    prices: Array<Data.Price> | null;
+
+    /**
+     * Limit in GiB of the root filesystem: the image plus everything written outside
+     * `/data`. It's for the whole sandbox, whatever its GPU count. Going past it ends
+     * the sandbox with `disk_limit_exceeded`.
+     */
+    root_disk_gib: number;
+
+    /**
+     * GPU type, e.g. `B300`. Pass it as `gpu.type`.
+     */
+    type: string;
+  }
+
+  export namespace Data {
+    /**
+     * CPU cores per GPU: a sandbox of this type gets `default` × its GPU count.
+     */
+    export interface CPU {
+      /**
+       * Per GPU: what a sandbox of this type gets, multiplied by its GPU count.
+       */
+      default: number;
+
+      /**
+       * Equal to `default`.
+       */
+      max: number;
+    }
+
+    /**
+     * One billed unit.
+     */
+    export interface Price {
+      /**
+       * Price per unit, as a decimal string.
+       */
+      amount: string;
+
+      /**
+       * ISO 4217 currency code, e.g. `USD`.
+       */
+      currency: string;
+
+      /**
+       * Billing SKU, e.g. `sandbox.node.b300`.
+       */
+      sku: string;
+
+      /**
+       * Billing unit, e.g. `node-second`.
+       */
+      unit: string;
+    }
+  }
 }
 
 export interface AISummarizeResponse {
@@ -668,6 +889,18 @@ export interface AIRetrieveConversationHistoriesParams extends DefaultFlatPagina
   region?: 'USA' | 'DEU' | 'AUS' | 'UAE';
 }
 
+export interface AIRetrieveSandboxGPUTypesParams {
+  /**
+   * Page number (1-based).
+   */
+  'page[number]'?: number;
+
+  /**
+   * Number of items per page (max 100).
+   */
+  'page[size]'?: number;
+}
+
 AI.Assistants = Assistants;
 AI.Audio = Audio;
 AI.Chat = Chat;
@@ -675,7 +908,6 @@ AI.Clusters = Clusters;
 AI.Collections = Collections;
 AI.Conversations = Conversations;
 AI.Embeddings = Embeddings;
-AI.FineTuning = FineTuning;
 AI.Integrations = Integrations;
 AI.McpServers = McpServers;
 AI.Missions = Missions;
@@ -687,16 +919,22 @@ AI.Typesafe = Typesafe;
 AI.Memory = Memory;
 AI.Avatars = Avatars;
 AI.Tests = Tests;
+AI.Sandboxes = Sandboxes;
 
 export declare namespace AI {
   export {
+    type IntRange as IntRange,
     type ModelMetadata as ModelMetadata,
     type ModelsResponse as ModelsResponse,
+    type SandboxesMeta as SandboxesMeta,
     type AIRetrieveConversationHistoriesResponse as AIRetrieveConversationHistoriesResponse,
+    type AIRetrieveSandboxAccessResponse as AIRetrieveSandboxAccessResponse,
+    type AIRetrieveSandboxGPUTypesResponse as AIRetrieveSandboxGPUTypesResponse,
     type AISummarizeResponse as AISummarizeResponse,
     type AIRetrieveConversationHistoriesResponsesDefaultFlatPagination as AIRetrieveConversationHistoriesResponsesDefaultFlatPagination,
     type AISummarizeParams as AISummarizeParams,
     type AIRetrieveConversationHistoriesParams as AIRetrieveConversationHistoriesParams,
+    type AIRetrieveSandboxGPUTypesParams as AIRetrieveSandboxGPUTypesParams,
   };
 
   export {
@@ -835,8 +1073,6 @@ export declare namespace AI {
     type EmbeddingURLParams as EmbeddingURLParams,
   };
 
-  export { FineTuning as FineTuning };
-
   export {
     Integrations as Integrations,
     type Integration as Integration,
@@ -846,6 +1082,7 @@ export declare namespace AI {
   export {
     McpServers as McpServers,
     type McpServer as McpServer,
+    type McpStoreFieldMapping as McpStoreFieldMapping,
     type McpServersDefaultFlatPaginationTopLevelArray as McpServersDefaultFlatPaginationTopLevelArray,
     type McpServerListParams as McpServerListParams,
     type McpServerCreateParams as McpServerCreateParams,
@@ -905,4 +1142,25 @@ export declare namespace AI {
   };
 
   export { Tests as Tests };
+
+  export {
+    Sandboxes as Sandboxes,
+    type GPUSpec as GPUSpec,
+    type ImageSpec as ImageSpec,
+    type LogStream as LogStream,
+    type ReadinessProbe as ReadinessProbe,
+    type Sandbox as Sandbox,
+    type SandboxRespData as SandboxRespData,
+    type SandboxState as SandboxState,
+    type SandboxRetrieveLogsResponse as SandboxRetrieveLogsResponse,
+    type SandboxRetrieveMetricsResponse as SandboxRetrieveMetricsResponse,
+    type SandboxesDefaultFlatPagination as SandboxesDefaultFlatPagination,
+    type SandboxListParams as SandboxListParams,
+    type SandboxCreateParams as SandboxCreateParams,
+    type SandboxUpdateParams as SandboxUpdateParams,
+    type SandboxRetrieveLogsParams as SandboxRetrieveLogsParams,
+    type SandboxRetrieveMetricsParams as SandboxRetrieveMetricsParams,
+    type SandboxTerminateParams as SandboxTerminateParams,
+    type SandboxRetrieveWaitParams as SandboxRetrieveWaitParams,
+  };
 }

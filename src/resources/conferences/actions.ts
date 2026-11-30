@@ -709,6 +709,15 @@ export interface ActionRecordStartParams {
   play_beep?: boolean;
 
   /**
+   * Silences spoken details of the given kinds in the recording: `pci` (card number,
+   * expiry date, security code), `pii` (personal details such as names, phone
+   * numbers, addresses and other identifying numbers) and `phi` (health details such
+   * as medications, doses and conditions). Redaction works on English speech only.
+   * Redacted recordings are charged at the Deepgram speech-to-text rate.
+   */
+  redaction?: Array<'pci' | 'pii' | 'phi'>;
+
+  /**
    * Region where the conference data is located. Defaults to the region defined in
    * user's data locality settings (Europe or US).
    */
@@ -796,8 +805,8 @@ export interface ActionSpeakParams {
    *   `Max`, `TTS2`. Use `voice_settings` to configure `delivery_mode` (`STABLE`,
    *   `BALANCED`, `CREATIVE`), supported by `TTS2` only.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`,
-   *   `s1`. `VoiceId` is a Fish Voice-Library reference ID.
+   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
+   *   `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -888,8 +897,7 @@ export interface ActionSpeakParams {
     | Shared.ResembleVoiceSettings
     | Shared.InworldVoiceSettings
     | Shared.XaiVoiceSettings
-    | ActionsAPI.SonioxVoiceSettings
-    | ActionsAPI.AssemblyAIVoiceSettings;
+    | ActionsAPI.SonioxVoiceSettings;
 }
 
 export interface ActionStopParams {

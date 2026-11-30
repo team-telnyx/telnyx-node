@@ -28,8 +28,10 @@ export interface NumberLookupRetrieveResponse {
 export namespace NumberLookupRetrieveResponse {
   export interface Data {
     /**
-     * Identity information for the phone number's owner, including name and postal
-     * address. Populated when `type=caller-identity` is requested.
+     * Identity information for the phone number's owner — name and postal address plus
+     * additional identity, line, and demographic detail. Populated when
+     * `type=caller-identity` is requested. Person-only fields (name parts,
+     * demographics) are null for a business.
      */
     caller_identity?: Data.CallerIdentity;
 
@@ -85,14 +87,27 @@ export namespace NumberLookupRetrieveResponse {
 
   export namespace Data {
     /**
-     * Identity information for the phone number's owner, including name and postal
-     * address. Populated when `type=caller-identity` is requested.
+     * Identity information for the phone number's owner — name and postal address plus
+     * additional identity, line, and demographic detail. Populated when
+     * `type=caller-identity` is requested. Person-only fields (name parts,
+     * demographics) are null for a business.
      */
     export interface CallerIdentity {
       /**
        * Postal address associated with the phone number's owner.
        */
       address?: CallerIdentity.Address;
+
+      /**
+       * Other names associated with the owner, de-duplicated. Null when not available.
+       */
+      alternate_names?: Array<string> | null;
+
+      /**
+       * The identity data source's view of the carrier. May differ from the LRN-derived
+       * carrier data. Null when not available.
+       */
+      carrier?: string | null;
 
       /**
        * How strongly the phone number is linked to the returned name, on a scale of 50
@@ -104,15 +119,105 @@ export namespace NumberLookupRetrieveResponse {
       confidence_score?: number | null;
 
       /**
+       * The number's country calling (dial) code. Null when not available.
+       */
+      country_calling_code?: string | null;
+
+      /**
+       * Demographic detail for a person owner. Present on a successful lookup; its
+       * fields are null for a business.
+       */
+      demographics?: CallerIdentity.Demographics | null;
+
+      /**
+       * Approximate date the owner was first associated with this phone number, if
+       * available. Null when not available.
+       */
+      entity_linked_since?: string | null;
+
+      /**
+       * Whether the number's owner is a `person` or a `business`. Null when not
+       * available.
+       */
+      entity_type?: 'person' | 'business' | null;
+
+      /**
        * A lookup-specific error code if the identity could not be resolved; otherwise
        * null.
        */
       error_code?: string | null;
 
       /**
+       * Owner's first name. Returned for a person; null for a business.
+       */
+      first_name?: string | null;
+
+      /**
+       * Industries associated with a business owner. Empty array when none; null on a
+       * failed lookup.
+       */
+      industry?: Array<string> | null;
+
+      /**
+       * Whether the line is commercial (a business indicator). Null when not available.
+       */
+      is_commercial?: boolean | null;
+
+      /**
+       * Whether the line is prepaid. Null when not available.
+       */
+      is_prepaid?: boolean | null;
+
+      /**
+       * The identity data source's view of whether the number is valid. May differ from
+       * the top-level `valid_number`, which comes from LRN data. Null when not
+       * available.
+       */
+      is_valid?: boolean | null;
+
+      /**
+       * Owner's last name. Returned for a person; null for a business.
+       */
+      last_name?: string | null;
+
+      /**
+       * The identity data source's view of the line type, at finer granularity than
+       * `portability.line_type`. May disagree with `portability.*`, which comes from LRN
+       * data. Null when not available.
+       */
+      line_type?:
+        | 'landline'
+        | 'mobile'
+        | 'fixed_voip'
+        | 'non_fixed_voip'
+        | 'premium'
+        | 'toll_free'
+        | 'voicemail'
+        | 'other'
+        | null;
+
+      /**
+       * Owner's middle name. Returned for a person; null for a business.
+       */
+      middle_name?: string | null;
+
+      /**
        * The name associated with the phone number.
        */
       name?: string | null;
+
+      /**
+       * The looked-up phone number, echoed back for request/response verification.
+       */
+      phone_number?: string | null;
+
+      /**
+       * Warnings about the request, as Telnyx-owned codes. Null or empty when there are
+       * none.
+       */
+      warnings?: Array<
+        'invalid_input' | 'missing_input' | 'international_not_authorized' | 'not_available'
+      > | null;
     }
 
     export namespace CallerIdentity {
@@ -129,6 +234,29 @@ export namespace NumberLookupRetrieveResponse {
          * Two-letter ISO 3166-1 country code.
          */
         country_code?: string | null;
+
+        /**
+         * Delivery-point classification of the address, for example `SingleUnit`,
+         * `MultiUnit`, `POBox`, or `PartialAddress`. Null when not available.
+         */
+        delivery_point?: string | null;
+
+        /**
+         * Approximate date the owner was first associated with this address, if available.
+         * Null when not available.
+         */
+        entity_linked_since?: string | null;
+
+        /**
+         * Whether the address is currently active for the owner. Null when not available.
+         */
+        is_active?: boolean | null;
+
+        /**
+         * Classification of the address, for example `Address` or `ZipPlus4`. Null when
+         * not available.
+         */
+        location_type?: string | null;
 
         /**
          * Postal or ZIP code.
@@ -154,6 +282,23 @@ export namespace NumberLookupRetrieveResponse {
          * ZIP+4 extension, if available.
          */
         zip4?: string | null;
+      }
+
+      /**
+       * Demographic detail for a person owner. Present on a successful lookup; its
+       * fields are null for a business.
+       */
+      export interface Demographics {
+        /**
+         * Owner's approximate age range. Null for a business or when not available.
+         */
+        age_range?: string | null;
+
+        /**
+         * Owner's gender as provided by the identity data source. Null for a business or
+         * when not available.
+         */
+        gender?: string | null;
       }
     }
 

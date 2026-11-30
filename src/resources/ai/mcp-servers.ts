@@ -126,6 +126,35 @@ export interface McpServer {
   allowed_tools?: Array<string> | null;
 
   api_key_ref?: string | null;
+
+  /**
+   * Store fields of this server's tool results as dynamic variables, like a webhook
+   * tool's `store_fields_as_variables`. Each entry names the MCP tool, the dynamic
+   * variable, and a dot-separated path into the tool's JSON result (read from its
+   * text content). A missing path or a non-JSON result leaves the variable unset;
+   * the tool result the assistant receives is unchanged. Variable names starting
+   * with `telnyx_` are reserved. Applies to voice conversations.
+   */
+  store_fields_as_variables?: Array<McpStoreFieldMapping> | null;
+}
+
+export interface McpStoreFieldMapping {
+  /**
+   * Dynamic variable to store the value in. Letters, digits, `.`, `_` and `-` only;
+   * must not start with `telnyx_`.
+   */
+  name: string;
+
+  /**
+   * Name of the MCP tool whose result the field is read from.
+   */
+  tool_name: string;
+
+  /**
+   * Dot-separated path into the tool's JSON result. A numeric segment indexes an
+   * array, e.g. `orders.0.id`.
+   */
+  value_path: string;
 }
 
 export interface McpServerListParams extends DefaultFlatPaginationTopLevelArrayParams {
@@ -167,6 +196,16 @@ export interface McpServerCreateParams {
   api_key_ref?: string | null;
 
   /**
+   * Body param: Store fields of this server's tool results as dynamic variables,
+   * like a webhook tool's `store_fields_as_variables`. Each entry names the MCP
+   * tool, the dynamic variable, and a dot-separated path into the tool's JSON result
+   * (read from its text content). A missing path or a non-JSON result leaves the
+   * variable unset; the tool result the assistant receives is unchanged. Variable
+   * names starting with `telnyx_` are reserved. Applies to voice conversations.
+   */
+  store_fields_as_variables?: Array<McpStoreFieldMapping> | null;
+
+  /**
    * Header param: Optional opaque, unquoted key for safely retrying the same logical
    * request. Keys must contain 1 to 255 letters, numbers, hyphens, or underscores.
    * Generate a unique UUID v4 for each operation and reuse it only when retrying
@@ -190,6 +229,16 @@ export interface McpServerUpdateParams {
 
   name?: string;
 
+  /**
+   * Store fields of this server's tool results as dynamic variables, like a webhook
+   * tool's `store_fields_as_variables`. Each entry names the MCP tool, the dynamic
+   * variable, and a dot-separated path into the tool's JSON result (read from its
+   * text content). A missing path or a non-JSON result leaves the variable unset;
+   * the tool result the assistant receives is unchanged. Variable names starting
+   * with `telnyx_` are reserved. Applies to voice conversations.
+   */
+  store_fields_as_variables?: Array<McpStoreFieldMapping> | null;
+
   type?: string;
 
   url?: string;
@@ -198,6 +247,7 @@ export interface McpServerUpdateParams {
 export declare namespace McpServers {
   export {
     type McpServer as McpServer,
+    type McpStoreFieldMapping as McpStoreFieldMapping,
     type McpServersDefaultFlatPaginationTopLevelArray as McpServersDefaultFlatPaginationTopLevelArray,
     type McpServerListParams as McpServerListParams,
     type McpServerCreateParams as McpServerCreateParams,

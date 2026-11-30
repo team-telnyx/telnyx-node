@@ -10,6 +10,7 @@ import {
   ActionVerifyOwnershipParams,
   ActionVerifyOwnershipResponse,
   Actions,
+  NumbersPhoneNumberWithVoiceSettings,
   PhoneNumberWithVoiceSettings,
 } from './actions';
 import * as CsvDownloadsAPI from './csv-downloads';
@@ -53,6 +54,7 @@ import {
   CallRecording,
   CnamListing,
   MediaFeatures,
+  NumbersUpdatePhoneNumberVoiceSettingsRequest,
   UpdateVoiceSettings,
   Voice,
   VoiceListParams,
@@ -1328,6 +1330,7 @@ export declare namespace PhoneNumbers {
 
   export {
     Actions as Actions,
+    type NumbersPhoneNumberWithVoiceSettings as NumbersPhoneNumberWithVoiceSettings,
     type PhoneNumberWithVoiceSettings as PhoneNumberWithVoiceSettings,
     type ActionChangeBundleStatusResponse as ActionChangeBundleStatusResponse,
     type ActionEnableEmergencyResponse as ActionEnableEmergencyResponse,
@@ -1378,6 +1381,7 @@ export declare namespace PhoneNumbers {
     type CallRecording as CallRecording,
     type CnamListing as CnamListing,
     type MediaFeatures as MediaFeatures,
+    type NumbersUpdatePhoneNumberVoiceSettingsRequest as NumbersUpdatePhoneNumberVoiceSettingsRequest,
     type UpdateVoiceSettings as UpdateVoiceSettings,
     type VoiceRetrieveResponse as VoiceRetrieveResponse,
     type VoiceUpdateResponse as VoiceUpdateResponse,

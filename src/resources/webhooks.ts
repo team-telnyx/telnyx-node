@@ -1955,7 +1955,8 @@ export namespace CallRecordingError {
       | 'Failed to authorize with storage using custom credentials'
       | 'Invalid credentials json'
       | 'Unsupported backend'
-      | 'Internal server error';
+      | 'Internal server error'
+      | 'Recording redaction failed, so the recording was not saved.';
   }
 }
 
@@ -2710,7 +2711,16 @@ export namespace CallStreamingFailed {
     connection_id?: string;
 
     /**
-     * A short description explaning why the media streaming failed.
+     * Why the stream failed. Known values: `connection_failed` (Telnyx couldn't open
+     * the first connection to `stream_url`), `disconnected` (the connection dropped
+     * and couldn't be restored), `disconnected_no_reconnect` (the connection closed
+     * before streaming started and wasn't reconnected), and
+     * `rtp_streaming_create_failed:` followed by details (bidirectional RTP streaming
+     * couldn't be set up). Streams that process the call audio, such as Dialogflow or
+     * translation streams, can also report `unsupported_codec`,
+     * `unsupported_sampling`, `stt_error`, `tts_error`, and
+     * `max_translation_failures`. New values may be added. See
+     * [Stream failures](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#stream-failures).
      */
     failure_reason?: string;
 
@@ -3991,7 +4001,8 @@ export namespace FaxFailed {
 
       /**
        * Customer-facing cause of the fax failure. Mapped from the more granular
-       * `internal_failure_reason`.
+       * `internal_failure_reason`. For the possible values, see
+       * [Possible failure reasons](https://developers.telnyx.com/docs/programmable-fax/send-a-fax-api#possible-failure-reasons).
        */
       failure_reason?: string;
 
@@ -6946,6 +6957,99 @@ export namespace NumberReputationNumberRemovedWebhookEvent {
   }
 }
 
+export interface RecordingDeletedWebhookEvent {
+  /**
+   * Unique event id; deduplicate deliveries on it.
+   */
+  id: string;
+
+  data: RecordingDeletedWebhookEvent.Data;
+
+  /**
+   * Event type.
+   */
+  event: 'recording.deleted';
+
+  /**
+   * When the event occurred.
+   */
+  occurred_at: string;
+
+  /**
+   * Envelope version.
+   */
+  version: string;
+}
+
+export namespace RecordingDeletedWebhookEvent {
+  export interface Data {
+    /**
+     * When the recording became due for deletion.
+     */
+    delete_after: string;
+
+    /**
+     * When the deletion completed.
+     */
+    deleted_at: string;
+
+    reason: 'retention';
+
+    session_id: string;
+  }
+}
+
+export interface RecordingDeletionFailedWebhookEvent {
+  /**
+   * Unique event id; deduplicate deliveries on it.
+   */
+  id: string;
+
+  data: RecordingDeletionFailedWebhookEvent.Data;
+
+  /**
+   * Event type.
+   */
+  event: 'recording.deletion_failed';
+
+  /**
+   * When the event occurred.
+   */
+  occurred_at: string;
+
+  /**
+   * Envelope version.
+   */
+  version: string;
+}
+
+export namespace RecordingDeletionFailedWebhookEvent {
+  export interface Data {
+    /**
+     * When the recording became due for deletion.
+     */
+    delete_after: string;
+
+    failure_reason:
+      | 'provider_error_4xx'
+      | 'provider_error_5xx'
+      | 'provider_error_network'
+      | 'provider_deletion_unsupported'
+      | 'storage_access_denied'
+      | 'storage_unavailable'
+      | 'storage_not_configured'
+      | 'recording_lookup_unavailable'
+      | 'export_pending'
+      | 'object_changed'
+      | 'unexpected_object_key'
+      | 'service_destination_unsupported';
+
+    reason: 'retention';
+
+    session_id: string;
+  }
+}
+
 export interface RecordingExportFailedWebhookEvent {
   /**
    * Unique event id; deduplicate deliveries on it.
@@ -7163,6 +7267,46 @@ export namespace TranscriptCompletedWebhookEvent {
   }
 }
 
+export interface TranscriptDeletedWebhookEvent {
+  /**
+   * Unique event id; deduplicate deliveries on it.
+   */
+  id: string;
+
+  data: TranscriptDeletedWebhookEvent.Data;
+
+  /**
+   * Event type.
+   */
+  event: 'transcript.deleted';
+
+  /**
+   * When the event occurred.
+   */
+  occurred_at: string;
+
+  /**
+   * Envelope version.
+   */
+  version: string;
+}
+
+export namespace TranscriptDeletedWebhookEvent {
+  export interface Data {
+    /**
+     * When the transcript was deleted.
+     */
+    deleted_at: string;
+
+    /**
+     * Transcript segments removed.
+     */
+    segment_count: number;
+
+    session_id: string;
+  }
+}
+
 export interface TranscriptionWebhookEvent {
   data?: Transcription;
 }
@@ -7207,6 +7351,12 @@ export namespace WhatsappWabaAddedWebhookEvent {
        * Errors recorded during provisioning.
        */
       errors?: Array<string>;
+
+      /**
+       * ID of the hosted signup URL that produced the session. Omitted for sessions not
+       * started from a hosted signup URL.
+       */
+      hosted_signup_id?: string;
 
       /**
        * Phone numbers found on the WABA. Omitted for standard sessions started with a
@@ -9390,6 +9540,99 @@ export namespace NumberReputationNumberRemovedWebhookEvent {
   }
 }
 
+export interface RecordingDeletedWebhookEvent {
+  /**
+   * Unique event id; deduplicate deliveries on it.
+   */
+  id: string;
+
+  data: RecordingDeletedWebhookEvent.Data;
+
+  /**
+   * Event type.
+   */
+  event: 'recording.deleted';
+
+  /**
+   * When the event occurred.
+   */
+  occurred_at: string;
+
+  /**
+   * Envelope version.
+   */
+  version: string;
+}
+
+export namespace RecordingDeletedWebhookEvent {
+  export interface Data {
+    /**
+     * When the recording became due for deletion.
+     */
+    delete_after: string;
+
+    /**
+     * When the deletion completed.
+     */
+    deleted_at: string;
+
+    reason: 'retention';
+
+    session_id: string;
+  }
+}
+
+export interface RecordingDeletionFailedWebhookEvent {
+  /**
+   * Unique event id; deduplicate deliveries on it.
+   */
+  id: string;
+
+  data: RecordingDeletionFailedWebhookEvent.Data;
+
+  /**
+   * Event type.
+   */
+  event: 'recording.deletion_failed';
+
+  /**
+   * When the event occurred.
+   */
+  occurred_at: string;
+
+  /**
+   * Envelope version.
+   */
+  version: string;
+}
+
+export namespace RecordingDeletionFailedWebhookEvent {
+  export interface Data {
+    /**
+     * When the recording became due for deletion.
+     */
+    delete_after: string;
+
+    failure_reason:
+      | 'provider_error_4xx'
+      | 'provider_error_5xx'
+      | 'provider_error_network'
+      | 'provider_deletion_unsupported'
+      | 'storage_access_denied'
+      | 'storage_unavailable'
+      | 'storage_not_configured'
+      | 'recording_lookup_unavailable'
+      | 'export_pending'
+      | 'object_changed'
+      | 'unexpected_object_key'
+      | 'service_destination_unsupported';
+
+    reason: 'retention';
+
+    session_id: string;
+  }
+}
+
 export interface RecordingExportFailedWebhookEvent {
   /**
    * Unique event id; deduplicate deliveries on it.
@@ -9607,6 +9850,46 @@ export namespace TranscriptCompletedWebhookEvent {
   }
 }
 
+export interface TranscriptDeletedWebhookEvent {
+  /**
+   * Unique event id; deduplicate deliveries on it.
+   */
+  id: string;
+
+  data: TranscriptDeletedWebhookEvent.Data;
+
+  /**
+   * Event type.
+   */
+  event: 'transcript.deleted';
+
+  /**
+   * When the event occurred.
+   */
+  occurred_at: string;
+
+  /**
+   * Envelope version.
+   */
+  version: string;
+}
+
+export namespace TranscriptDeletedWebhookEvent {
+  export interface Data {
+    /**
+     * When the transcript was deleted.
+     */
+    deleted_at: string;
+
+    /**
+     * Transcript segments removed.
+     */
+    segment_count: number;
+
+    session_id: string;
+  }
+}
+
 export interface TranscriptionWebhookEvent {
   data?: Transcription;
 }
@@ -9651,6 +9934,12 @@ export namespace WhatsappWabaAddedWebhookEvent {
        * Errors recorded during provisioning.
        */
       errors?: Array<string>;
+
+      /**
+       * ID of the hosted signup URL that produced the session. Omitted for sessions not
+       * started from a hosted signup URL.
+       */
+      hosted_signup_id?: string;
 
       /**
        * Phone numbers found on the WABA. Omitted for standard sessions started with a
@@ -9738,11 +10027,14 @@ export type UnsafeUnwrapWebhookEvent =
   | NumberReputationExternalVerificationStatusChangedWebhookEvent
   | NumberReputationNumberFlaggedWebhookEvent
   | NumberReputationNumberRemovedWebhookEvent
+  | RecordingDeletedWebhookEvent
+  | RecordingDeletionFailedWebhookEvent
   | RecordingExportFailedWebhookEvent
   | RecordingExportedWebhookEvent
   | ReplacedLinkClickWebhookEvent
   | SessionStatusChangedWebhookEvent
   | TranscriptCompletedWebhookEvent
+  | TranscriptDeletedWebhookEvent
   | TranscriptionWebhookEvent
   | WhatsappAccountUpdate
   | WhatsappMessageEcho
@@ -9825,11 +10117,14 @@ export type UnwrapWebhookEvent =
   | NumberReputationExternalVerificationStatusChangedWebhookEvent
   | NumberReputationNumberFlaggedWebhookEvent
   | NumberReputationNumberRemovedWebhookEvent
+  | RecordingDeletedWebhookEvent
+  | RecordingDeletionFailedWebhookEvent
   | RecordingExportFailedWebhookEvent
   | RecordingExportedWebhookEvent
   | ReplacedLinkClickWebhookEvent
   | SessionStatusChangedWebhookEvent
   | TranscriptCompletedWebhookEvent
+  | TranscriptDeletedWebhookEvent
   | TranscriptionWebhookEvent
   | WhatsappAccountUpdate
   | WhatsappMessageEcho
@@ -9970,11 +10265,14 @@ export declare namespace Webhooks {
     type NumberReputationExternalVerificationStatusChangedWebhookEvent as NumberReputationExternalVerificationStatusChangedWebhookEvent,
     type NumberReputationNumberFlaggedWebhookEvent as NumberReputationNumberFlaggedWebhookEvent,
     type NumberReputationNumberRemovedWebhookEvent as NumberReputationNumberRemovedWebhookEvent,
+    type RecordingDeletedWebhookEvent as RecordingDeletedWebhookEvent,
+    type RecordingDeletionFailedWebhookEvent as RecordingDeletionFailedWebhookEvent,
     type RecordingExportFailedWebhookEvent as RecordingExportFailedWebhookEvent,
     type RecordingExportedWebhookEvent as RecordingExportedWebhookEvent,
     type ReplacedLinkClickWebhookEvent as ReplacedLinkClickWebhookEvent,
     type SessionStatusChangedWebhookEvent as SessionStatusChangedWebhookEvent,
     type TranscriptCompletedWebhookEvent as TranscriptCompletedWebhookEvent,
+    type TranscriptDeletedWebhookEvent as TranscriptDeletedWebhookEvent,
     type TranscriptionWebhookEvent as TranscriptionWebhookEvent,
     type WhatsappWabaAddedWebhookEvent as WhatsappWabaAddedWebhookEvent,
     type UnsafeUnwrapWebhookEvent as UnsafeUnwrapWebhookEvent,

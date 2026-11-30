@@ -118,6 +118,7 @@ describe('resource fqdnConnections', () => {
         report_frequency_secs: 10,
       },
       tags: ['tag1', 'tag2'],
+      transfer_caller_id: 'from-transferee',
       transport_protocol: 'TLS',
       webhook_api_version: '1',
       webhook_event_failover_url: 'https://failover.example.com',

@@ -6,6 +6,7 @@ export {
   type AutoRespConfig,
   type AutoRespConfigCreate,
   type AutoRespConfigResponse,
+  type MessagingAutoRespConfigCreateSchema,
   type AutorespConfigListResponse,
   type AutorespConfigDeleteResponse,
   type AutorespConfigListParams,

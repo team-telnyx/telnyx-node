@@ -182,7 +182,9 @@ export class MeetingSessions extends APIResource {
    * maximum 1000. Continue with after=meta.next_after. On an empty page,
    * meta.next_after preserves a positive supplied after cursor, or is null when no
    * positive cursor was supplied. wait_seconds holds an empty read for up to 25
-   * seconds; a timeout still returns 200.
+   * seconds; a timeout still returns 200. After the transcript has been deleted,
+   * this operation returns 200 with an empty list. Each segment carries
+   * `participant_id`, the ID of the participant who spoke.
    *
    * @example
    * ```ts
@@ -209,7 +211,10 @@ export class MeetingSessions extends APIResource {
    * held by the Meeting service continue returning temporary download links in data
    * through this same endpoint and session ID. Those recordings do not require
    * Storage setup or migration. Refresh this endpoint when a link expires. Select
-   * the download method from the returned fields, not the platform alone.
+   * the download method from the returned fields, not the platform alone. Sessions
+   * created with recording_retention also return a retention object with the
+   * automatic deletion state. recording_export keeps reporting exported after the
+   * recording has been deleted; read retention.status.
    *
    * @example
    * ```ts
@@ -224,6 +229,51 @@ export class MeetingSessions extends APIResource {
     options?: RequestOptions,
   ): APIPromise<MeetingSessionRetrieveRecordingsResponse> {
     return this._client.get(path`/meeting_sessions/${id}/recordings`, options);
+  }
+
+  /**
+   * Returns the meeting title and timing for a session, a participant list with one
+   * entry per participant ID, and the ordered join and leave events. Available while
+   * the meeting is live and after it has ended. The bot itself is not listed, and
+   * the transcript is not included. `participants[].id` matches `participant_id` on
+   * transcript segments.
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.meetingSessions.retrieveMeeting(
+   *     'mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+   *   );
+   * ```
+   */
+  retrieveMeeting(id: string, options?: RequestOptions): APIPromise<MeetingSessionRetrieveMeetingResponse> {
+    return this._client.get(path`/meeting_sessions/${id}/meeting`, options);
+  }
+
+  /**
+   * Irreversibly deletes the transcript of a meeting session: every transcript
+   * segment, and the transcript.segment entries in the session's event history. The
+   * session must have reached a terminal status and its transcript must be finalized
+   * (transcript.completed emitted); otherwise the request returns 409 invalid_state.
+   * A session that ended before the bot joined returns 200 with nothing to delete.
+   * The call is idempotent: repeating it returns 200 with the original
+   * transcript_deleted_at and segments_deleted 0. Afterwards the session carries
+   * transcript_deleted_at, a transcript.deleted event is emitted, GET
+   * /meeting_sessions/{id}/transcript returns an empty list, and POST
+   * /meeting_sessions/{id}/artifacts returns 409 transcript_deleted. Artifacts
+   * generated before the deletion, webhook payloads already delivered, and
+   * recordings are not deleted. A missing or foreign session returns 404.
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.meetingSessions.deleteTranscript(
+   *     'mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+   *   );
+   * ```
+   */
+  deleteTranscript(id: string, options?: RequestOptions): APIPromise<MeetingSessionDeleteTranscriptResponse> {
+    return this._client.delete(path`/meeting_sessions/${id}/transcript`, options);
   }
 }
 
@@ -394,6 +444,26 @@ export interface MeetingSession {
    * when current state is required.
    */
   remote_state_observed_at?: string;
+
+  /**
+   * Meeting title, or null when none is known. A title read from the meeting is
+   * stored shortly after the bot joins, so it can be null on earlier reads.
+   */
+  title?: string | null;
+
+  /**
+   * Where `title` came from. `calendar` is the title of the calendar event the
+   * session was scheduled from. `meeting` is the title the meeting showed the bot
+   * after it joined, which can be a generic platform title. Null when `title` is
+   * null.
+   */
+  title_source?: 'calendar' | 'meeting' | null;
+
+  /**
+   * When the transcript was deleted with DELETE /meeting_sessions/{id}/transcript.
+   * Present only after the transcript has been deleted.
+   */
+  transcript_deleted_at?: string;
 }
 
 export namespace MeetingSession {
@@ -464,15 +534,27 @@ export namespace MeetingSession {
     leave_policy?: MeetingSessionsAPI.MeetingSessionLeavePolicy;
 
     /**
-     * Recording intent set at creation for Google Meet and Teams. Distinct from the
-     * top-level recording field, which reports current activity.
+     * Recording intent set at creation. Distinct from the top-level recording field,
+     * which reports current activity.
      */
     recording?: boolean;
 
     /**
+     * Automatic recording deletion policy set at creation. A days value is returned as
+     * hours.
+     */
+    recording_retention?: Config.Hours | Config.DeleteAt;
+
+    /**
+     * Non-default placement of participant video while a screen is shared. Omitted for
+     * the default overlap behavior.
+     */
+    recording_screenshare_participants?: 'beside' | 'hide';
+
+    /**
      * Non-default recording layout. Omitted for the default speaker_view layout.
      */
-    recording_view?: 'gallery_view' | 'speaker_view_no_sidebar';
+    recording_view?: 'gallery_view' | 'gallery_view_v2' | 'audio_only' | 'speaker_view_no_sidebar';
   }
 
   export namespace Config {
@@ -483,6 +565,20 @@ export namespace MeetingSession {
       audio: boolean;
 
       video: boolean;
+    }
+
+    export interface Hours {
+      /**
+       * Hours after the meeting session ends at which the recording is deleted.
+       */
+      hours: number;
+    }
+
+    export interface DeleteAt {
+      /**
+       * Instant at which the recording is deleted.
+       */
+      delete_at: string;
     }
   }
 }
@@ -605,6 +701,35 @@ export namespace MeetingSessionDeleteRecordingMediaResponse {
   }
 }
 
+export interface MeetingSessionDeleteTranscriptResponse {
+  data: MeetingSessionDeleteTranscriptResponse.Data;
+}
+
+export namespace MeetingSessionDeleteTranscriptResponse {
+  export interface Data {
+    /**
+     * Always true: the session has no stored transcript after this call.
+     */
+    deleted: true;
+
+    /**
+     * The account-scoped Meeting Session identifier.
+     */
+    meeting_session_id: string;
+
+    /**
+     * Transcript segments removed by this call. 0 when the transcript was already
+     * deleted or the bot never joined.
+     */
+    segments_deleted: number;
+
+    /**
+     * When the transcript was deleted. A repeated call returns the original time.
+     */
+    transcript_deleted_at: string;
+  }
+}
+
 export interface MeetingSessionRetrieveEventsResponse {
   data: Array<MeetingSessionRetrieveEventsResponse.Data>;
 }
@@ -618,6 +743,210 @@ export namespace MeetingSessionRetrieveEventsResponse {
     seq: number;
 
     type: string;
+  }
+}
+
+export interface MeetingSessionRetrieveMeetingResponse {
+  /**
+   * Meeting title and timing for a session, with the participants seen in the
+   * meeting and their join and leave events. The transcript is not included.
+   */
+  data: MeetingSessionRetrieveMeetingResponse.Data;
+}
+
+export namespace MeetingSessionRetrieveMeetingResponse {
+  /**
+   * Meeting title and timing for a session, with the participants seen in the
+   * meeting and their join and leave events. The transcript is not included.
+   */
+  export interface Data {
+    counts: Data.Counts;
+
+    /**
+     * Timestamp when the session ended, or null if ongoing.
+     */
+    ended_at: string | null;
+
+    /**
+     * Timestamp when the session first became `active`, or null if it never became
+     * active. This remains positive admission evidence after terminal transitions.
+     */
+    joined_at: string | null;
+
+    /**
+     * The meeting URL the bot joins.
+     */
+    meeting_url: string;
+
+    /**
+     * Join and leave events in the order they happened. Speech and chat events are not
+     * included; read them from the events operation.
+     */
+    participant_events: Array<Data.ParticipantEvent>;
+
+    /**
+     * One entry per participant ID.
+     */
+    participants: Array<Data.Participant>;
+
+    /**
+     * Detected meeting platform.
+     */
+    platform: 'zoom' | 'google_meet' | 'teams' | 'webex' | 'unknown';
+
+    /**
+     * The meeting session this data belongs to.
+     */
+    session_id: string;
+
+    /**
+     * Session lifecycle status, as on the retrieve operation.
+     */
+    status:
+      | 'scheduled'
+      | 'joining'
+      | 'waiting_for_admission'
+      | 'active'
+      | 'leaving'
+      | 'ended'
+      | 'failed'
+      | 'admission_denied';
+
+    /**
+     * Meeting title, or null when none is known. A title read from the meeting is
+     * stored shortly after the bot joins, so it can be null on earlier reads.
+     */
+    title: string | null;
+
+    /**
+     * Where `title` came from. `calendar` is the title of the calendar event the
+     * session was scheduled from. `meeting` is the title the meeting showed the bot
+     * after it joined, which can be a generic platform title. Null when `title` is
+     * null.
+     */
+    title_source: 'calendar' | 'meeting' | null;
+  }
+
+  export namespace Data {
+    export interface Counts {
+      /**
+       * Chat messages posted by participants.
+       */
+      chat_messages: number;
+
+      /**
+       * Number of entries in `participants`.
+       */
+      participants: number;
+
+      /**
+       * Highest number of participants present at the same time.
+       */
+      peak: number;
+
+      /**
+       * Participants currently in the meeting. 0 once the session has ended.
+       */
+      present: number;
+
+      /**
+       * True when the session has more than 50,000 participant and chat events and the
+       * response is built from the first 50,000.
+       */
+      truncated: boolean;
+    }
+
+    /**
+     * A participant joining or leaving the meeting.
+     */
+    export interface ParticipantEvent {
+      /**
+       * Host status at the time of the event.
+       */
+      is_host: boolean;
+
+      /**
+       * Display name at the time of the event.
+       */
+      name: string | null;
+
+      /**
+       * When the event happened.
+       */
+      occurred_at: string;
+
+      /**
+       * Matches `participants[].id`.
+       */
+      participant_id: string;
+
+      /**
+       * Seconds from meeting start, or null when unavailable.
+       */
+      relative_ts: number | null;
+
+      /**
+       * Whether the participant joined or left.
+       */
+      type: 'join' | 'leave';
+    }
+
+    /**
+     * One participant connection seen in the meeting. The bot itself is not listed.
+     */
+    export interface Participant {
+      /**
+       * The meeting platform's ID for this participant connection. Stable while the
+       * participant stays connected; a participant who leaves and rejoins can receive a
+       * new ID and then appears as a second entry. The same value is used as
+       * `participant_id` on participant events and transcript segments.
+       */
+      id: string;
+
+      /**
+       * Email of the calendar invitee whose display name matches this participant.
+       * Filled only for a session scheduled from a connected calendar, when the name
+       * matches exactly one invitee or the organizer, and only for the user who owns
+       * that calendar connection. Otherwise null. The match is by display name and is
+       * not verified by the meeting platform.
+       */
+      email: string | null;
+
+      /**
+       * When the participant was first seen joining. Null when the join was not observed
+       * and the participant was only seen speaking or chatting.
+       */
+      first_joined_at: string | null;
+
+      /**
+       * Whether the participant was a host, using the most recent value seen.
+       */
+      is_host: boolean;
+
+      /**
+       * When the participant was last seen leaving. Null when no leave was observed,
+       * which is always the case for `present_at_end`.
+       */
+      last_left_at: string | null;
+
+      /**
+       * Display name shown in the meeting, using the most recent value seen. Not a
+       * verified identity.
+       */
+      name: string | null;
+
+      /**
+       * `present`: the session is live and the participant is in the meeting. `left`: a
+       * leave was observed. `present_at_end`: the session ended while the participant
+       * was still in the meeting, so no leave was observed.
+       */
+      status: 'present' | 'left' | 'present_at_end';
+
+      /**
+       * Approximate total speaking time, from speech start and stop detection.
+       */
+      talk_time_seconds: number;
+    }
   }
 }
 
@@ -636,6 +965,12 @@ export interface MeetingSessionRetrieveRecordingsResponse {
    * authorization. No presigned URL is returned.
    */
   recording_export?: MeetingSessionRecordingExport | null;
+
+  /**
+   * Automatic deletion state. Present only for sessions created with
+   * recording_retention.
+   */
+  retention?: MeetingSessionRetrieveRecordingsResponse.Retention;
 }
 
 export namespace MeetingSessionRetrieveRecordingsResponse {
@@ -645,6 +980,36 @@ export namespace MeetingSessionRetrieveRecordingsResponse {
     type: string;
 
     url: string;
+  }
+
+  /**
+   * Automatic deletion state. Present only for sessions created with
+   * recording_retention.
+   */
+  export interface Retention {
+    /**
+     * When the recording becomes due for deletion. Null for an hours policy until the
+     * session has ended.
+     */
+    delete_after: string | null;
+
+    /**
+     * When the recording was deleted, or null.
+     */
+    deleted_at: string | null;
+
+    /**
+     * scheduled: deletion is pending. deleted: the recording was deleted, or was
+     * already gone. skipped: the session produced no recording. failed: deletion was
+     * abandoned after retries; see failure_reason.
+     */
+    status: 'scheduled' | 'deleted' | 'skipped' | 'failed';
+
+    /**
+     * Why deletion was abandoned. Present when status is failed. Uses the same values
+     * as the recording.deletion_failed event.
+     */
+    failure_reason?: string;
   }
 }
 
@@ -676,6 +1041,13 @@ export namespace MeetingSessionRetrieveTranscriptResponse {
     speaker_label: string | null;
 
     text: string;
+
+    /**
+     * ID of the participant who spoke. Matches `participants[].id` on the meeting
+     * details operation. Null when the speaker is unknown, for the bot's own speech,
+     * and for segments stored before this field was introduced.
+     */
+    participant_id?: string | null;
   }
 
   export interface Meta {
@@ -722,7 +1094,8 @@ export interface MeetingSessionCreateParams {
   barge_in?: boolean;
 
   /**
-   * Display name for the bot in the meeting. Defaults to "Meeting Bot".
+   * Display name for the bot in the meeting. Defaults to "Meeting Bot". Must contain
+   * at least one non-whitespace character.
    */
   bot_name?: string;
 
@@ -779,11 +1152,11 @@ export interface MeetingSessionCreateParams {
   metadata?: { [key: string]: unknown };
 
   /**
-   * Google Meet and Teams only. Defaults to true when recording_export is supplied
-   * and false otherwise. True requires recording_export.bucket; false cannot be
-   * combined with recording_export. Fixed at creation, with no pause/resume action.
-   * Zoom rejects recording, recording_view, and recording_export with 422
-   * unsupported_capability; omit these fields for Zoom.
+   * Google Meet and Teams: defaults to true when recording_export is supplied and
+   * false otherwise. True requires recording_export.bucket; false cannot be combined
+   * with recording_export. Zoom: defaults to true, and the recording is held by the
+   * Meeting service; false disables the saved recording, and recording_export is
+   * ignored. Fixed at creation, with no pause/resume action.
    */
   recording?: boolean;
 
@@ -795,10 +1168,45 @@ export interface MeetingSessionCreateParams {
   recording_export?: MeetingSessionRecordingDestination;
 
   /**
-   * Recording layout for Google Meet and Teams. Defaults to speaker_view. Accepted
+   * Deletes the recording automatically. Supply exactly one of hours, days, or
+   * delete_at. Requires recording to be enabled: on Google Meet and Teams that means
+   * recording_export.bucket, and recording: false with a retention policy is
+   * rejected with 400. On Zoom the recording held by the Meeting service is deleted;
+   * that recording is removed after 167 hours at the latest, so a longer policy does
+   * not keep it longer. Fixed at creation. Only the recording is deleted; the
+   * session, transcript, events, and artifacts are kept. Returns 503 not_configured
+   * when automatic deletion is unavailable.
+   */
+  recording_retention?:
+    | MeetingSessionCreateParams.Hours
+    | MeetingSessionCreateParams.Days
+    | MeetingSessionCreateParams.DeleteAt;
+
+  /**
+   * Where participant video goes in the recording while a screen is shared, on
+   * Google Meet, Teams, and Zoom. overlap (default) keeps the default layout, in
+   * which participant video can cover part of the shared screen. beside places
+   * participant video in a column next to the shared screen. hide records the shared
+   * screen alone. When nobody is sharing, the frame follows recording_view. Accepted
    * at creation only; does not enable recording by itself.
    */
-  recording_view?: 'speaker_view' | 'gallery_view' | 'speaker_view_no_sidebar';
+  recording_screenshare_participants?: 'overlap' | 'beside' | 'hide';
+
+  /**
+   * Recording layout while nobody is sharing a screen. Defaults to speaker_view.
+   * gallery_view_v2 is a Zoom grid that also draws a named tile for participants
+   * whose camera is off; Google Meet and Teams treat it as gallery_view and return
+   * it as gallery_view. audio_only records a Zoom meeting without video; Google Meet
+   * and Teams reject it with 422 unsupported_capability. speaker_view_no_sidebar
+   * applies to Google Meet and Teams and is ignored for Zoom. Accepted at creation
+   * only; does not enable recording by itself.
+   */
+  recording_view?:
+    | 'speaker_view'
+    | 'gallery_view'
+    | 'gallery_view_v2'
+    | 'audio_only'
+    | 'speaker_view_no_sidebar';
 
   /**
    * Text the bot speaks after joining. Available for sessions without a digital
@@ -847,7 +1255,7 @@ export namespace MeetingSessionCreateParams {
     audio_gate?: 'half_duplex' | 'full_duplex';
 
     /**
-     * Beta. Show the avatar configured on the assistant (its `avatar_settings`; see
+     * Show the avatar configured on the assistant (its `avatar_settings`; see
      * [AI Assistant avatars](/docs/inference/ai-assistants/avatars)) as the bot's
      * camera, lip-synced to the assistant's own speech. The request carries no avatar
      * ID or key: the assistant is read at creation and the request is rejected with
@@ -912,11 +1320,36 @@ export namespace MeetingSessionCreateParams {
      */
     url: string;
   }
+
+  export interface Hours {
+    /**
+     * Delete the recording this many hours after the meeting session ends.
+     */
+    hours: number;
+  }
+
+  export interface Days {
+    /**
+     * Delete the recording this many days after the meeting session ends. Stored and
+     * returned as hours.
+     */
+    days: number;
+  }
+
+  export interface DeleteAt {
+    /**
+     * Delete the recording at this instant (RFC 3339 with an offset). Must be at least
+     * one hour after the meeting starts (join_at, or the time of the request) and at
+     * most 365 days after it.
+     */
+    delete_at: string;
+  }
 }
 
 export interface MeetingSessionUpdateParams {
   /**
-   * Updated display name for the bot.
+   * Updated display name for the bot. Must contain at least one non-whitespace
+   * character.
    */
   bot_name?: string;
 
@@ -969,7 +1402,9 @@ export declare namespace MeetingSessions {
     type MeetingSessionResponse as MeetingSessionResponse,
     type MeetingSessionListResponse as MeetingSessionListResponse,
     type MeetingSessionDeleteRecordingMediaResponse as MeetingSessionDeleteRecordingMediaResponse,
+    type MeetingSessionDeleteTranscriptResponse as MeetingSessionDeleteTranscriptResponse,
     type MeetingSessionRetrieveEventsResponse as MeetingSessionRetrieveEventsResponse,
+    type MeetingSessionRetrieveMeetingResponse as MeetingSessionRetrieveMeetingResponse,
     type MeetingSessionRetrieveRecordingsResponse as MeetingSessionRetrieveRecordingsResponse,
     type MeetingSessionRetrieveTranscriptResponse as MeetingSessionRetrieveTranscriptResponse,
     type MeetingSessionListParams as MeetingSessionListParams,

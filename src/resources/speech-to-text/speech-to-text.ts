@@ -25,6 +25,14 @@ export class SpeechToText extends APIResource {
    * Use this endpoint to discover which (provider, model) combinations are available
    * for the surface you need, and which language codes each accepts. `auto` in a
    * `languages` array indicates the provider performs language detection.
+   *
+   * The list also includes the
+   * [community STT engines](/docs/voice/stt/community-engines) your organization can
+   * use: your own engines, including drafts, and every engine another organization
+   * has published. They are marked `community: true`, with one entry per model:
+   * `provider` is the engine's name and `model` is `<engine>/<model>`. Community
+   * engines are offered on `streaming`, `in_call` and `ai_assistant`, not
+   * `file_based`.
    */
   listProviders(
     query: SpeechToTextListProvidersParams | null | undefined = {},
@@ -149,18 +157,26 @@ export namespace SpeechToTextListProvidersResponse {
    */
   export interface Data {
     /**
+     * Whether this entry is a community STT engine (`true`), registered by a Telnyx
+     * customer, rather than a built-in provider (`false`). Your organization's own
+     * engines are listed in every status they can be used in, drafts included.
+     */
+    community: boolean;
+
+    /**
      * Whether this model runs on Telnyx-hosted infrastructure (`true`) or is provided
-     * by a third-party vendor (`false`).
+     * by a third-party vendor or a community engine (`false`).
      */
     hosted: boolean;
 
     /**
-     * Provider-scoped model name.
+     * Provider-scoped model name, `<provider>/<model>`. For a community engine,
+     * `<engine>/<model>`.
      */
     model: string;
 
     /**
-     * STT provider name.
+     * STT provider name: a built-in provider, or a community engine's registered name.
      */
     provider: string;
 
@@ -182,7 +198,9 @@ export namespace SpeechToTextListProvidersResponse {
     export interface ServiceType {
       /**
        * Languages accepted on this service surface, in the provider's native code
-       * format. `auto` indicates the provider performs language detection.
+       * format. `auto` indicates the provider performs language detection. For a
+       * community engine's model that lists no languages, the array is empty: the engine
+       * accepts any language code.
        */
       languages: Array<string>;
 
@@ -206,11 +224,13 @@ export namespace SpeechToTextListProvidersResponse {
 
 export interface SpeechToTextListProvidersParams {
   /**
-   * Filter to entries for a specific STT provider. The enum mirrors the providers
-   * advertised across the speech-to-text spec (including `google` and `telnyx`,
-   * which are accepted as WebSocket transcription engines). A provider that has no
-   * models currently registered for any service type will return an empty `data`
-   * array rather than an error.
+   * Filter to entries for a specific STT provider: a built-in provider, or the name
+   * of a community STT engine your organization can use. The built-in values mirror
+   * the providers advertised across the speech-to-text spec (including `google` and
+   * `telnyx`, which are accepted as WebSocket transcription engines). A provider
+   * that has no models currently registered for any service type, or a name that
+   * matches no engine you can use, returns an empty `data` array rather than an
+   * error.
    */
   provider?:
     | 'deepgram'
@@ -225,7 +245,8 @@ export interface SpeechToTextListProvidersParams {
     | 'azure'
     | 'openai'
     | 'google'
-    | 'telnyx';
+    | 'telnyx'
+    | (string & {});
 
   /**
    * Filter to entries that support the given service type. For backward
@@ -320,6 +341,7 @@ export interface SpeechToTextRetrieveTranscriptionParams {
     | 'speechmatics/standard'
     | 'speechmatics/linden-1'
     | 'soniox/stt-rt-v4'
+    | 'soniox/stt-rt-v6'
     | 'nvidia/parakeet-v3'
     | 'omi-health/omi-med-stt-v1'
     | 'humain/realtime'
