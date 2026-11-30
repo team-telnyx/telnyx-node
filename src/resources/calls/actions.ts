@@ -752,6 +752,12 @@ export class Actions extends APIResource {
    * Please find more details about media streaming messages specification under the
    * [link](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming).
    *
+   * **Expected Webhooks:**
+   *
+   * - `streaming.started`
+   * - `streaming.stopped`
+   * - `streaming.failed`
+   *
    * @example
    * ```ts
    * const response = await client.calls.actions.startStreaming(
@@ -790,8 +796,7 @@ export class Actions extends APIResource {
   }
 
   /**
-   * Start noise suppression on an active call to reduce background noise. This
-   * feature is currently in beta.
+   * Start noise suppression on an active call to reduce background noise.
    *
    * @example
    * ```ts
@@ -810,8 +815,7 @@ export class Actions extends APIResource {
   }
 
   /**
-   * Stop noise suppression previously started on an active call. This feature is
-   * currently in beta.
+   * Stop noise suppression previously started on an active call.
    *
    * @example
    * ```ts
@@ -1049,6 +1053,7 @@ export class Actions extends APIResource {
    *
    * - `call.payment.progress`
    * - `call.payment.completed`
+   * - `call.speak.failed` (only when a prompt cannot be played)
    *
    * **Test mode card numbers:** `4111111111111111` (Visa), `5555555555554444`
    * (Mastercard), `378282246310005` (American Express), `6011111111111117`
@@ -1090,13 +1095,6 @@ export interface AIAssistantJoinParticipant {
    * Determines what happens to the conversation when this participant hangs up.
    */
   on_hangup?: 'continue_conversation' | 'end_conversation';
-}
-
-export interface AssemblyAIVoiceSettings {
-  /**
-   * Voice settings provider type
-   */
-  type: 'assemblyai';
 }
 
 /**
@@ -1767,15 +1765,22 @@ export interface ToolMessage {
  */
 export interface TranscriptionConfig {
   /**
+   * Integration secret identifier for the key the transcription provider is called
+   * with. Required with a community STT engine, whose key belongs to that engine.
+   * Also used for Azure transcription regions that require a customer-provided key.
+   */
+  api_key_ref?: string;
+
+  /**
    * The language of the audio to be transcribed. If not set, or if set to `auto`,
    * supported models will automatically detect the language. Supported and
    * meaningful values depend on the selected transcription `model`. For
    * `deepgram/flux`, supported values are: `auto` (Telnyx language detection
    * controls the language hint), `multi` (no language hint), and language-specific
    * hints `en`, `es`, `fr`, `de`, `hi`, `ru`, `pt`, `ja`, `it`, and `nl`. For
-   * `soniox/stt-rt-v4`, `auto` omits the language hint and lets Soniox auto-detect;
-   * ISO 639-1 codes (e.g. `en`, `es`) bias detection toward that language. For
-   * `assemblyai/universal-3-6-pro` (and its legacy aliases
+   * `soniox/stt-rt-v4` and `soniox/stt-rt-v6`, `auto` omits the language hint and
+   * lets Soniox auto-detect; ISO 639-1 codes (e.g. `en`, `es`) bias detection toward
+   * that language. For `assemblyai/universal-3-6-pro` (and its legacy aliases
    * `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`), `auto` (or
    * unset) enables native multilingual code-switching; language codes (`en`, `es`,
    * `de`, `fr`, `pt`, `it`, `tr`, `nl`, `sv`, `no`, `da`, `fi`, `hi`, `vi`, `ar`,
@@ -1813,8 +1818,8 @@ export interface TranscriptionConfig {
    *   `assemblyai/universal-streaming` are still accepted and run the same
    *   Universal-3.6 Pro model.
    * - `xai/grok-stt` for live streaming transcription.
-   * - `soniox/stt-rt-v4` for live streaming multilingual transcription with
-   *   automatic language detection.
+   * - `soniox/stt-rt-v4` and `soniox/stt-rt-v6` for live streaming multilingual
+   *   transcription with automatic language detection.
    * - `nvidia/parakeet-v3` for multilingual transcription with automatic language
    *   detection.
    * - `omi-health/omi-med-stt-v1` for English-only medical transcription
@@ -1831,6 +1836,11 @@ export interface TranscriptionConfig {
    *   transcription.
    * - `openai/whisper-large-v3-turbo` for multilingual non-streaming transcription
    *   with automatic language detection.
+   * - Any other `model` is the name of a community STT engine published by another
+   *   organization or registered by you (its default model is used), or
+   *   `<engine>/<model>` for one of that engine's own models, called with your own
+   *   key (`api_key_ref`, required). See
+   *   [Community STT engines](/docs/voice/stt/community-engines).
    */
   model?:
     | 'deepgram/flux'
@@ -1845,6 +1855,7 @@ export interface TranscriptionConfig {
     | 'assemblyai/universal-streaming'
     | 'xai/grok-stt'
     | 'soniox/stt-rt-v4'
+    | 'soniox/stt-rt-v6'
     | 'nvidia/parakeet-v3'
     | 'omi-health/omi-med-stt-v1'
     | 'humain/realtime'
@@ -1854,7 +1865,8 @@ export interface TranscriptionConfig {
     | 'azure/realtime'
     | 'google/latest_long'
     | 'distil-whisper/distil-large-v2'
-    | 'openai/whisper-large-v3-turbo';
+    | 'openai/whisper-large-v3-turbo'
+    | (string & {});
 }
 
 export interface TranscriptionEngineAConfig {
@@ -2435,7 +2447,7 @@ export interface TranscriptionEngineSonioxConfig {
   /**
    * The model to use for transcription.
    */
-  transcription_model?: 'soniox/stt-rt-v4';
+  transcription_model?: 'soniox/stt-rt-v4' | 'soniox/stt-rt-v6';
 }
 
 export interface TranscriptionEngineSpeechmaticsConfig {
@@ -2623,7 +2635,10 @@ export interface TranscriptionStartRequest {
 
   /**
    * Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
-   * `Telnyx` are supported for backward compatibility.
+   * `Telnyx` are supported for backward compatibility. Any other name is the unique
+   * name of a community-registered STT engine, called with the key in
+   * `transcription_engine_config.api_key_ref` — see
+   * [Community STT engines](/docs/voice/stt/community-engines).
    */
   transcription_engine?:
     | 'Google'
@@ -2639,11 +2654,24 @@ export interface TranscriptionStartRequest {
     | 'Reson8'
     | 'Cohere'
     | 'A'
-    | 'B';
+    | 'B'
+    | (string & {});
 
+  /**
+   * Engine-specific settings. For a built-in engine, the object matching
+   * `transcription_engine`. For a community engine, its settings: the required
+   * `api_key_ref`, and an optional `transcription_model`, `language` and
+   * `interim_results`.
+   */
   transcription_engine_config?:
     | TranscriptionEngineGoogleConfig
     | TranscriptionEngineTelnyxConfig
+    | DeepgramNova2Config
+    | TranscriptionStartRequest.DeepgramNova2SpecialtyConfig
+    | DeepgramNova3Config
+    | TranscriptionStartRequest.DeepgramNova3MedicalConfig
+    | TranscriptionStartRequest.DeepgramFluxConfig
+    | TranscriptionStartRequest.DeepgramFluxMultiConfig
     | TranscriptionEngineAzureConfig
     | TranscriptionEngineXaiConfig
     | TranscriptionEngineAssemblyaiConfig
@@ -2655,8 +2683,7 @@ export interface TranscriptionStartRequest {
     | TranscriptionEngineCohereConfig
     | TranscriptionEngineAConfig
     | TranscriptionEngineBConfig
-    | DeepgramNova2Config
-    | DeepgramNova3Config;
+    | TranscriptionStartRequest.TranscriptionEngineCommunityConfig;
 
   /**
    * Indicates which leg of the call will be transcribed. Use `inbound` for the leg
@@ -2664,6 +2691,207 @@ export interface TranscriptionStartRequest {
    * both legs of the call. Will default to `inbound`.
    */
   transcription_tracks?: string;
+}
+
+export namespace TranscriptionStartRequest {
+  /**
+   * Deepgram Nova-2 specialty models: `deepgram/nova-2-medical` (medical vocabulary)
+   * and `deepgram/nova-2-phonecall` (low-bandwidth phone audio). English only.
+   */
+  export interface DeepgramNova2SpecialtyConfig {
+    transcription_engine: 'Deepgram';
+
+    transcription_model: 'deepgram/nova-2-medical' | 'deepgram/nova-2-phonecall';
+
+    /**
+     * Nova-2 keyword biasing without intensifiers. Up to 100 terms to bias recognition
+     * toward. For weighted biasing, use `keywords_boosting` instead. Supported on
+     * Nova-2 models only (`deepgram/nova-2`, `deepgram/nova-2-medical`,
+     * `deepgram/nova-2-phonecall`); use `keyterms` on Nova-3 and Flux.
+     */
+    hints?: Array<string>;
+
+    /**
+     * Whether to send also interim results. If set to false, only final results will
+     * be sent.
+     */
+    interim_results?: boolean;
+
+    /**
+     * Keywords and their respective intensifiers (boosting values) to improve
+     * transcription accuracy for specific words or phrases. The intensifier should be
+     * a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
+     */
+    keywords_boosting?: { [key: string]: number };
+
+    /**
+     * Language to transcribe. Deepgram's medical and phonecall models support English
+     * only.
+     */
+    language?: ActionsAPI.DeepgramEnglishTranscriptionLanguage;
+
+    /**
+     * Enable Deepgram's smart formatting (capitalization, punctuation, and digit
+     * normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
+     * underlying default of `false` — omit the field to get a smart-formatted
+     * transcript, or set it to `false` to receive the raw lowercase transcript without
+     * punctuation.
+     */
+    smart_format?: boolean;
+
+    /**
+     * Number of milliseconds of silence to consider an utterance ended. Ranges from 0
+     * to 5000 ms.
+     */
+    utterance_end_ms?: number;
+  }
+
+  /**
+   * Deepgram Nova-3 medical model, tuned for medical vocabulary. English only.
+   */
+  export interface DeepgramNova3MedicalConfig {
+    transcription_engine: 'Deepgram';
+
+    transcription_model: 'deepgram/nova-3-medical';
+
+    /**
+     * Whether to send also interim results. If set to false, only final results will
+     * be sent.
+     */
+    interim_results?: boolean;
+
+    /**
+     * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
+     * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
+     * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
+     * on Nova-2.
+     */
+    keyterms?: Array<string>;
+
+    /**
+     * Keywords and their respective intensifiers (boosting values) to improve
+     * transcription accuracy for specific words or phrases. The intensifier should be
+     * a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
+     */
+    keywords_boosting?: { [key: string]: number };
+
+    /**
+     * Language to transcribe. Deepgram's medical and phonecall models support English
+     * only.
+     */
+    language?: ActionsAPI.DeepgramEnglishTranscriptionLanguage;
+
+    /**
+     * Enable Deepgram's smart formatting (capitalization, punctuation, and digit
+     * normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
+     * underlying default of `false` — omit the field to get a smart-formatted
+     * transcript, or set it to `false` to receive the raw lowercase transcript without
+     * punctuation.
+     */
+    smart_format?: boolean;
+
+    /**
+     * Number of milliseconds of silence to consider an utterance ended. Ranges from 0
+     * to 5000 ms.
+     */
+    utterance_end_ms?: number;
+  }
+
+  /**
+   * Deepgram Flux (English), a conversational speech recognition model with built-in
+   * end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
+   * `keywords_boosting` do not apply to Flux.
+   */
+  export interface DeepgramFluxConfig {
+    transcription_engine: 'Deepgram';
+
+    transcription_model: 'deepgram/flux';
+
+    /**
+     * Whether to send also interim results. If set to false, only final results will
+     * be sent.
+     */
+    interim_results?: boolean;
+
+    /**
+     * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
+     * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
+     * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
+     * on Nova-2.
+     */
+    keyterms?: Array<string>;
+
+    /**
+     * Language to transcribe. `deepgram/flux` supports English only.
+     */
+    language?: 'en';
+  }
+
+  /**
+   * Deepgram Flux multilingual, a conversational speech recognition model with
+   * built-in end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
+   * `keywords_boosting` do not apply to Flux.
+   */
+  export interface DeepgramFluxMultiConfig {
+    transcription_engine: 'Deepgram';
+
+    transcription_model: 'deepgram/flux-multi';
+
+    /**
+     * Whether to send also interim results. If set to false, only final results will
+     * be sent.
+     */
+    interim_results?: boolean;
+
+    /**
+     * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
+     * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
+     * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
+     * on Nova-2.
+     */
+    keyterms?: Array<string>;
+
+    /**
+     * Language to transcribe. Flux-multi uses the language as a hint; `auto` lets Flux
+     * detect the language.
+     */
+    language?: 'en' | 'es' | 'fr' | 'de' | 'hi' | 'ru' | 'pt' | 'ja' | 'it' | 'nl' | 'auto';
+  }
+
+  /**
+   * Settings for a community STT engine, used with the engine's name in
+   * `transcription_engine` (any name that is not a built-in engine). See
+   * [Community STT engines](/docs/voice/stt/community-engines).
+   */
+  export interface TranscriptionEngineCommunityConfig {
+    /**
+     * The identifier of the
+     * [integration secret](/api-reference/integration-secrets/create-a-secret) in your
+     * organization that holds the key the engine expects. The engine is called with
+     * your own key: Telnyx holds none for it.
+     */
+    api_key_ref: string;
+
+    /**
+     * Whether to send interim (non-final) transcription results in addition to final
+     * ones.
+     */
+    interim_results?: boolean;
+
+    /**
+     * The language of the audio to be transcribed. Unlike the built-in engines, this
+     * isn't checked against a fixed list: it is passed through to the registered
+     * engine, which accepts the languages its selected model lists. `auto` resolves to
+     * that model's language when it lists only one.
+     */
+    language?: string;
+
+    /**
+     * One of the community engine's own models, as listed in its `models`. Without it,
+     * the engine's default model is used.
+     */
+    transcription_model?: string;
+  }
 }
 
 /**
@@ -3001,6 +3229,18 @@ export interface ActionAnswerParams {
   deepfake_detection?: ActionAnswerParams.DeepfakeDetection;
 
   /**
+   * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+   * unexpectedly. A reconnect uses the same `stream_url`, including its query
+   * string, and the same authentication token. Telnyx currently makes up to 4
+   * connection attempts per disconnect, over several seconds. If the connection
+   * can't be restored, Telnyx sends a `streaming.failed` webhook and the call
+   * continues. When `false`, a disconnect ends the stream; if streaming had already
+   * started, Telnyx sends `streaming.stopped` instead of `streaming.failed`. See
+   * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+   */
+  enable_reconnect?: boolean;
+
+  /**
    * The list of comma-separated codecs in a preferred order for the forked media to
    * be received.
    */
@@ -3034,6 +3274,16 @@ export interface ActionAnswerParams {
    * is 0 (infinite).
    */
   record_max_length?: number;
+
+  /**
+   * Applies to the recording started with `record`. Silences spoken details of the
+   * given kinds in the recording: `pci` (card number, expiry date, security code),
+   * `pii` (personal details such as names, phone numbers, addresses and other
+   * identifying numbers) and `phi` (health details such as medications, doses and
+   * conditions). Redaction works on English speech only. Redacted recordings are
+   * charged at the Deepgram speech-to-text rate.
+   */
+  record_redaction?: Array<'pci' | 'pii' | 'phi'>;
 
   /**
    * The number of seconds that Telnyx will wait for the recording to be stopped if
@@ -3267,6 +3517,16 @@ export interface ActionBridgeParams {
    * is 0 (infinite).
    */
   record_max_length?: number;
+
+  /**
+   * Applies to the recording started with `record`. Silences spoken details of the
+   * given kinds in the recording: `pci` (card number, expiry date, security code),
+   * `pii` (personal details such as names, phone numbers, addresses and other
+   * identifying numbers) and `phi` (health details such as medications, doses and
+   * conditions). Redaction works on English speech only. Redacted recordings are
+   * charged at the Deepgram speech-to-text rate.
+   */
+  record_redaction?: Array<'pci' | 'pii' | 'phi'>;
 
   /**
    * The number of seconds that Telnyx will wait for the recording to be stopped if
@@ -3633,8 +3893,8 @@ export interface ActionGatherUsingAIParams {
    *   `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`,
    *   `Max`, `TTS2`.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`,
-   *   `s1`. `VoiceId` is a Fish Voice-Library reference ID.
+   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
+   *   `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -3660,8 +3920,7 @@ export interface ActionGatherUsingAIParams {
     | Shared.AzureVoiceSettings
     | Shared.ResembleVoiceSettings
     | Shared.XaiVoiceSettings
-    | SonioxVoiceSettings
-    | AssemblyAIVoiceSettings;
+    | SonioxVoiceSettings;
 }
 
 export namespace ActionGatherUsingAIParams {
@@ -3813,8 +4072,8 @@ export interface ActionGatherUsingSpeakParams {
    *   `Max`, `TTS2`. Use `voice_settings` to configure `delivery_mode` (`STABLE`,
    *   `BALANCED`, `CREATIVE`), supported by `TTS2` only.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`,
-   *   `s1`. `VoiceId` is a Fish Voice-Library reference ID.
+   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
+   *   `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -3951,8 +4210,7 @@ export interface ActionGatherUsingSpeakParams {
     | Shared.ResembleVoiceSettings
     | Shared.InworldVoiceSettings
     | Shared.XaiVoiceSettings
-    | SonioxVoiceSettings
-    | AssemblyAIVoiceSettings;
+    | SonioxVoiceSettings;
 }
 
 export interface ActionHangupParams {
@@ -4187,6 +4445,15 @@ export interface ActionStartRecordingParams {
   recording_track?: 'both' | 'inbound' | 'outbound';
 
   /**
+   * Silences spoken details of the given kinds in the recording: `pci` (card number,
+   * expiry date, security code), `pii` (personal details such as names, phone
+   * numbers, addresses and other identifying numbers) and `phi` (health details such
+   * as medications, doses and conditions). Redaction works on English speech only.
+   * Redacted recordings are charged at the Deepgram speech-to-text rate.
+   */
+  redaction?: Array<'pci' | 'pii' | 'phi'>;
+
+  /**
    * The number of seconds that Telnyx will wait for the recording to be stopped if
    * silence is detected. The timer only starts when the speech is detected. Please
    * note that call transcription is used to detect silence and the related charge
@@ -4202,7 +4469,8 @@ export interface ActionStartRecordingParams {
   /**
    * Engine to use for speech recognition. `A` - `Google`, `B` - `Telnyx`,
    * `deepgram/nova-3` - `Deepgram Nova-3`. Note: `deepgram/nova-3` supports only
-   * `en` and `en-{Region}` languages.
+   * `en` and `en-{Region}` languages. When `redaction` is set, leave this out or set
+   * a Deepgram engine.
    */
   transcription_engine?: 'A' | 'B' | 'deepgram/nova-3';
 
@@ -4727,8 +4995,8 @@ export interface ActionSpeakParams {
    *   `Max`, `TTS2`. Use `voice_settings` to configure `delivery_mode` (`STABLE`,
    *   `BALANCED`, `CREATIVE`), supported by `TTS2` only.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`,
-   *   `s1`. `VoiceId` is a Fish Voice-Library reference ID.
+   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
+   *   `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -4837,8 +5105,7 @@ export interface ActionSpeakParams {
     | Shared.ResembleVoiceSettings
     | Shared.InworldVoiceSettings
     | Shared.XaiVoiceSettings
-    | SonioxVoiceSettings
-    | AssemblyAIVoiceSettings;
+    | SonioxVoiceSettings;
 }
 
 export interface ActionStartStreamingParams {
@@ -4865,6 +5132,18 @@ export interface ActionStartStreamingParams {
    * Enables Dialogflow for the current call. The default value is false.
    */
   enable_dialogflow?: boolean;
+
+  /**
+   * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+   * unexpectedly. A reconnect uses the same `stream_url`, including its query
+   * string, and the same authentication token. Telnyx currently makes up to 4
+   * connection attempts per disconnect, over several seconds. If the connection
+   * can't be restored, Telnyx sends a `streaming.failed` webhook and the call
+   * continues. When `false`, a disconnect ends the stream; if streaming had already
+   * started, Telnyx sends `streaming.stopped` instead of `streaming.failed`. See
+   * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+   */
+  enable_reconnect?: boolean;
 
   /**
    * An authentication token to be sent as part of the WebSocket connection. Maximum
@@ -5079,7 +5358,10 @@ export interface ActionStartTranscriptionParams {
 
   /**
    * Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
-   * `Telnyx` are supported for backward compatibility.
+   * `Telnyx` are supported for backward compatibility. Any other name is the unique
+   * name of a community-registered STT engine, called with the key in
+   * `transcription_engine_config.api_key_ref` — see
+   * [Community STT engines](/docs/voice/stt/community-engines).
    */
   transcription_engine?:
     | 'Google'
@@ -5095,11 +5377,24 @@ export interface ActionStartTranscriptionParams {
     | 'Reson8'
     | 'Cohere'
     | 'A'
-    | 'B';
+    | 'B'
+    | (string & {});
 
+  /**
+   * Engine-specific settings. For a built-in engine, the object matching
+   * `transcription_engine`. For a community engine, its settings: the required
+   * `api_key_ref`, and an optional `transcription_model`, `language` and
+   * `interim_results`.
+   */
   transcription_engine_config?:
     | TranscriptionEngineGoogleConfig
     | TranscriptionEngineTelnyxConfig
+    | DeepgramNova2Config
+    | ActionStartTranscriptionParams.DeepgramNova2SpecialtyConfig
+    | DeepgramNova3Config
+    | ActionStartTranscriptionParams.DeepgramNova3MedicalConfig
+    | ActionStartTranscriptionParams.DeepgramFluxConfig
+    | ActionStartTranscriptionParams.DeepgramFluxMultiConfig
     | TranscriptionEngineAzureConfig
     | TranscriptionEngineXaiConfig
     | TranscriptionEngineAssemblyaiConfig
@@ -5111,8 +5406,7 @@ export interface ActionStartTranscriptionParams {
     | TranscriptionEngineCohereConfig
     | TranscriptionEngineAConfig
     | TranscriptionEngineBConfig
-    | DeepgramNova2Config
-    | DeepgramNova3Config;
+    | ActionStartTranscriptionParams.TranscriptionEngineCommunityConfig;
 
   /**
    * Indicates which leg of the call will be transcribed. Use `inbound` for the leg
@@ -5120,6 +5414,207 @@ export interface ActionStartTranscriptionParams {
    * both legs of the call. Will default to `inbound`.
    */
   transcription_tracks?: string;
+}
+
+export namespace ActionStartTranscriptionParams {
+  /**
+   * Deepgram Nova-2 specialty models: `deepgram/nova-2-medical` (medical vocabulary)
+   * and `deepgram/nova-2-phonecall` (low-bandwidth phone audio). English only.
+   */
+  export interface DeepgramNova2SpecialtyConfig {
+    transcription_engine: 'Deepgram';
+
+    transcription_model: 'deepgram/nova-2-medical' | 'deepgram/nova-2-phonecall';
+
+    /**
+     * Nova-2 keyword biasing without intensifiers. Up to 100 terms to bias recognition
+     * toward. For weighted biasing, use `keywords_boosting` instead. Supported on
+     * Nova-2 models only (`deepgram/nova-2`, `deepgram/nova-2-medical`,
+     * `deepgram/nova-2-phonecall`); use `keyterms` on Nova-3 and Flux.
+     */
+    hints?: Array<string>;
+
+    /**
+     * Whether to send also interim results. If set to false, only final results will
+     * be sent.
+     */
+    interim_results?: boolean;
+
+    /**
+     * Keywords and their respective intensifiers (boosting values) to improve
+     * transcription accuracy for specific words or phrases. The intensifier should be
+     * a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
+     */
+    keywords_boosting?: { [key: string]: number };
+
+    /**
+     * Language to transcribe. Deepgram's medical and phonecall models support English
+     * only.
+     */
+    language?: ActionsAPI.DeepgramEnglishTranscriptionLanguage;
+
+    /**
+     * Enable Deepgram's smart formatting (capitalization, punctuation, and digit
+     * normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
+     * underlying default of `false` — omit the field to get a smart-formatted
+     * transcript, or set it to `false` to receive the raw lowercase transcript without
+     * punctuation.
+     */
+    smart_format?: boolean;
+
+    /**
+     * Number of milliseconds of silence to consider an utterance ended. Ranges from 0
+     * to 5000 ms.
+     */
+    utterance_end_ms?: number;
+  }
+
+  /**
+   * Deepgram Nova-3 medical model, tuned for medical vocabulary. English only.
+   */
+  export interface DeepgramNova3MedicalConfig {
+    transcription_engine: 'Deepgram';
+
+    transcription_model: 'deepgram/nova-3-medical';
+
+    /**
+     * Whether to send also interim results. If set to false, only final results will
+     * be sent.
+     */
+    interim_results?: boolean;
+
+    /**
+     * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
+     * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
+     * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
+     * on Nova-2.
+     */
+    keyterms?: Array<string>;
+
+    /**
+     * Keywords and their respective intensifiers (boosting values) to improve
+     * transcription accuracy for specific words or phrases. The intensifier should be
+     * a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
+     */
+    keywords_boosting?: { [key: string]: number };
+
+    /**
+     * Language to transcribe. Deepgram's medical and phonecall models support English
+     * only.
+     */
+    language?: ActionsAPI.DeepgramEnglishTranscriptionLanguage;
+
+    /**
+     * Enable Deepgram's smart formatting (capitalization, punctuation, and digit
+     * normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
+     * underlying default of `false` — omit the field to get a smart-formatted
+     * transcript, or set it to `false` to receive the raw lowercase transcript without
+     * punctuation.
+     */
+    smart_format?: boolean;
+
+    /**
+     * Number of milliseconds of silence to consider an utterance ended. Ranges from 0
+     * to 5000 ms.
+     */
+    utterance_end_ms?: number;
+  }
+
+  /**
+   * Deepgram Flux (English), a conversational speech recognition model with built-in
+   * end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
+   * `keywords_boosting` do not apply to Flux.
+   */
+  export interface DeepgramFluxConfig {
+    transcription_engine: 'Deepgram';
+
+    transcription_model: 'deepgram/flux';
+
+    /**
+     * Whether to send also interim results. If set to false, only final results will
+     * be sent.
+     */
+    interim_results?: boolean;
+
+    /**
+     * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
+     * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
+     * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
+     * on Nova-2.
+     */
+    keyterms?: Array<string>;
+
+    /**
+     * Language to transcribe. `deepgram/flux` supports English only.
+     */
+    language?: 'en';
+  }
+
+  /**
+   * Deepgram Flux multilingual, a conversational speech recognition model with
+   * built-in end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
+   * `keywords_boosting` do not apply to Flux.
+   */
+  export interface DeepgramFluxMultiConfig {
+    transcription_engine: 'Deepgram';
+
+    transcription_model: 'deepgram/flux-multi';
+
+    /**
+     * Whether to send also interim results. If set to false, only final results will
+     * be sent.
+     */
+    interim_results?: boolean;
+
+    /**
+     * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
+     * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
+     * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
+     * on Nova-2.
+     */
+    keyterms?: Array<string>;
+
+    /**
+     * Language to transcribe. Flux-multi uses the language as a hint; `auto` lets Flux
+     * detect the language.
+     */
+    language?: 'en' | 'es' | 'fr' | 'de' | 'hi' | 'ru' | 'pt' | 'ja' | 'it' | 'nl' | 'auto';
+  }
+
+  /**
+   * Settings for a community STT engine, used with the engine's name in
+   * `transcription_engine` (any name that is not a built-in engine). See
+   * [Community STT engines](/docs/voice/stt/community-engines).
+   */
+  export interface TranscriptionEngineCommunityConfig {
+    /**
+     * The identifier of the
+     * [integration secret](/api-reference/integration-secrets/create-a-secret) in your
+     * organization that holds the key the engine expects. The engine is called with
+     * your own key: Telnyx holds none for it.
+     */
+    api_key_ref: string;
+
+    /**
+     * Whether to send interim (non-final) transcription results in addition to final
+     * ones.
+     */
+    interim_results?: boolean;
+
+    /**
+     * The language of the audio to be transcribed. Unlike the built-in engines, this
+     * isn't checked against a fixed list: it is passed through to the registered
+     * engine, which accepts the languages its selected model lists. `auto` resolves to
+     * that model's language when it lists only one.
+     */
+    language?: string;
+
+    /**
+     * One of the community engine's own models, as listed in its `models`. Without it,
+     * the engine's default model is used.
+     */
+    transcription_model?: string;
+  }
 }
 
 export interface ActionStopTranscriptionParams {
@@ -5313,6 +5808,16 @@ export interface ActionTransferParams {
    * is 0 (infinite).
    */
   record_max_length?: number;
+
+  /**
+   * Applies to the recording started with `record`. Silences spoken details of the
+   * given kinds in the recording: `pci` (card number, expiry date, security code),
+   * `pii` (personal details such as names, phone numbers, addresses and other
+   * identifying numbers) and `phi` (health details such as medications, doses and
+   * conditions). Redaction works on English speech only. Redacted recordings are
+   * charged at the Deepgram speech-to-text rate.
+   */
+  record_redaction?: Array<'pci' | 'pii' | 'phi'>;
 
   /**
    * The number of seconds that Telnyx will wait for the recording to be stopped if
@@ -5600,7 +6105,19 @@ export interface ActionAddAIAssistantMessagesParams {
   /**
    * When `true`, the injected messages immediately trigger an assistant
    * response/turn instead of waiting for the next natural turn or idle timeout. This
-   * may interrupt a user who is still speaking.
+   * may interrupt a user who is still speaking. How the turn starts depends on the
+   * last message in `messages`: if it is a `user` message, the assistant responds to
+   * that message as if the caller had said it, whether or not `trigger_response` is
+   * set. Any other last role (`system`, `developer`, `assistant`, `tool`) starts a
+   * turn with no new user input, as after a long silence. When `trigger_response` is
+   * not set, a payload that does not end in a `user` message is context only and
+   * does not start a turn. GPT Live models (`openai/gpt-live-*`) do not support a
+   * forced mid-session turn: injected `system`, `developer`, and `assistant` content
+   * is appended to the Live session's instructions and the model brings it into its
+   * next turn on its own; an injected `tool` record is not forwarded to the Live
+   * session, so it stays context only and never reaches the Live model. Any of
+   * `user`, `system`, `developer`, or `assistant` is the supported way to get
+   * content into the Live session.
    */
   trigger_response?: boolean;
 }
@@ -5677,6 +6194,17 @@ export interface ActionStartConversationRelayParams {
   dtmf_detection?: boolean;
 
   /**
+   * An opt-in array of outbound WebSocket message streams to subscribe to.
+   * Recognized values are `speaker-events` (sends `agentSpeaking` and
+   * `clientSpeaking` messages) and `tokens-played` (sends `tokensPlayed` messages
+   * carrying the text just played over text-to-speech). When omitted, none of these
+   * messages are sent. Unrecognized values are accepted and ignored. (The TeXML
+   * `<ConversationRelay events="...">` attribute accepts the equivalent
+   * space-separated string, which is normalized to this array.)
+   */
+  events?: Array<string>;
+
+  /**
    * Text played when the relay session starts.
    */
   greeting?: string;
@@ -5732,7 +6260,10 @@ export interface ActionStartConversationRelayParams {
    * Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
    * `Telnyx` are supported for backward compatibility. For Conversation Relay, use
    * this field with `transcription_engine_config`; the `transcription` object is not
-   * supported.
+   * supported. Any other name is the unique name of a community-registered STT
+   * engine: its key goes in `transcription_engine_config.api_key_ref` and its model,
+   * if any, in `transcription_engine_config.transcription_model` — see
+   * [Community STT engines](/docs/voice/stt/community-engines).
    */
   transcription_engine?:
     | 'Google'
@@ -5744,7 +6275,8 @@ export interface ActionStartConversationRelayParams {
     | 'Speechmatics'
     | 'Soniox'
     | 'A'
-    | 'B';
+    | 'B'
+    | (string & {});
 
   /**
    * Engine-specific transcription settings for Conversation Relay. This accepts the
@@ -5796,8 +6328,8 @@ export interface ActionStartConversationRelayParams {
    *   `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`,
    *   `Max`, `TTS2`.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`,
-   *   `s1`. `VoiceId` is a Fish Voice-Library reference ID.
+   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
+   *   `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -5825,8 +6357,7 @@ export interface ActionStartConversationRelayParams {
     | Shared.ResembleVoiceSettings
     | Shared.InworldVoiceSettings
     | Shared.XaiVoiceSettings
-    | SonioxVoiceSettings
-    | AssemblyAIVoiceSettings;
+    | SonioxVoiceSettings;
 }
 
 export namespace ActionStartConversationRelayParams {
@@ -5859,6 +6390,17 @@ export namespace ActionStartConversationRelayParams {
      * Whether to enable DTMF detection during the relay session.
      */
     dtmf_detection?: boolean;
+
+    /**
+     * An opt-in array of outbound WebSocket message streams to subscribe to.
+     * Recognized values are `speaker-events` (sends `agentSpeaking` and
+     * `clientSpeaking` messages) and `tokens-played` (sends `tokensPlayed` messages
+     * carrying the text just played over text-to-speech). When omitted, none of these
+     * messages are sent. Unrecognized values are accepted and ignored. (The TeXML
+     * `<ConversationRelay events="...">` attribute accepts the equivalent
+     * space-separated string, which is normalized to this array.)
+     */
+    events?: Array<string>;
 
     /**
      * Controls when caller input can interrupt assistant speech. `any` allows speech
@@ -5918,9 +6460,13 @@ export interface ActionPayParams {
   connector_name?: string;
 
   /**
-   * Currency used for the transaction. Pay currently supports USD only.
+   * ISO 4217 alphabetic currency code for the transaction, in upper or lower case.
+   * Pay accepts every code in ISO 4217 List One, including fund codes, except codes
+   * without a minor unit (precious metals, SDR, bond-market units, `XTS`, and
+   * `XXX`). Pay does not check whether the payment processor supports the currency;
+   * the processor rejects unsupported currencies.
    */
-  currency?: 'USD' | 'usd';
+  currency?: string;
 
   /**
    * Optional description forwarded with the payment transaction.
@@ -6017,10 +6563,20 @@ export interface ActionPayParams {
 
   /**
    * Voice used for payment prompts. Accepts `male`, `female`, or a provider voice in
-   * `<Provider>.<Model>.<VoiceId>` format, for example `AWS.Polly.Joanna` or
-   * `Telnyx.KokoroTTS.af`.
+   * `<Provider>.<Model>.<VoiceId>` format, for example `AWS.Polly.Joanna`,
+   * `Telnyx.KokoroTTS.af`, or `ElevenLabs.eleven_flash_v2_5.<voice_id>`. ElevenLabs
+   * voices, including cloned and library voices referenced by their ElevenLabs voice
+   * ID, require `voice_settings.api_key_ref`. The voice is used for every prompt in
+   * the Pay session, including custom `prompts`. Community TTS voices are not
+   * supported for Pay prompts.
    */
   voice?: string;
+
+  /**
+   * Provider credentials for the prompt `voice`. Pay uses only `api_key_ref` and
+   * ignores every other key. Required for ElevenLabs voices.
+   */
+  voice_settings?: ActionPayParams.VoiceSettings;
 }
 
 export namespace ActionPayParams {
@@ -6058,12 +6614,26 @@ export namespace ActionPayParams {
      */
     'security-code'?: ActionsAPI.PayPromptValue;
   }
+
+  /**
+   * Provider credentials for the prompt `voice`. Pay uses only `api_key_ref` and
+   * ignores every other key. Required for ElevenLabs voices.
+   */
+  export interface VoiceSettings {
+    /**
+     * The `identifier` of an
+     * [integration secret](https://developers.telnyx.com/api-reference/integration-secrets/create-a-secret)
+     * that holds the ElevenLabs API key. The key must belong to a workspace on the
+     * global ElevenLabs API; keys from ElevenLabs data-residency workspaces are not
+     * supported for Pay prompts.
+     */
+    api_key_ref?: string;
+  }
 }
 
 export declare namespace Actions {
   export {
     type AIAssistantJoinParticipant as AIAssistantJoinParticipant,
-    type AssemblyAIVoiceSettings as AssemblyAIVoiceSettings,
     type AssistantMessage as AssistantMessage,
     type AwsVoiceSettings as AwsVoiceSettings,
     type CallControlCommandResult as CallControlCommandResult,

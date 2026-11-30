@@ -59,6 +59,12 @@ export interface SignupListResponse {
    */
   errors?: Array<string>;
 
+  /**
+   * ID of the hosted signup URL that produced the session. Omitted for sessions not
+   * started from a hosted signup URL.
+   */
+  hosted_signup_id?: string;
+
   record_type?: 'whatsapp_session_id';
 
   /**
@@ -116,6 +122,12 @@ export namespace SignupRetrieveStatusResponse {
      */
     errors?: Array<string>;
 
+    /**
+     * ID of the hosted signup URL that produced the session. Omitted for sessions not
+     * started from a hosted signup URL.
+     */
+    hosted_signup_id?: string;
+
     record_type?: 'whatsapp_session_id';
 
     /**
@@ -171,6 +183,11 @@ export interface SignupListParams extends DefaultFlatPaginationParams {
    * Filter by the tech provider customer reference
    */
   'filter[customer_id]'?: string;
+
+  /**
+   * Filter by the hosted signup ID that produced the session
+   */
+  'filter[hosted_signup_id]'?: string;
 
   /**
    * Filter by Meta WABA ID

@@ -72,6 +72,7 @@ describe('resource uacConnections', () => {
         outbound_proxy: 'outbound.sip-pbx.acme.example:5061',
         password: 'testtesttest',
         proxy: 'sip-pbx.acme.example',
+        secure_media: 'auto',
         transport: 'TLS',
         user_agent: 'Telnyx-Usage-Voice-Trunk/1.0',
         username: 'ext8492',

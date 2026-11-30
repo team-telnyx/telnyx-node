@@ -25,7 +25,9 @@ export {
 export {
   ExternalVettingResource,
   type ExternalVetting,
+  type ExternalVetting10dlc,
   type ExternalVettingListResponse,
+  type ExternalVettingListParams,
   type ExternalVettingOrderParams,
   type ExternalVettingImportsParams,
 } from './external-vetting';

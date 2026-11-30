@@ -371,7 +371,8 @@ export interface CalendarConnectionUpdateParams {
   auto_join_policy?: 'all_meetings' | 'external_organizer_excluded' | 'per_meeting';
 
   /**
-   * Bot display name; null clears the override.
+   * Bot display name; null clears the override. Must contain at least one
+   * non-whitespace character.
    */
   bot_name?: string | null;
 

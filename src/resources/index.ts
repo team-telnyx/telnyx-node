@@ -3,12 +3,17 @@
 export * from './shared';
 export {
   AI,
+  type IntRange,
   type ModelMetadata,
   type ModelsResponse,
+  type SandboxesMeta,
   type AIRetrieveConversationHistoriesResponse,
+  type AIRetrieveSandboxAccessResponse,
+  type AIRetrieveSandboxGPUTypesResponse,
   type AISummarizeResponse,
   type AISummarizeParams,
   type AIRetrieveConversationHistoriesParams,
+  type AIRetrieveSandboxGPUTypesParams,
   type AIRetrieveConversationHistoriesResponsesDefaultFlatPagination,
 } from './ai/ai';
 export {
@@ -308,6 +313,19 @@ export {
   type CustomerServiceRecordVerifyPhoneNumberCoverageParams,
   type CustomerServiceRecordsDefaultFlatPagination,
 } from './customer-service-records';
+export {
+  DNSServers,
+  type DNSForwardZone,
+  type DNSServer,
+  type DNSServerCreateResponse,
+  type DNSServerRetrieveResponse,
+  type DNSServerUpdateResponse,
+  type DNSServerDeleteResponse,
+  type DNSServerListParams,
+  type DNSServerCreateParams,
+  type DNSServerUpdateParams,
+  type DNSServersDefaultFlatPagination,
+} from './dns-servers';
 export {
   DetailRecords,
   type DetailRecordListResponse,
@@ -663,6 +681,16 @@ export {
   type IPsDefaultFlatPagination,
 } from './ips';
 export {
+  Iam,
+  type IamDecision,
+  type IamExplainResponse,
+  type IamRetrieveAccessLogsResponse,
+  type IamSimulateResponse,
+  type IamRetrieveAccessLogsParams,
+  type IamExplainParams,
+  type IamSimulateParams,
+} from './iam/iam';
+export {
   InboundChannels,
   type InboundChannelUpdateResponse,
   type InboundChannelListResponse,
@@ -757,7 +785,9 @@ export {
   type MeetingSessionResponse,
   type MeetingSessionListResponse,
   type MeetingSessionDeleteRecordingMediaResponse,
+  type MeetingSessionDeleteTranscriptResponse,
   type MeetingSessionRetrieveEventsResponse,
+  type MeetingSessionRetrieveMeetingResponse,
   type MeetingSessionRetrieveRecordingsResponse,
   type MeetingSessionRetrieveTranscriptResponse,
   type MeetingSessionListParams,
@@ -1454,6 +1484,22 @@ export {
 } from './spend-limits';
 export { Storage, type StorageListMigrationSourceCoverageResponse } from './storage/storage';
 export {
+  SttIntegrations,
+  type CommunitySttEngine,
+  type CommunitySttEngineListMeta,
+  type CommunitySttEngineModel,
+  type CommunitySttEngineStatus,
+  type CommunitySttEngineVisibility,
+  type UpdateCommunitySttEngineRequest,
+  type SttIntegrationListResponse,
+  type SttIntegrationRetrieveDiscoverableResponse,
+  type SttIntegrationListParams,
+  type SttIntegrationCreateParams,
+  type SttIntegrationRetrieveDiscoverableParams,
+  type SttIntegrationUpdateParams,
+  type SttIntegrationReplaceParams,
+} from './stt-integrations';
+export {
   SubNumberOrders,
   type NumbersSubNumberOrder,
   type SubNumberOrder,
@@ -1848,11 +1894,14 @@ export {
   type NumberReputationExternalVerificationStatusChangedWebhookEvent,
   type NumberReputationNumberFlaggedWebhookEvent,
   type NumberReputationNumberRemovedWebhookEvent,
+  type RecordingDeletedWebhookEvent,
+  type RecordingDeletionFailedWebhookEvent,
   type RecordingExportFailedWebhookEvent,
   type RecordingExportedWebhookEvent,
   type ReplacedLinkClickWebhookEvent,
   type SessionStatusChangedWebhookEvent,
   type TranscriptCompletedWebhookEvent,
+  type TranscriptDeletedWebhookEvent,
   type TranscriptionWebhookEvent,
   type WhatsappWabaAddedWebhookEvent,
   type UnsafeUnwrapWebhookEvent,

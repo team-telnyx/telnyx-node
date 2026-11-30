@@ -66,7 +66,8 @@ export type WhatsappHostedSignupsDefaultFlatPagination = DefaultFlatPagination<W
 
 export interface WhatsappHostedSignup {
   /**
-   * Hosted signup ID
+   * Hosted signup ID. Not a signup session ID. Telnyx returns it as
+   * `hosted_signup_id` on the signup session the URL produces.
    */
   id?: string;
 

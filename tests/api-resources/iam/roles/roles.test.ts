@@ -7,10 +7,10 @@ const client = new Telnyx({
   baseURL: process.env['TEST_API_BASE_URL'] ?? 'http://127.0.0.1:4010',
 });
 
-describe('resource jobs', () => {
+describe('resource roles', () => {
   // Mock server tests are disabled
   test.skip('list', async () => {
-    const responsePromise = client.ai.fineTuning.jobs.list();
+    const responsePromise = client.iam.roles.list();
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
     const response = await responsePromise;
@@ -21,8 +21,16 @@ describe('resource jobs', () => {
   });
 
   // Mock server tests are disabled
+  test.skip('list: request options and params are passed correctly', async () => {
+    // ensure the request options are being passed correctly by passing an invalid HTTP method in order to cause an error
+    await expect(
+      client.iam.roles.list({ 'page[number]': 1, 'page[size]': 1 }, { path: '/_stainless_unknown_path' }),
+    ).rejects.toThrow(Telnyx.NotFoundError);
+  });
+
+  // Mock server tests are disabled
   test.skip('create: only required params', async () => {
-    const responsePromise = client.ai.fineTuning.jobs.create({ model: 'string', training_file: 'string' });
+    const responsePromise = client.iam.roles.create({ name: 'test-number-provisioner' });
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
     const response = await responsePromise;
@@ -34,17 +42,15 @@ describe('resource jobs', () => {
 
   // Mock server tests are disabled
   test.skip('create: required and optional params', async () => {
-    const response = await client.ai.fineTuning.jobs.create({
-      model: 'string',
-      training_file: 'string',
-      hyperparameters: { n_epochs: 3 },
-      suffix: 'string',
+    const response = await client.iam.roles.create({
+      name: 'test-number-provisioner',
+      description: 'Searches, orders and assigns test numbers',
     });
   });
 
   // Mock server tests are disabled
-  test.skip('retrieve', async () => {
-    const responsePromise = client.ai.fineTuning.jobs.retrieve('job_id');
+  test.skip('delete', async () => {
+    const responsePromise = client.iam.roles.delete('2f9c4e71-6a05-4d38-9b1e-c4a7f2d8e530');
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
     const response = await responsePromise;
@@ -55,8 +61,20 @@ describe('resource jobs', () => {
   });
 
   // Mock server tests are disabled
-  test.skip('cancel', async () => {
-    const responsePromise = client.ai.fineTuning.jobs.cancel('job_id');
+  test.skip('retrieve', async () => {
+    const responsePromise = client.iam.roles.retrieve('8c4a9715-0246-4c6f-9eca-390e13bd8af0');
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  // Mock server tests are disabled
+  test.skip('update', async () => {
+    const responsePromise = client.iam.roles.update('8c4a9715-0246-4c6f-9eca-390e13bd8af0', {});
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
     const response = await responsePromise;
