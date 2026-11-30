@@ -148,6 +148,7 @@ describe('resource calls', () => {
         url: 'wss://example.com/conversation-relay',
         custom_parameters: { customer_id: 'bar' },
         dtmf_detection: true,
+        events: ['speaker-events', 'tokens-played'],
         greeting: 'Hi! Ask me anything!',
         interruptible: 'speech',
         interruptible_greeting: 'dtmf',

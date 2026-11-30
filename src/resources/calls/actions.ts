@@ -6194,6 +6194,17 @@ export interface ActionStartConversationRelayParams {
   dtmf_detection?: boolean;
 
   /**
+   * An opt-in array of outbound WebSocket message streams to subscribe to.
+   * Recognized values are `speaker-events` (sends `agentSpeaking` and
+   * `clientSpeaking` messages) and `tokens-played` (sends `tokensPlayed` messages
+   * carrying the text just played over text-to-speech). When omitted, none of these
+   * messages are sent. Unrecognized values are accepted and ignored. (The TeXML
+   * `<ConversationRelay events="...">` attribute accepts the equivalent
+   * space-separated string, which is normalized to this array.)
+   */
+  events?: Array<string>;
+
+  /**
    * Text played when the relay session starts.
    */
   greeting?: string;
@@ -6379,6 +6390,17 @@ export namespace ActionStartConversationRelayParams {
      * Whether to enable DTMF detection during the relay session.
      */
     dtmf_detection?: boolean;
+
+    /**
+     * An opt-in array of outbound WebSocket message streams to subscribe to.
+     * Recognized values are `speaker-events` (sends `agentSpeaking` and
+     * `clientSpeaking` messages) and `tokens-played` (sends `tokensPlayed` messages
+     * carrying the text just played over text-to-speech). When omitted, none of these
+     * messages are sent. Unrecognized values are accepted and ignored. (The TeXML
+     * `<ConversationRelay events="...">` attribute accepts the equivalent
+     * space-separated string, which is normalized to this array.)
+     */
+    events?: Array<string>;
 
     /**
      * Controls when caller input can interrupt assistant speech. `any` allows speech
