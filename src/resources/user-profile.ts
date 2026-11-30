@@ -12,8 +12,7 @@ export class UserProfileResource extends APIResource {
    * Retrieve the authenticated user's profile, including data locality and migration
    * status.
    *
-   * **Beta:** this API should be considered a beta integration target because it may
-   * change if user account settings require changes
+   * This API may change if user account settings require changes
    *
    * @example
    * ```ts
@@ -28,8 +27,7 @@ export class UserProfileResource extends APIResource {
    * Update the authenticated user's profile using top-level JSON fields. Returns the
    * updated profile.
    *
-   * **Beta:** this API should be considered a beta integration target because it may
-   * change if user account settings require changes
+   * This API may change if user account settings require changes
    *
    * @example
    * ```ts

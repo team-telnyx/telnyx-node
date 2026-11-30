@@ -2586,8 +2586,11 @@ export interface MessageSendParams {
   to: string;
 
   /**
-   * Body param: Automatically detect if an SMS message is unusually long and exceeds
-   * a recommended limit of message parts.
+   * Body param: When `true`, rejects the request with error `40328` if `text` is
+   * longer than 765 characters and can be encoded as GSM-7, or longer than 670
+   * characters otherwise. This is a character limit on `text` as submitted, before
+   * `encoding` or smart encoding is applied, not a count of the parts the message is
+   * sent in. Not applied to MMS or to messages sent from an alphanumeric sender ID.
    */
   auto_detect?: boolean;
 
@@ -2689,8 +2692,11 @@ export interface MessageSendLongCodeParams {
   to: string;
 
   /**
-   * Body param: Automatically detect if an SMS message is unusually long and exceeds
-   * a recommended limit of message parts.
+   * Body param: When `true`, rejects the request with error `40328` if `text` is
+   * longer than 765 characters and can be encoded as GSM-7, or longer than 670
+   * characters otherwise. This is a character limit on `text` as submitted, before
+   * `encoding` or smart encoding is applied, not a count of the parts the message is
+   * sent in. Not applied to MMS.
    */
   auto_detect?: boolean;
 
@@ -2770,8 +2776,11 @@ export interface MessageSendNumberPoolParams {
   to: string;
 
   /**
-   * Body param: Automatically detect if an SMS message is unusually long and exceeds
-   * a recommended limit of message parts.
+   * Body param: When `true`, rejects the request with error `40328` if `text` is
+   * longer than 765 characters and can be encoded as GSM-7, or longer than 670
+   * characters otherwise. This is a character limit on `text` as submitted, before
+   * `encoding` or smart encoding is applied, not a count of the parts the message is
+   * sent in. Not applied to MMS.
    */
   auto_detect?: boolean;
 
@@ -2851,8 +2860,11 @@ export interface MessageSendShortCodeParams {
   to: string;
 
   /**
-   * Body param: Automatically detect if an SMS message is unusually long and exceeds
-   * a recommended limit of message parts.
+   * Body param: When `true`, rejects the request with error `40328` if `text` is
+   * longer than 765 characters and can be encoded as GSM-7, or longer than 670
+   * characters otherwise. This is a character limit on `text` as submitted, before
+   * `encoding` or smart encoding is applied, not a count of the parts the message is
+   * sent in. Not applied to MMS.
    */
   auto_detect?: boolean;
 
@@ -2984,8 +2996,11 @@ export interface MessageScheduleParams {
   to: string;
 
   /**
-   * Automatically detect if an SMS message is unusually long and exceeds a
-   * recommended limit of message parts.
+   * When `true`, rejects the request with error `40328` if `text` is longer than 765
+   * characters and can be encoded as GSM-7, or longer than 670 characters otherwise.
+   * This is a character limit on `text` as submitted, before smart encoding is
+   * applied, not a count of the parts the message is sent in. Not applied to MMS or
+   * to messages sent from an alphanumeric sender ID.
    */
   auto_detect?: boolean;
 

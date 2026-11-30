@@ -261,6 +261,19 @@ import {
   DialogflowConnections,
 } from './resources/dialogflow-connections';
 import {
+  DNSForwardZone,
+  DNSServer,
+  DNSServerCreateParams,
+  DNSServerCreateResponse,
+  DNSServerDeleteResponse,
+  DNSServerListParams,
+  DNSServerRetrieveResponse,
+  DNSServerUpdateParams,
+  DNSServerUpdateResponse,
+  DNSServers,
+  DNSServersDefaultFlatPagination,
+} from './resources/dns-servers';
+import {
   DocumentLinkListParams,
   DocumentLinkListResponse,
   DocumentLinkListResponsesDefaultFlatPagination,
@@ -927,6 +940,22 @@ import {
   SpendLimits,
 } from './resources/spend-limits';
 import {
+  CommunitySttEngine,
+  CommunitySttEngineListMeta,
+  CommunitySttEngineModel,
+  CommunitySttEngineStatus,
+  CommunitySttEngineVisibility,
+  SttIntegrationCreateParams,
+  SttIntegrationListParams,
+  SttIntegrationListResponse,
+  SttIntegrationReplaceParams,
+  SttIntegrationRetrieveDiscoverableParams,
+  SttIntegrationRetrieveDiscoverableResponse,
+  SttIntegrationUpdateParams,
+  SttIntegrations,
+  UpdateCommunitySttEngineRequest,
+} from './resources/stt-integrations';
+import {
   NumbersSubNumberOrder,
   SubNumberOrder,
   SubNumberOrderCancelResponse,
@@ -1237,12 +1266,15 @@ import {
   NumberReputationNumberFlaggedWebhookEvent,
   NumberReputationNumberRemovedWebhookEvent,
   OutboundMessage,
+  RecordingDeletedWebhookEvent,
+  RecordingDeletionFailedWebhookEvent,
   RecordingExportFailedWebhookEvent,
   RecordingExportedWebhookEvent,
   ReplacedLinkClick,
   ReplacedLinkClickWebhookEvent,
   SessionStatusChangedWebhookEvent,
   TranscriptCompletedWebhookEvent,
+  TranscriptDeletedWebhookEvent,
   Transcription,
   TranscriptionWebhookEvent,
   UnsafeUnwrapWebhookEvent,
@@ -1332,10 +1364,15 @@ import {
   AIRetrieveConversationHistoriesParams,
   AIRetrieveConversationHistoriesResponse,
   AIRetrieveConversationHistoriesResponsesDefaultFlatPagination,
+  AIRetrieveSandboxAccessResponse,
+  AIRetrieveSandboxGPUTypesParams,
+  AIRetrieveSandboxGPUTypesResponse,
   AISummarizeParams,
   AISummarizeResponse,
+  IntRange,
   ModelMetadata,
   ModelsResponse,
+  SandboxesMeta,
 } from './resources/ai/ai';
 import {
   BrowserSessionCreateParams,
@@ -1570,6 +1607,16 @@ import {
   TransportProtocol,
   WebhookAPIVersion,
 } from './resources/fqdn-connections/fqdn-connections';
+import {
+  Iam,
+  IamDecision,
+  IamExplainParams,
+  IamExplainResponse,
+  IamRetrieveAccessLogsParams,
+  IamRetrieveAccessLogsResponse,
+  IamSimulateParams,
+  IamSimulateResponse,
+} from './resources/iam/iam';
 import { Legacy } from './resources/legacy/legacy';
 import { LlmTokenGateway } from './resources/llm-token-gateway/llm-token-gateway';
 import {
@@ -1593,6 +1640,7 @@ import {
   MeetingSession,
   MeetingSessionCreateParams,
   MeetingSessionDeleteRecordingMediaResponse,
+  MeetingSessionDeleteTranscriptResponse,
   MeetingSessionLeavePolicy,
   MeetingSessionListParams,
   MeetingSessionListResponse,
@@ -1601,6 +1649,7 @@ import {
   MeetingSessionResponse,
   MeetingSessionRetrieveEventsParams,
   MeetingSessionRetrieveEventsResponse,
+  MeetingSessionRetrieveMeetingResponse,
   MeetingSessionRetrieveRecordingsResponse,
   MeetingSessionRetrieveTranscriptParams,
   MeetingSessionRetrieveTranscriptResponse,
@@ -3485,6 +3534,15 @@ export class Telnyx {
    */
   calendarConnections: API.CalendarConnections = new API.CalendarConnections(this);
   meetingBot: API.MeetingBot = new API.MeetingBot(this);
+  /**
+   * DNS servers resolve private names and forward queries through a Network.
+   */
+  dnsServers: API.DNSServers = new API.DNSServers(this);
+  iam: API.Iam = new API.Iam(this);
+  /**
+   * Register and manage speech-to-text (STT) engines you publish, and find the public engines other organizations published, so an AI Assistant, TeXML, Call Control or a WebSocket session can transcribe with one, using your own key for it, instead of a Telnyx-integrated vendor.
+   */
+  sttIntegrations: API.SttIntegrations = new API.SttIntegrations(this);
 }
 
 Telnyx.BrowserSessions = BrowserSessions;
@@ -3690,6 +3748,9 @@ Telnyx.UserProfileResource = UserProfileResource;
 Telnyx.AgentGateways = AgentGateways;
 Telnyx.CalendarConnections = CalendarConnections;
 Telnyx.MeetingBot = MeetingBot;
+Telnyx.DNSServers = DNSServers;
+Telnyx.Iam = Iam;
+Telnyx.SttIntegrations = SttIntegrations;
 
 export declare namespace Telnyx {
   export type RequestOptions = Opts.RequestOptions;
@@ -3961,11 +4022,14 @@ export declare namespace Telnyx {
     type NumberReputationExternalVerificationStatusChangedWebhookEvent as NumberReputationExternalVerificationStatusChangedWebhookEvent,
     type NumberReputationNumberFlaggedWebhookEvent as NumberReputationNumberFlaggedWebhookEvent,
     type NumberReputationNumberRemovedWebhookEvent as NumberReputationNumberRemovedWebhookEvent,
+    type RecordingDeletedWebhookEvent as RecordingDeletedWebhookEvent,
+    type RecordingDeletionFailedWebhookEvent as RecordingDeletionFailedWebhookEvent,
     type RecordingExportFailedWebhookEvent as RecordingExportFailedWebhookEvent,
     type RecordingExportedWebhookEvent as RecordingExportedWebhookEvent,
     type ReplacedLinkClickWebhookEvent as ReplacedLinkClickWebhookEvent,
     type SessionStatusChangedWebhookEvent as SessionStatusChangedWebhookEvent,
     type TranscriptCompletedWebhookEvent as TranscriptCompletedWebhookEvent,
+    type TranscriptDeletedWebhookEvent as TranscriptDeletedWebhookEvent,
     type TranscriptionWebhookEvent as TranscriptionWebhookEvent,
     type WhatsappWabaAddedWebhookEvent as WhatsappWabaAddedWebhookEvent,
     type UnsafeUnwrapWebhookEvent as UnsafeUnwrapWebhookEvent,
@@ -4014,13 +4078,18 @@ export declare namespace Telnyx {
 
   export {
     AI as AI,
+    type IntRange as IntRange,
     type ModelMetadata as ModelMetadata,
     type ModelsResponse as ModelsResponse,
+    type SandboxesMeta as SandboxesMeta,
     type AIRetrieveConversationHistoriesResponse as AIRetrieveConversationHistoriesResponse,
+    type AIRetrieveSandboxAccessResponse as AIRetrieveSandboxAccessResponse,
+    type AIRetrieveSandboxGPUTypesResponse as AIRetrieveSandboxGPUTypesResponse,
     type AISummarizeResponse as AISummarizeResponse,
     type AIRetrieveConversationHistoriesResponsesDefaultFlatPagination as AIRetrieveConversationHistoriesResponsesDefaultFlatPagination,
     type AISummarizeParams as AISummarizeParams,
     type AIRetrieveConversationHistoriesParams as AIRetrieveConversationHistoriesParams,
+    type AIRetrieveSandboxGPUTypesParams as AIRetrieveSandboxGPUTypesParams,
   };
 
   export {
@@ -5758,7 +5827,9 @@ export declare namespace Telnyx {
     type MeetingSessionResponse as MeetingSessionResponse,
     type MeetingSessionListResponse as MeetingSessionListResponse,
     type MeetingSessionDeleteRecordingMediaResponse as MeetingSessionDeleteRecordingMediaResponse,
+    type MeetingSessionDeleteTranscriptResponse as MeetingSessionDeleteTranscriptResponse,
     type MeetingSessionRetrieveEventsResponse as MeetingSessionRetrieveEventsResponse,
+    type MeetingSessionRetrieveMeetingResponse as MeetingSessionRetrieveMeetingResponse,
     type MeetingSessionRetrieveRecordingsResponse as MeetingSessionRetrieveRecordingsResponse,
     type MeetingSessionRetrieveTranscriptResponse as MeetingSessionRetrieveTranscriptResponse,
     type MeetingSessionListParams as MeetingSessionListParams,
@@ -5915,6 +5986,48 @@ export declare namespace Telnyx {
   };
 
   export { MeetingBot as MeetingBot };
+
+  export {
+    DNSServers as DNSServers,
+    type DNSForwardZone as DNSForwardZone,
+    type DNSServer as DNSServer,
+    type DNSServerCreateResponse as DNSServerCreateResponse,
+    type DNSServerRetrieveResponse as DNSServerRetrieveResponse,
+    type DNSServerUpdateResponse as DNSServerUpdateResponse,
+    type DNSServerDeleteResponse as DNSServerDeleteResponse,
+    type DNSServersDefaultFlatPagination as DNSServersDefaultFlatPagination,
+    type DNSServerListParams as DNSServerListParams,
+    type DNSServerCreateParams as DNSServerCreateParams,
+    type DNSServerUpdateParams as DNSServerUpdateParams,
+  };
+
+  export {
+    Iam as Iam,
+    type IamDecision as IamDecision,
+    type IamExplainResponse as IamExplainResponse,
+    type IamRetrieveAccessLogsResponse as IamRetrieveAccessLogsResponse,
+    type IamSimulateResponse as IamSimulateResponse,
+    type IamRetrieveAccessLogsParams as IamRetrieveAccessLogsParams,
+    type IamExplainParams as IamExplainParams,
+    type IamSimulateParams as IamSimulateParams,
+  };
+
+  export {
+    SttIntegrations as SttIntegrations,
+    type CommunitySttEngine as CommunitySttEngine,
+    type CommunitySttEngineListMeta as CommunitySttEngineListMeta,
+    type CommunitySttEngineModel as CommunitySttEngineModel,
+    type CommunitySttEngineStatus as CommunitySttEngineStatus,
+    type CommunitySttEngineVisibility as CommunitySttEngineVisibility,
+    type UpdateCommunitySttEngineRequest as UpdateCommunitySttEngineRequest,
+    type SttIntegrationListResponse as SttIntegrationListResponse,
+    type SttIntegrationRetrieveDiscoverableResponse as SttIntegrationRetrieveDiscoverableResponse,
+    type SttIntegrationListParams as SttIntegrationListParams,
+    type SttIntegrationCreateParams as SttIntegrationCreateParams,
+    type SttIntegrationRetrieveDiscoverableParams as SttIntegrationRetrieveDiscoverableParams,
+    type SttIntegrationUpdateParams as SttIntegrationUpdateParams,
+    type SttIntegrationReplaceParams as SttIntegrationReplaceParams,
+  };
 
   export type APIError = API.APIError;
   export type AvailablePhoneNumbersMetadata = API.AvailablePhoneNumbersMetadata;

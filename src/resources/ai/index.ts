@@ -2,12 +2,17 @@
 
 export {
   AI,
+  type IntRange,
   type ModelMetadata,
   type ModelsResponse,
+  type SandboxesMeta,
   type AIRetrieveConversationHistoriesResponse,
+  type AIRetrieveSandboxAccessResponse,
+  type AIRetrieveSandboxGPUTypesResponse,
   type AISummarizeResponse,
   type AISummarizeParams,
   type AIRetrieveConversationHistoriesParams,
+  type AIRetrieveSandboxGPUTypesParams,
   type AIRetrieveConversationHistoriesResponsesDefaultFlatPagination,
 } from './ai';
 export { Anthropic } from './anthropic/index';
@@ -156,6 +161,7 @@ export { Knowledge } from './knowledge/index';
 export {
   McpServers,
   type McpServer,
+  type McpStoreFieldMapping,
   type McpServerListParams,
   type McpServerCreateParams,
   type McpServerUpdateParams,
@@ -176,6 +182,26 @@ export {
   type MissionDataDefaultFlatPagination,
 } from './missions/index';
 export { OpenAI, type OpenAICreateResponseResponse, type OpenAICreateResponseParams } from './openai/index';
+export {
+  Sandboxes,
+  type GPUSpec,
+  type ImageSpec,
+  type LogStream,
+  type ReadinessProbe,
+  type Sandbox,
+  type SandboxRespData,
+  type SandboxState,
+  type SandboxRetrieveLogsResponse,
+  type SandboxRetrieveMetricsResponse,
+  type SandboxListParams,
+  type SandboxCreateParams,
+  type SandboxUpdateParams,
+  type SandboxRetrieveLogsParams,
+  type SandboxRetrieveMetricsParams,
+  type SandboxTerminateParams,
+  type SandboxRetrieveWaitParams,
+  type SandboxesDefaultFlatPagination,
+} from './sandboxes/index';
 export { Tests } from './tests/index';
 export {
   Tools,

@@ -131,6 +131,12 @@ export interface PhoneNumberCampaign {
     | 'FAILED_UNASSIGNMENT';
 
   /**
+   * The AT&T assignment status of the number. One of `PENDING`, `ADDED`, `FAILED`,
+   * or `DELETED`.
+   */
+  attNumberMappingStatus?: string;
+
+  /**
    * Brand ID. Empty if the number is associated to a shared campaign.
    */
   brandId?: string;
@@ -142,7 +148,8 @@ export interface PhoneNumberCampaign {
   failureReasons?: string;
 
   /**
-   * The assignment status of the number towards other carriers.
+   * The assignment status of the number with carriers other than T-Mobile and AT&T,
+   * such as Verizon. The only value is `ADDED`.
    */
   nonTmobileNumberMappingStatus?: string;
 
@@ -162,7 +169,8 @@ export interface PhoneNumberCampaign {
   telnyxCampaignId?: string;
 
   /**
-   * The T-Mobile assignment status of the number.
+   * The T-Mobile assignment status of the number. One of `PENDING`, `ADDED`,
+   * `FAILED`, or `DELETED`.
    */
   tmobileNumberMappingStatus?: string;
 }

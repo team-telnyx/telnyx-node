@@ -920,6 +920,12 @@ export namespace AssistantTool {
         extension?: string;
 
         /**
+         * Media encryption for the transfer leg: `SRTP` (SDES-SRTP) or `DTLS` (DTLS-SRTP).
+         * Applies when `to` is a SIP URI; ignored for phone numbers.
+         */
+        media_encryption?: 'disabled' | 'SRTP' | 'DTLS';
+
+        /**
          * The warm transfer message to deliver to this specific target. When set, it takes
          * precedence over the message the assistant composes from
          * `warm_transfer_instructions`.
@@ -942,6 +948,13 @@ export namespace AssistantTool {
          * URI.
          */
         sip_auth_username?: string;
+
+        /**
+         * SIP signaling transport for the transfer leg. Use `TLS` for endpoints that only
+         * accept TLS (typically on port 5061), such as Cisco Webex. Applies when `to` is a
+         * SIP URI; ignored for phone numbers.
+         */
+        sip_transport_protocol?: 'UDP' | 'TCP' | 'TLS';
       }
 
       /**
@@ -1427,7 +1440,7 @@ export namespace AssistantTool {
   }
 
   /**
-   * (BETA) Lets the assistant look at recent image frames the client sent into the
+   * Lets the assistant look at recent image frames the client sent into the
    * conversation (for example webcam or screen-share frames). Frames are sent with
    * `conversation.item.create` and `item.buffer: true`; they never trigger a
    * response on their own. The assistant decides when to look and which frames it
@@ -1451,10 +1464,10 @@ export namespace AssistantTool {
   }
 
   /**
-   * (BETA) The pay tool allows the assistant to collect card payments from the
-   * caller via DTMF during the conversation. Recording is automatically paused while
-   * the pay tool is active and resumes when the payment flow completes. The
-   * connector_name must reference a pay connector configured in the Telnyx API.
+   * The pay tool allows the assistant to collect card payments from the caller via
+   * DTMF during the conversation. Recording is automatically paused while the pay
+   * tool is active and resumes when the payment flow completes. The connector_name
+   * must reference a pay connector configured in the Telnyx API.
    */
   export interface Pay {
     pay: ToolsAPI.PayToolParams;
@@ -1523,10 +1536,10 @@ export interface AudioVisualizerConfig {
 export type AuthenticationMethod = 'token' | 'certificate';
 
 /**
- * **Beta:** Configuration for the Telnyx open-source avatar provider. Use a stock
- * avatar or an organization-owned custom avatar returned by the Avatars API.
- * Discover the available stock catalog with GET /v2/ai/avatars and
- * filter[avatar_type]=stock; follow meta.total_pages to load every page.
+ * Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
+ * an organization-owned custom avatar returned by the Avatars API. Discover the
+ * available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
+ * follow meta.total_pages to load every page.
  */
 export interface AvatarSettingsRequest {
   /**
@@ -1653,7 +1666,7 @@ export interface ConversationFlowReq {
  * and waits. On the chat completion route the frontend keeps a single `delegate`
  * tool that returns immediately, so the conversation carries on while the backend
  * works. Either way the backend's answer is spoken as commentary or kept as silent
- * context, depending on `speak_results`. Beta feature.
+ * context, depending on `speak_results`.
  */
 export interface DelegationSettings {
   /**
@@ -1815,17 +1828,21 @@ export interface ExternalLlm {
 
   /**
    * Custom HTTP headers Telnyx sets on every request to the external LLM endpoint,
-   * in addition to the authentication header. Keys are header names, values are
-   * static strings. At most 32 headers. Reserved names are rejected:
-   * accept-encoding, authorization, connection, content-encoding, content-length,
-   * content-type, cookie, expect, host, keep-alive, proxy-authenticate,
-   * proxy-authorization, proxy-connection, set-cookie, te, trailer,
-   * transfer-encoding, upgrade, x-host-rewrite, x-request-id, x-trace-id, and any
-   * x-telnyx-_ or x-stainless-_ header; '\_' counts as '-' when names are compared.
-   * Names must be valid HTTP header names (RFC 7230 token, at most 128 characters)
-   * and must not repeat (case-insensitive). Values must be printable ASCII, at most
-   * 4096 characters, with no leading or trailing whitespace. Values are stored as
-   * plain text and returned when the assistant is retrieved.
+   * in addition to the authentication header. Keys are header names. A value may
+   * contain {{dynamic_variable}} placeholders and
+   * {{#integration_secret}}identifier{{/integration_secret}} sections, filled in for
+   * each conversation; a header whose variables do not resolve is left out of that
+   * request, and every referenced integration secret must exist when the assistant
+   * is saved. At most 32 headers. Reserved names are rejected: accept-encoding,
+   * authorization, connection, content-encoding, content-length, content-type,
+   * cookie, expect, host, keep-alive, proxy-authenticate, proxy-authorization,
+   * proxy-connection, set-cookie, te, trailer, transfer-encoding, upgrade,
+   * x-host-rewrite, x-request-id, x-trace-id, and any x-telnyx-_ or x-stainless-_
+   * header; '\_' counts as '-' when names are compared. Names must be valid HTTP
+   * header names (RFC 7230 token, at most 128 characters) and must not repeat
+   * (case-insensitive). Values must be printable ASCII, at most 4096 characters,
+   * with no leading or trailing whitespace. Values are stored as configured, so a
+   * retrieved assistant returns the template, never a resolved secret.
    */
   extra_headers?: { [key: string]: string } | null;
 
@@ -1875,17 +1892,21 @@ export interface ExternalLlmReq {
 
   /**
    * Custom HTTP headers Telnyx sets on every request to the external LLM endpoint,
-   * in addition to the authentication header. Keys are header names, values are
-   * static strings. At most 32 headers. Reserved names are rejected:
-   * accept-encoding, authorization, connection, content-encoding, content-length,
-   * content-type, cookie, expect, host, keep-alive, proxy-authenticate,
-   * proxy-authorization, proxy-connection, set-cookie, te, trailer,
-   * transfer-encoding, upgrade, x-host-rewrite, x-request-id, x-trace-id, and any
-   * x-telnyx-_ or x-stainless-_ header; '\_' counts as '-' when names are compared.
-   * Names must be valid HTTP header names (RFC 7230 token, at most 128 characters)
-   * and must not repeat (case-insensitive). Values must be printable ASCII, at most
-   * 4096 characters, with no leading or trailing whitespace. Values are stored as
-   * plain text and returned when the assistant is retrieved.
+   * in addition to the authentication header. Keys are header names. A value may
+   * contain {{dynamic_variable}} placeholders and
+   * {{#integration_secret}}identifier{{/integration_secret}} sections, filled in for
+   * each conversation; a header whose variables do not resolve is left out of that
+   * request, and every referenced integration secret must exist when the assistant
+   * is saved. At most 32 headers. Reserved names are rejected: accept-encoding,
+   * authorization, connection, content-encoding, content-length, content-type,
+   * cookie, expect, host, keep-alive, proxy-authenticate, proxy-authorization,
+   * proxy-connection, set-cookie, te, trailer, transfer-encoding, upgrade,
+   * x-host-rewrite, x-request-id, x-trace-id, and any x-telnyx-_ or x-stainless-_
+   * header; '\_' counts as '-' when names are compared. Names must be valid HTTP
+   * header names (RFC 7230 token, at most 128 characters) and must not repeat
+   * (case-insensitive). Values must be printable ASCII, at most 4096 characters,
+   * with no leading or trailing whitespace. Values are stored as configured, so a
+   * retrieved assistant returns the template, never a resolved secret.
    */
   extra_headers?: { [key: string]: string } | null;
 
@@ -2259,7 +2280,10 @@ export interface FlowNodeReq {
    * `fallback_models`, or `challenger` doesn't inherit the assistant's
    * `fallback_models` or `challenger`; it uses only the ones it sets. Otherwise it
    * inherits them, and they must fit the model and language the node runs; a change
-   * they no longer fit is rejected.
+   * they no longer fit is rejected. A node that selects a different community STT
+   * engine than the assistant's needs its own `api_key_ref`: a key belongs to its
+   * engine, so another engine does not inherit it. A node that keeps the assistant's
+   * engine inherits the key.
    */
   transcription?: TranscriptionSettings;
 
@@ -2337,10 +2361,10 @@ export interface InferenceEmbedding {
   a2a_agents?: Array<AssistantA2AAgent>;
 
   /**
-   * **Beta:** Configuration for the Telnyx open-source avatar provider. Use a stock
-   * avatar or an organization-owned custom avatar returned by the Avatars API.
-   * Discover the available stock catalog with GET /v2/ai/avatars and
-   * filter[avatar_type]=stock; follow meta.total_pages to load every page.
+   * Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
+   * an organization-owned custom avatar returned by the Avatars API. Discover the
+   * available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
+   * follow meta.total_pages to load every page.
    */
   avatar_settings?: TelnyxAvatarSettings | null;
 
@@ -2356,7 +2380,7 @@ export interface InferenceEmbedding {
    * and waits. On the chat completion route the frontend keeps a single `delegate`
    * tool that returns immediately, so the conversation carries on while the backend
    * works. Either way the backend's answer is spoken as commentary or kept as silent
-   * context, depending on `speak_results`. Beta feature.
+   * context, depending on `speak_results`.
    */
   delegation_settings?: DelegationSettings;
 
@@ -2451,7 +2475,7 @@ export interface InferenceEmbedding {
    * execute final tool calls such as sending a summary or updating a record via
    * webhook or function tools. Integration and MCP server tools are not available
    * post-conversation; call-control tools (e.g. hangup, transfer) are also
-   * unavailable. Beta feature.
+   * unavailable.
    */
   post_conversation_settings?: PostConversationSettings;
 
@@ -2505,7 +2529,7 @@ export interface InferenceEmbedding {
    * accepts messages injected back into the conversation. Telnyx opens the
    * connection as a client, once per conversation. Delivery is best effort
    * throughout: while the connection is down events are dropped rather than queued,
-   * and no socket failure is ever allowed to affect the call. Beta feature.
+   * and no socket failure is ever allowed to affect the call.
    */
   websocket_settings?: WebsocketSettings;
 
@@ -3168,7 +3192,7 @@ export type ObservabilityStatus = 'enabled' | 'disabled';
  * execute final tool calls such as sending a summary or updating a record via
  * webhook or function tools. Integration and MCP server tools are not available
  * post-conversation; call-control tools (e.g. hangup, transfer) are also
- * unavailable. Beta feature.
+ * unavailable.
  */
 export interface PostConversationSettings {
   /**
@@ -3185,7 +3209,7 @@ export interface PostConversationSettings {
  * execute final tool calls such as sending a summary or updating a record via
  * webhook or function tools. Integration and MCP server tools are not available
  * post-conversation; call-control tools (e.g. hangup, transfer) are also
- * unavailable. Beta feature.
+ * unavailable.
  */
 export interface PostConversationSettingsReq {
   /**
@@ -3671,10 +3695,10 @@ export namespace TelephonySettings {
 }
 
 /**
- * **Beta:** Configuration for the Telnyx open-source avatar provider. Use a stock
- * avatar or an organization-owned custom avatar returned by the Avatars API.
- * Discover the available stock catalog with GET /v2/ai/avatars and
- * filter[avatar_type]=stock; follow meta.total_pages to load every page.
+ * Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
+ * an organization-owned custom avatar returned by the Avatars API. Discover the
+ * available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
+ * follow meta.total_pages to load every page.
  */
 export interface TelnyxAvatarSettings {
   /**
@@ -3960,8 +3984,10 @@ export interface TranscriptionFallbackModel {
 
 export interface TranscriptionSettings {
   /**
-   * Integration secret identifier for the transcription provider API key. Currently
-   * used for Azure transcription regions that require a customer-provided API key.
+   * Integration secret identifier for the key the transcription provider is called
+   * with. Required with a community STT engine, whose key belongs to that engine
+   * (switching engines needs the new engine's key). Also used for Azure
+   * transcription regions that require a customer-provided API key.
    */
   api_key_ref?: string;
 
@@ -4042,6 +4068,12 @@ export interface TranscriptionSettings {
    *   with automatic language detection.
    * - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
    * - `telnyx/basira` is a non-streaming Arabic transcription model.
+   * - Any other `model` is the name of a community STT engine published by another
+   *   organization or registered by you (its default model is used), or
+   *   `<engine>/<model>` for one of that engine's own models, called with your own
+   *   key (`api_key_ref`, required). See
+   *   [Community STT engines](/docs/voice/stt/community-engines) and the
+   *   [Community STT Engines API](/api-reference/community-stt-engines/register-a-community-stt-engine).
    */
   model?:
     | 'deepgram/flux'
@@ -4064,7 +4096,8 @@ export interface TranscriptionSettings {
     | 'cohere/ar-stt'
     | 'telnyx/basira'
     | 'distil-whisper/distil-large-v2'
-    | 'openai/whisper-large-v3-turbo';
+    | 'openai/whisper-large-v3-turbo'
+    | (string & {});
 
   /**
    * Region on third party cloud providers (currently Azure) if using one of their
@@ -4556,7 +4589,7 @@ export namespace WebhookTool {
  * accepts messages injected back into the conversation. Telnyx opens the
  * connection as a client, once per conversation. Delivery is best effort
  * throughout: while the connection is down events are dropped rather than queued,
- * and no socket failure is ever allowed to affect the call. Beta feature.
+ * and no socket failure is ever allowed to affect the call.
  */
 export interface WebsocketSettings {
   /**
@@ -4699,9 +4732,9 @@ export interface AssistantCreateParams {
   a2a_agents?: Array<AssistantA2AAgent>;
 
   /**
-   * Body param: **Beta:** Configuration for the Telnyx open-source avatar provider.
-   * Use a stock avatar or an organization-owned custom avatar returned by the
-   * Avatars API. Discover the available stock catalog with GET /v2/ai/avatars and
+   * Body param: Configuration for the Telnyx open-source avatar provider. Use a
+   * stock avatar or an organization-owned custom avatar returned by the Avatars API.
+   * Discover the available stock catalog with GET /v2/ai/avatars and
    * filter[avatar_type]=stock; follow meta.total_pages to load every page.
    */
   avatar_settings?: AvatarSettingsRequest | null;
@@ -4722,7 +4755,7 @@ export interface AssistantCreateParams {
    * a delegation and waits. On the chat completion route the frontend keeps a single
    * `delegate` tool that returns immediately, so the conversation carries on while
    * the backend works. Either way the backend's answer is spoken as commentary or
-   * kept as silent context, depending on `speak_results`. Beta feature.
+   * kept as silent context, depending on `speak_results`.
    */
   delegation_settings?: DelegationSettings;
 
@@ -4846,7 +4879,7 @@ export interface AssistantCreateParams {
    * it to execute final tool calls such as sending a summary or updating a record
    * via webhook or function tools. Integration and MCP server tools are not
    * available post-conversation; call-control tools (e.g. hangup, transfer) are also
-   * unavailable. Beta feature.
+   * unavailable.
    */
   post_conversation_settings?: PostConversationSettingsReq;
 
@@ -4894,7 +4927,7 @@ export interface AssistantCreateParams {
    * host, and accepts messages injected back into the conversation. Telnyx opens the
    * connection as a client, once per conversation. Delivery is best effort
    * throughout: while the connection is down events are dropped rather than queued,
-   * and no socket failure is ever allowed to affect the call. Beta feature.
+   * and no socket failure is ever allowed to affect the call.
    */
   websocket_settings?: WebsocketSettings;
 
@@ -4993,10 +5026,10 @@ export interface AssistantUpdateParams {
   a2a_agents?: Array<AssistantA2AAgent>;
 
   /**
-   * **Beta:** Configuration for the Telnyx open-source avatar provider. Use a stock
-   * avatar or an organization-owned custom avatar returned by the Avatars API.
-   * Discover the available stock catalog with GET /v2/ai/avatars and
-   * filter[avatar_type]=stock; follow meta.total_pages to load every page.
+   * Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
+   * an organization-owned custom avatar returned by the Avatars API. Discover the
+   * available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
+   * follow meta.total_pages to load every page.
    */
   avatar_settings?: AvatarSettingsRequest | null;
 
@@ -5016,7 +5049,7 @@ export interface AssistantUpdateParams {
    * and waits. On the chat completion route the frontend keeps a single `delegate`
    * tool that returns immediately, so the conversation carries on while the backend
    * works. Either way the backend's answer is spoken as commentary or kept as silent
-   * context, depending on `speak_results`. Beta feature.
+   * context, depending on `speak_results`.
    */
   delegation_settings?: DelegationSettings;
 
@@ -5126,7 +5159,7 @@ export interface AssistantUpdateParams {
    * execute final tool calls such as sending a summary or updating a record via
    * webhook or function tools. Integration and MCP server tools are not available
    * post-conversation; call-control tools (e.g. hangup, transfer) are also
-   * unavailable. Beta feature.
+   * unavailable.
    */
   post_conversation_settings?: PostConversationSettingsReq;
 
@@ -5184,7 +5217,7 @@ export interface AssistantUpdateParams {
    * accepts messages injected back into the conversation. Telnyx opens the
    * connection as a client, once per conversation. Delivery is best effort
    * throughout: while the connection is down events are dropped rather than queued,
-   * and no socket failure is ever allowed to affect the call. Beta feature.
+   * and no socket failure is ever allowed to affect the call.
    */
   websocket_settings?: WebsocketSettings;
 

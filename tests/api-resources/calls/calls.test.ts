@@ -96,7 +96,11 @@ describe('resource calls', () => {
             type: 'book_appointment',
           },
         ],
-        transcription: { language: 'language', model: 'distil-whisper/distil-large-v2' },
+        transcription: {
+          api_key_ref: 'api_key_ref',
+          language: 'language',
+          model: 'distil-whisper/distil-large-v2',
+        },
         voice_settings: {
           voice: 'voice',
           api_key_ref: 'api_key_ref',
@@ -194,6 +198,7 @@ describe('resource calls', () => {
       dialogflow_config: { analyze_sentiment: false, partial_automated_agent_reply: false },
       diversion: '+18005550101',
       enable_dialogflow: false,
+      enable_reconnect: true,
       from_display_name: 'Company Name',
       link_to: 'ilditnZK_eVysupV21KzmzN_sM29ygfauQojpm4BgFtfX5hXAcjotg==',
       media_encryption: 'SRTP',

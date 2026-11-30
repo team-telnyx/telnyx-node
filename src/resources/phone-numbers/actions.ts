@@ -78,8 +78,121 @@ export class Actions extends APIResource {
   }
 }
 
-export type PhoneNumberWithVoiceSettingsDefaultFlatPagination =
-  DefaultFlatPagination<PhoneNumberWithVoiceSettings>;
+export type NumbersPhoneNumberWithVoiceSettingsDefaultFlatPagination =
+  DefaultFlatPagination<NumbersPhoneNumberWithVoiceSettings>;
+
+export interface NumbersPhoneNumberWithVoiceSettings {
+  /**
+   * Identifies the type of resource.
+   */
+  id?: string;
+
+  /**
+   * The call forwarding settings for a phone number.
+   */
+  call_forwarding?: VoiceAPI.CallForwarding;
+
+  /**
+   * The call recording settings for a phone number.
+   */
+  call_recording?: VoiceAPI.CallRecording;
+
+  /**
+   * Enables inbound caller name lookup for calls to this phone number. Turning
+   * lookup off retains the saved lookup tier.
+   */
+  caller_id_name_enabled?: boolean;
+
+  /**
+   * The inbound caller name lookup tier. The initial tier is `standard`. This
+   * setting applies when `caller_id_name_enabled` is true. The field may be omitted
+   * when tier selection is unavailable.
+   */
+  caller_id_name_lookup_tier?: 'standard' | 'enhanced';
+
+  /**
+   * The CNAM listing settings for a phone number.
+   */
+  cnam_listing?: VoiceAPI.CnamListing;
+
+  /**
+   * Identifies the connection associated with this phone number.
+   */
+  connection_id?: string;
+
+  /**
+   * A customer reference string for customer look ups.
+   */
+  customer_reference?: string;
+
+  /**
+   * The emergency services settings for a phone number.
+   */
+  emergency?: NumbersPhoneNumberWithVoiceSettings.Emergency;
+
+  /**
+   * The inbound_call_screening setting is a phone number configuration option
+   * variable that allows users to configure their settings to block or flag
+   * fraudulent calls. It can be set to disabled, reject_calls, or flag_calls. This
+   * feature has an additional per-number monthly cost associated with it.
+   */
+  inbound_call_screening?: 'disabled' | 'reject_calls' | 'flag_calls';
+
+  /**
+   * The media features settings for a phone number.
+   */
+  media_features?: VoiceAPI.MediaFeatures;
+
+  /**
+   * The phone number in +E164 format.
+   */
+  phone_number?: string;
+
+  /**
+   * Identifies the type of the resource.
+   */
+  record_type?: string;
+
+  /**
+   * Controls whether a tech prefix is enabled for this phone number.
+   */
+  tech_prefix_enabled?: boolean;
+
+  /**
+   * This field allows you to rewrite the destination number of an inbound call
+   * before the call is routed to you. The value of this field may be any
+   * alphanumeric value, and the value will replace the number originally dialed.
+   */
+  translated_number?: string;
+
+  /**
+   * Controls whether a number is billed per minute or uses your concurrent channels.
+   */
+  usage_payment_method?: 'pay-per-minute' | 'channel';
+}
+
+export namespace NumbersPhoneNumberWithVoiceSettings {
+  /**
+   * The emergency services settings for a phone number.
+   */
+  export interface Emergency {
+    /**
+     * Identifies the address to be used with emergency services.
+     */
+    emergency_address_id?: string;
+
+    /**
+     * Allows you to enable or disable emergency services on the phone number. In order
+     * to enable emergency services, you must also set an emergency_address_id.
+     */
+    emergency_enabled?: boolean;
+
+    /**
+     * Represents the state of the number regarding emergency activation.
+     */
+    emergency_status?: 'disabled' | 'active' | 'provisioning' | 'deprovisioning' | 'provisioning-failed';
+  }
+}
 
 export interface PhoneNumberWithVoiceSettings {
   /**
@@ -182,11 +295,11 @@ export namespace PhoneNumberWithVoiceSettings {
 }
 
 export interface ActionChangeBundleStatusResponse {
-  data?: PhoneNumberWithVoiceSettings;
+  data?: NumbersPhoneNumberWithVoiceSettings;
 }
 
 export interface ActionEnableEmergencyResponse {
-  data?: PhoneNumberWithVoiceSettings;
+  data?: NumbersPhoneNumberWithVoiceSettings;
 }
 
 export interface ActionVerifyOwnershipResponse {
@@ -258,6 +371,7 @@ export interface ActionEnableEmergencyParams {
 
 export declare namespace Actions {
   export {
+    type NumbersPhoneNumberWithVoiceSettings as NumbersPhoneNumberWithVoiceSettings,
     type PhoneNumberWithVoiceSettings as PhoneNumberWithVoiceSettings,
     type ActionChangeBundleStatusResponse as ActionChangeBundleStatusResponse,
     type ActionEnableEmergencyResponse as ActionEnableEmergencyResponse,

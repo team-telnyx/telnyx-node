@@ -2,6 +2,7 @@
 
 export {
   Actions,
+  type NumbersPhoneNumberWithVoiceSettings,
   type PhoneNumberWithVoiceSettings,
   type ActionChangeBundleStatusResponse,
   type ActionEnableEmergencyResponse,
@@ -9,7 +10,7 @@ export {
   type ActionVerifyOwnershipParams,
   type ActionChangeBundleStatusParams,
   type ActionEnableEmergencyParams,
-  type PhoneNumberWithVoiceSettingsDefaultFlatPagination,
+  type NumbersPhoneNumberWithVoiceSettingsDefaultFlatPagination,
 } from './actions';
 export {
   CsvDownloads,
@@ -64,6 +65,7 @@ export {
   type CallRecording,
   type CnamListing,
   type MediaFeatures,
+  type NumbersUpdatePhoneNumberVoiceSettingsRequest,
   type UpdateVoiceSettings,
   type VoiceRetrieveResponse,
   type VoiceUpdateResponse,

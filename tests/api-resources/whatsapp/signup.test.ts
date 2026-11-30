@@ -29,6 +29,7 @@ describe('resource signup', () => {
           'filter[created_at][gte]': '2019-12-27T18:11:19.117Z',
           'filter[created_at][lte]': '2019-12-27T18:11:19.117Z',
           'filter[customer_id]': 'filter[customer_id]',
+          'filter[hosted_signup_id]': 'filter[hosted_signup_id]',
           'filter[waba_id]': 'filter[waba_id]',
           'page[number]': 0,
           'page[size]': 0,

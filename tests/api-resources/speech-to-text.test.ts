@@ -25,7 +25,7 @@ describe('resource speechToText', () => {
     // ensure the request options are being passed correctly by passing an invalid HTTP method in order to cause an error
     await expect(
       client.speechToText.listProviders(
-        { provider: 'deepgram', service_type: 'streaming' },
+        { provider: 'my-whisper-engine', service_type: 'streaming' },
         { path: '/_stainless_unknown_path' },
       ),
     ).rejects.toThrow(Telnyx.NotFoundError);

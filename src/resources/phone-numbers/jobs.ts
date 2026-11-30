@@ -641,7 +641,7 @@ export interface JobUpdateBatchParams {
   /**
    * Body param
    */
-  voice?: VoiceAPI.UpdateVoiceSettings;
+  voice?: VoiceAPI.NumbersUpdatePhoneNumberVoiceSettingsRequest;
 }
 
 export namespace JobUpdateBatchParams {

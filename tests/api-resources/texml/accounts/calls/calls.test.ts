@@ -102,6 +102,7 @@ describe('resource calls', () => {
         RecordingStatusCallbackMethod: 'GET',
         RecordingTimeout: 5,
         RecordingTrack: 'inbound',
+        SendDigits: 'wwww1234#',
         SendRecordingUrl: false,
         SipAuthPassword: '1234',
         SipAuthUsername: 'user',

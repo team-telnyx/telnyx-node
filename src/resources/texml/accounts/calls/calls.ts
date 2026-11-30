@@ -752,6 +752,13 @@ export namespace CallCallsParams {
     RecordingTrack?: 'inbound' | 'outbound' | 'both';
 
     /**
+     * DTMF digits to send automatically after the called party answers, e.g. to reach
+     * an extension behind an IVR. Allowed characters: `0-9`, `A-D`, `w` (0.5s pause),
+     * `W` (1s pause), `*`, `#`. Maximum 64 characters.
+     */
+    SendDigits?: string;
+
+    /**
      * Whether to send RecordingUrl in webhooks.
      */
     SendRecordingUrl?: boolean;
@@ -1150,6 +1157,13 @@ export namespace CallCallsParams {
     RecordingTrack?: 'inbound' | 'outbound' | 'both';
 
     /**
+     * DTMF digits to send automatically after the called party answers, e.g. to reach
+     * an extension behind an IVR. Allowed characters: `0-9`, `A-D`, `w` (0.5s pause),
+     * `W` (1s pause), `*`, `#`. Maximum 64 characters.
+     */
+    SendDigits?: string;
+
+    /**
      * Whether to send RecordingUrl in webhooks.
      */
     SendRecordingUrl?: boolean;
@@ -1540,6 +1554,13 @@ export namespace CallCallsParams {
      * The audio track to record for the call. The default is `both`.
      */
     RecordingTrack?: 'inbound' | 'outbound' | 'both';
+
+    /**
+     * DTMF digits to send automatically after the called party answers, e.g. to reach
+     * an extension behind an IVR. Allowed characters: `0-9`, `A-D`, `w` (0.5s pause),
+     * `W` (1s pause), `*`, `#`. Maximum 64 characters.
+     */
+    SendDigits?: string;
 
     /**
      * Whether to send RecordingUrl in webhooks.

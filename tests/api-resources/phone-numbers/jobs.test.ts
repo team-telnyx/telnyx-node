@@ -140,6 +140,7 @@ describe('resource jobs', () => {
           inbound_call_recording_format: 'wav',
         },
         caller_id_name_enabled: true,
+        caller_id_name_lookup_tier: 'enhanced',
         cnam_listing: { cnam_listing_details: 'example', cnam_listing_enabled: true },
         inbound_call_screening: 'disabled',
         media_features: {

@@ -403,11 +403,14 @@ Types:
 - <code><a href="./src/resources/webhooks.ts">NumberReputationExternalVerificationStatusChangedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationNumberFlaggedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationNumberRemovedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks.ts">RecordingDeletedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks.ts">RecordingDeletionFailedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">RecordingExportFailedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">RecordingExportedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">ReplacedLinkClickWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">SessionStatusChangedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">TranscriptCompletedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks.ts">TranscriptDeletedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">TranscriptionWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">WhatsappWabaAddedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallAIGatherEndedWebhookEvent</a></code>
@@ -479,11 +482,14 @@ Types:
 - <code><a href="./src/resources/webhooks.ts">NumberReputationExternalVerificationStatusChangedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationNumberFlaggedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationNumberRemovedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks.ts">RecordingDeletedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks.ts">RecordingDeletionFailedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">RecordingExportFailedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">RecordingExportedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">ReplacedLinkClickWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">SessionStatusChangedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">TranscriptCompletedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks.ts">TranscriptDeletedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">TranscriptionWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">WhatsappWabaAddedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">UnsafeUnwrapWebhookEvent</a></code>
@@ -595,15 +601,21 @@ Methods:
 
 Types:
 
+- <code><a href="./src/resources/ai/ai.ts">IntRange</a></code>
 - <code><a href="./src/resources/ai/ai.ts">ModelMetadata</a></code>
 - <code><a href="./src/resources/ai/ai.ts">ModelsResponse</a></code>
+- <code><a href="./src/resources/ai/ai.ts">SandboxesMeta</a></code>
 - <code><a href="./src/resources/ai/ai.ts">AIRetrieveConversationHistoriesResponse</a></code>
+- <code><a href="./src/resources/ai/ai.ts">AIRetrieveSandboxAccessResponse</a></code>
+- <code><a href="./src/resources/ai/ai.ts">AIRetrieveSandboxGPUTypesResponse</a></code>
 - <code><a href="./src/resources/ai/ai.ts">AISummarizeResponse</a></code>
 
 Methods:
 
 - <code title="post /ai/summarize">client.ai.<a href="./src/resources/ai/ai.ts">summarize</a>({ ...params }) -> AISummarizeResponse</code>
 - <code title="get /ai/conversation_histories">client.ai.<a href="./src/resources/ai/ai.ts">retrieveConversationHistories</a>({ ...params }) -> AIRetrieveConversationHistoriesResponsesDefaultFlatPagination</code>
+- <code title="get /ai/sandbox-access">client.ai.<a href="./src/resources/ai/ai.ts">retrieveSandboxAccess</a>() -> AIRetrieveSandboxAccessResponse</code>
+- <code title="get /ai/sandbox-gpu-types">client.ai.<a href="./src/resources/ai/ai.ts">retrieveSandboxGPUTypes</a>({ ...params }) -> AIRetrieveSandboxGPUTypesResponse</code>
 
 ## Assistants
 
@@ -1065,6 +1077,7 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/ai/mcp-servers.ts">McpServer</a></code>
+- <code><a href="./src/resources/ai/mcp-servers.ts">McpStoreFieldMapping</a></code>
 
 Methods:
 
@@ -1508,6 +1521,71 @@ Methods:
 - <code title="delete /ai/tests/test_framework/v1/scenarios/{id}">client.ai.tests.testFramework.v1.scenarios.<a href="./src/resources/ai/tests/test-framework/v1/scenarios.ts">delete</a>(id) -> unknown</code>
 - <code title="get /ai/tests/test_framework/v1/scenarios/{id}">client.ai.tests.testFramework.v1.scenarios.<a href="./src/resources/ai/tests/test-framework/v1/scenarios.ts">retrieve</a>(id) -> EvaluatorScenarioDetail</code>
 - <code title="patch /ai/tests/test_framework/v1/scenarios/{id}">client.ai.tests.testFramework.v1.scenarios.<a href="./src/resources/ai/tests/test-framework/v1/scenarios.ts">update</a>(id, { ...params }) -> EvaluatorScenarioDetail</code>
+
+## Sandboxes
+
+Types:
+
+- <code><a href="./src/resources/ai/sandboxes/sandboxes.ts">GPUSpec</a></code>
+- <code><a href="./src/resources/ai/sandboxes/sandboxes.ts">ImageSpec</a></code>
+- <code><a href="./src/resources/ai/sandboxes/sandboxes.ts">LogStream</a></code>
+- <code><a href="./src/resources/ai/sandboxes/sandboxes.ts">ReadinessProbe</a></code>
+- <code><a href="./src/resources/ai/sandboxes/sandboxes.ts">Sandbox</a></code>
+- <code><a href="./src/resources/ai/sandboxes/sandboxes.ts">SandboxRespData</a></code>
+- <code><a href="./src/resources/ai/sandboxes/sandboxes.ts">SandboxState</a></code>
+- <code><a href="./src/resources/ai/sandboxes/sandboxes.ts">SandboxRetrieveLogsResponse</a></code>
+- <code><a href="./src/resources/ai/sandboxes/sandboxes.ts">SandboxRetrieveMetricsResponse</a></code>
+
+Methods:
+
+- <code title="get /ai/sandboxes">client.ai.sandboxes.<a href="./src/resources/ai/sandboxes/sandboxes.ts">list</a>({ ...params }) -> SandboxesDefaultFlatPagination</code>
+- <code title="post /ai/sandboxes">client.ai.sandboxes.<a href="./src/resources/ai/sandboxes/sandboxes.ts">create</a>({ ...params }) -> SandboxRespData</code>
+- <code title="get /ai/sandboxes/{sandbox_id}">client.ai.sandboxes.<a href="./src/resources/ai/sandboxes/sandboxes.ts">retrieve</a>(sandboxID) -> SandboxRespData</code>
+- <code title="patch /ai/sandboxes/{sandbox_id}">client.ai.sandboxes.<a href="./src/resources/ai/sandboxes/sandboxes.ts">update</a>(sandboxID, { ...params }) -> SandboxRespData</code>
+- <code title="get /ai/sandboxes/{sandbox_id}/logs">client.ai.sandboxes.<a href="./src/resources/ai/sandboxes/sandboxes.ts">retrieveLogs</a>(sandboxID, { ...params }) -> SandboxRetrieveLogsResponse</code>
+- <code title="get /ai/sandboxes/{sandbox_id}/metrics">client.ai.sandboxes.<a href="./src/resources/ai/sandboxes/sandboxes.ts">retrieveMetrics</a>(sandboxID, { ...params }) -> SandboxRetrieveMetricsResponse</code>
+- <code title="post /ai/sandboxes/{sandbox_id}/terminate">client.ai.sandboxes.<a href="./src/resources/ai/sandboxes/sandboxes.ts">terminate</a>(sandboxID, { ...params }) -> SandboxRespData</code>
+- <code title="get /ai/sandboxes/{sandbox_id}/wait">client.ai.sandboxes.<a href="./src/resources/ai/sandboxes/sandboxes.ts">retrieveWait</a>(sandboxID, { ...params }) -> SandboxRespData</code>
+
+### Execs
+
+Types:
+
+- <code><a href="./src/resources/ai/sandboxes/execs/execs.ts">Exec</a></code>
+- <code><a href="./src/resources/ai/sandboxes/execs/execs.ts">ExecRespData</a></code>
+- <code><a href="./src/resources/ai/sandboxes/execs/execs.ts">ExecStatus</a></code>
+
+Methods:
+
+- <code title="get /ai/sandboxes/{sandbox_id}/execs">client.ai.sandboxes.execs.<a href="./src/resources/ai/sandboxes/execs/execs.ts">list</a>(sandboxID, { ...params }) -> ExecsDefaultFlatPagination</code>
+- <code title="post /ai/sandboxes/{sandbox_id}/execs">client.ai.sandboxes.execs.<a href="./src/resources/ai/sandboxes/execs/execs.ts">create</a>(sandboxID, { ...params }) -> ExecRespData</code>
+- <code title="get /ai/sandboxes/{sandbox_id}/execs/{exec_id}">client.ai.sandboxes.execs.<a href="./src/resources/ai/sandboxes/execs/execs.ts">retrieve</a>(execID, { ...params }) -> ExecRespData</code>
+- <code title="post /ai/sandboxes/{sandbox_id}/execs/{exec_id}/kill">client.ai.sandboxes.execs.<a href="./src/resources/ai/sandboxes/execs/execs.ts">kill</a>(execID, { ...params }) -> ExecRespData</code>
+
+#### Stdin
+
+Methods:
+
+- <code title="post /ai/sandboxes/{sandbox_id}/execs/{exec_id}/stdin/close">client.ai.sandboxes.execs.stdin.<a href="./src/resources/ai/sandboxes/execs/stdin.ts">close</a>(execID, { ...params }) -> ExecRespData</code>
+
+### Files
+
+Types:
+
+- <code><a href="./src/resources/ai/sandboxes/files.ts">FileEntry</a></code>
+- <code><a href="./src/resources/ai/sandboxes/files.ts">FileCreateResponse</a></code>
+
+Methods:
+
+- <code title="delete /ai/sandboxes/{sandbox_id}/files">client.ai.sandboxes.files.<a href="./src/resources/ai/sandboxes/files.ts">deleteAll</a>(sandboxID, { ...params }) -> void</code>
+- <code title="get /ai/sandboxes/{sandbox_id}/files">client.ai.sandboxes.files.<a href="./src/resources/ai/sandboxes/files.ts">list</a>(sandboxID, { ...params }) -> FileEntriesDefaultFlatPagination</code>
+- <code title="put /ai/sandboxes/{sandbox_id}/files">client.ai.sandboxes.files.<a href="./src/resources/ai/sandboxes/files.ts">create</a>(sandboxID, body, { ...params }) -> FileCreateResponse</code>
+
+### Stdin
+
+Methods:
+
+- <code title="post /ai/sandboxes/{sandbox_id}/stdin/close">client.ai.sandboxes.stdin.<a href="./src/resources/ai/sandboxes/stdin.ts">close</a>(sandboxID, { ...params }) -> SandboxRespData</code>
 
 # AuditEvents
 
@@ -2788,6 +2866,7 @@ Types:
 - <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">AutoRespConfig</a></code>
 - <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">AutoRespConfigCreate</a></code>
 - <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">AutoRespConfigResponse</a></code>
+- <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">MessagingAutoRespConfigCreateSchema</a></code>
 - <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">AutorespConfigListResponse</a></code>
 - <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">AutorespConfigDeleteResponse</a></code>
 
@@ -3201,6 +3280,7 @@ Methods:
 
 Types:
 
+- <code><a href="./src/resources/phone-numbers/actions.ts">NumbersPhoneNumberWithVoiceSettings</a></code>
 - <code><a href="./src/resources/phone-numbers/actions.ts">PhoneNumberWithVoiceSettings</a></code>
 - <code><a href="./src/resources/phone-numbers/actions.ts">ActionChangeBundleStatusResponse</a></code>
 - <code><a href="./src/resources/phone-numbers/actions.ts">ActionEnableEmergencyResponse</a></code>
@@ -3268,13 +3348,14 @@ Types:
 - <code><a href="./src/resources/phone-numbers/voice.ts">CallRecording</a></code>
 - <code><a href="./src/resources/phone-numbers/voice.ts">CnamListing</a></code>
 - <code><a href="./src/resources/phone-numbers/voice.ts">MediaFeatures</a></code>
+- <code><a href="./src/resources/phone-numbers/voice.ts">NumbersUpdatePhoneNumberVoiceSettingsRequest</a></code>
 - <code><a href="./src/resources/phone-numbers/voice.ts">UpdateVoiceSettings</a></code>
 - <code><a href="./src/resources/phone-numbers/voice.ts">VoiceRetrieveResponse</a></code>
 - <code><a href="./src/resources/phone-numbers/voice.ts">VoiceUpdateResponse</a></code>
 
 Methods:
 
-- <code title="get /phone_numbers/voice">client.phoneNumbers.voice.<a href="./src/resources/phone-numbers/voice.ts">list</a>({ ...params }) -> PhoneNumberWithVoiceSettingsDefaultFlatPagination</code>
+- <code title="get /phone_numbers/voice">client.phoneNumbers.voice.<a href="./src/resources/phone-numbers/voice.ts">list</a>({ ...params }) -> NumbersPhoneNumberWithVoiceSettingsDefaultFlatPagination</code>
 - <code title="get /phone_numbers/{id}/voice">client.phoneNumbers.voice.<a href="./src/resources/phone-numbers/voice.ts">retrieve</a>(id) -> VoiceRetrieveResponse</code>
 - <code title="patch /phone_numbers/{id}/voice">client.phoneNumbers.voice.<a href="./src/resources/phone-numbers/voice.ts">update</a>(id, { ...params }) -> VoiceUpdateResponse</code>
 
@@ -5006,13 +5087,14 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">ExternalVetting</a></code>
+- <code><a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">ExternalVetting10dlc</a></code>
 - <code><a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">ExternalVettingListResponse</a></code>
 
 Methods:
 
-- <code title="get /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">list</a>(brandID) -> ExternalVettingListResponse</code>
-- <code title="post /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">order</a>(brandID, { ...params }) -> ExternalVetting</code>
-- <code title="put /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">imports</a>(brandID, { ...params }) -> ExternalVetting</code>
+- <code title="get /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">list</a>(brandID, { ...params }) -> ExternalVettingListResponse</code>
+- <code title="post /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">order</a>(brandID, { ...params }) -> ExternalVetting10dlc</code>
+- <code title="put /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">imports</a>(brandID, { ...params }) -> ExternalVetting10dlc</code>
 
 ## Campaign
 
@@ -6209,7 +6291,9 @@ Types:
 - <code><a href="./src/resources/meeting-sessions/meeting-sessions.ts">MeetingSessionResponse</a></code>
 - <code><a href="./src/resources/meeting-sessions/meeting-sessions.ts">MeetingSessionListResponse</a></code>
 - <code><a href="./src/resources/meeting-sessions/meeting-sessions.ts">MeetingSessionDeleteRecordingMediaResponse</a></code>
+- <code><a href="./src/resources/meeting-sessions/meeting-sessions.ts">MeetingSessionDeleteTranscriptResponse</a></code>
 - <code><a href="./src/resources/meeting-sessions/meeting-sessions.ts">MeetingSessionRetrieveEventsResponse</a></code>
+- <code><a href="./src/resources/meeting-sessions/meeting-sessions.ts">MeetingSessionRetrieveMeetingResponse</a></code>
 - <code><a href="./src/resources/meeting-sessions/meeting-sessions.ts">MeetingSessionRetrieveRecordingsResponse</a></code>
 - <code><a href="./src/resources/meeting-sessions/meeting-sessions.ts">MeetingSessionRetrieveTranscriptResponse</a></code>
 
@@ -6224,6 +6308,8 @@ Methods:
 - <code title="delete /meeting_sessions/{id}/recording_media">client.meetingSessions.<a href="./src/resources/meeting-sessions/meeting-sessions.ts">deleteRecordingMedia</a>(id) -> MeetingSessionDeleteRecordingMediaResponse</code>
 - <code title="get /meeting_sessions/{id}/transcript">client.meetingSessions.<a href="./src/resources/meeting-sessions/meeting-sessions.ts">retrieveTranscript</a>(id, { ...params }) -> MeetingSessionRetrieveTranscriptResponse</code>
 - <code title="get /meeting_sessions/{id}/recordings">client.meetingSessions.<a href="./src/resources/meeting-sessions/meeting-sessions.ts">retrieveRecordings</a>(id) -> MeetingSessionRetrieveRecordingsResponse</code>
+- <code title="get /meeting_sessions/{id}/meeting">client.meetingSessions.<a href="./src/resources/meeting-sessions/meeting-sessions.ts">retrieveMeeting</a>(id) -> MeetingSessionRetrieveMeetingResponse</code>
+- <code title="delete /meeting_sessions/{id}/transcript">client.meetingSessions.<a href="./src/resources/meeting-sessions/meeting-sessions.ts">deleteTranscript</a>(id) -> MeetingSessionDeleteTranscriptResponse</code>
 
 ## Actions
 
@@ -6802,3 +6888,206 @@ Types:
 Methods:
 
 - <code title="get /meeting_bot/calendar/oauth_callback">client.meetingBot.calendar.<a href="./src/resources/meeting-bot/calendar.ts">retrieveOAuthCallback</a>({ ...params }) -> string</code>
+
+# DNSServers
+
+Types:
+
+- <code><a href="./src/resources/dns-servers.ts">DNSForwardZone</a></code>
+- <code><a href="./src/resources/dns-servers.ts">DNSServer</a></code>
+- <code><a href="./src/resources/dns-servers.ts">DNSServerCreateResponse</a></code>
+- <code><a href="./src/resources/dns-servers.ts">DNSServerRetrieveResponse</a></code>
+- <code><a href="./src/resources/dns-servers.ts">DNSServerUpdateResponse</a></code>
+- <code><a href="./src/resources/dns-servers.ts">DNSServerDeleteResponse</a></code>
+
+Methods:
+
+- <code title="get /dns_servers">client.dnsServers.<a href="./src/resources/dns-servers.ts">list</a>({ ...params }) -> DNSServersDefaultFlatPagination</code>
+- <code title="post /dns_servers">client.dnsServers.<a href="./src/resources/dns-servers.ts">create</a>({ ...params }) -> DNSServerCreateResponse</code>
+- <code title="delete /dns_servers/{id}">client.dnsServers.<a href="./src/resources/dns-servers.ts">delete</a>(id) -> DNSServerDeleteResponse</code>
+- <code title="get /dns_servers/{id}">client.dnsServers.<a href="./src/resources/dns-servers.ts">retrieve</a>(id) -> DNSServerRetrieveResponse</code>
+- <code title="patch /dns_servers/{id}">client.dnsServers.<a href="./src/resources/dns-servers.ts">update</a>(id, { ...params }) -> DNSServerUpdateResponse</code>
+
+# Iam
+
+Types:
+
+- <code><a href="./src/resources/iam/iam.ts">IamDecision</a></code>
+- <code><a href="./src/resources/iam/iam.ts">IamExplainResponse</a></code>
+- <code><a href="./src/resources/iam/iam.ts">IamRetrieveAccessLogsResponse</a></code>
+- <code><a href="./src/resources/iam/iam.ts">IamSimulateResponse</a></code>
+
+Methods:
+
+- <code title="get /iam/access_logs">client.iam.<a href="./src/resources/iam/iam.ts">retrieveAccessLogs</a>({ ...params }) -> IamRetrieveAccessLogsResponse</code>
+- <code title="post /iam/explain">client.iam.<a href="./src/resources/iam/iam.ts">explain</a>({ ...params }) -> IamExplainResponse</code>
+- <code title="post /iam/simulate">client.iam.<a href="./src/resources/iam/iam.ts">simulate</a>({ ...params }) -> IamSimulateResponse</code>
+
+## Actions
+
+Types:
+
+- <code><a href="./src/resources/iam/actions.ts">IamAction</a></code>
+- <code><a href="./src/resources/iam/actions.ts">IamPaginationMeta</a></code>
+- <code><a href="./src/resources/iam/actions.ts">ActionRetrieveResponse</a></code>
+
+Methods:
+
+- <code title="get /iam/actions">client.iam.actions.<a href="./src/resources/iam/actions.ts">list</a>({ ...params }) -> IamActionsDefaultFlatPagination</code>
+- <code title="get /iam/actions/{id}">client.iam.actions.<a href="./src/resources/iam/actions.ts">retrieve</a>(id) -> ActionRetrieveResponse</code>
+
+## APIKeys
+
+Types:
+
+- <code><a href="./src/resources/iam/api-keys/api-keys.ts">IamAPIKey</a></code>
+- <code><a href="./src/resources/iam/api-keys/api-keys.ts">IamAPIKeyResponse</a></code>
+
+Methods:
+
+- <code title="get /iam/api_keys">client.iam.apiKeys.<a href="./src/resources/iam/api-keys/api-keys.ts">list</a>({ ...params }) -> IamAPIKeysDefaultFlatPagination</code>
+- <code title="delete /iam/api_keys/{id}">client.iam.apiKeys.<a href="./src/resources/iam/api-keys/api-keys.ts">delete</a>(id) -> IamAPIKeyResponse</code>
+
+### Actions
+
+Methods:
+
+- <code title="post /iam/api_keys/{id}/actions/activate">client.iam.apiKeys.actions.<a href="./src/resources/iam/api-keys/actions.ts">activate</a>(id) -> IamAPIKeyResponse</code>
+- <code title="post /iam/api_keys/{id}/actions/deactivate">client.iam.apiKeys.actions.<a href="./src/resources/iam/api-keys/actions.ts">deactivate</a>(id) -> IamAPIKeyResponse</code>
+
+### Scopes
+
+Types:
+
+- <code><a href="./src/resources/iam/api-keys/scopes.ts">IamAPIKeyScope</a></code>
+- <code><a href="./src/resources/iam/api-keys/scopes.ts">IamAPIKeyScopeResponse</a></code>
+
+Methods:
+
+- <code title="get /iam/api_keys/{id}/scopes">client.iam.apiKeys.scopes.<a href="./src/resources/iam/api-keys/scopes.ts">list</a>(id, { ...params }) -> IamAPIKeyScopesDefaultFlatPagination</code>
+- <code title="post /iam/api_keys/{id}/scopes">client.iam.apiKeys.scopes.<a href="./src/resources/iam/api-keys/scopes.ts">create</a>(id, { ...params }) -> IamAPIKeyScopeResponse</code>
+- <code title="delete /iam/api_keys/{id}/scopes/{scope_id}">client.iam.apiKeys.scopes.<a href="./src/resources/iam/api-keys/scopes.ts">delete</a>(scopeID, { ...params }) -> IamAPIKeyScopeResponse</code>
+- <code title="put /iam/api_keys/{id}/scopes/{scope_id}">client.iam.apiKeys.scopes.<a href="./src/resources/iam/api-keys/scopes.ts">update</a>(scopeID, { ...params }) -> IamAPIKeyScopeResponse</code>
+
+## Grants
+
+Types:
+
+- <code><a href="./src/resources/iam/grants.ts">IamGrant</a></code>
+- <code><a href="./src/resources/iam/grants.ts">IamGrantResponse</a></code>
+
+Methods:
+
+- <code title="get /iam/grants">client.iam.grants.<a href="./src/resources/iam/grants.ts">list</a>({ ...params }) -> IamGrantsDefaultFlatPagination</code>
+- <code title="post /iam/grants">client.iam.grants.<a href="./src/resources/iam/grants.ts">create</a>({ ...params }) -> IamGrantResponse</code>
+- <code title="delete /iam/grants/{id}">client.iam.grants.<a href="./src/resources/iam/grants.ts">delete</a>(id) -> IamGrantResponse</code>
+
+## Roles
+
+Types:
+
+- <code><a href="./src/resources/iam/roles/roles.ts">IamRole</a></code>
+- <code><a href="./src/resources/iam/roles/roles.ts">IamRoleResponse</a></code>
+
+Methods:
+
+- <code title="get /iam/roles">client.iam.roles.<a href="./src/resources/iam/roles/roles.ts">list</a>({ ...params }) -> IamRolesDefaultFlatPagination</code>
+- <code title="post /iam/roles">client.iam.roles.<a href="./src/resources/iam/roles/roles.ts">create</a>({ ...params }) -> IamRoleResponse</code>
+- <code title="delete /iam/roles/{id}">client.iam.roles.<a href="./src/resources/iam/roles/roles.ts">delete</a>(id) -> IamRoleResponse</code>
+- <code title="get /iam/roles/{id}">client.iam.roles.<a href="./src/resources/iam/roles/roles.ts">retrieve</a>(id) -> IamRoleResponse</code>
+- <code title="patch /iam/roles/{id}">client.iam.roles.<a href="./src/resources/iam/roles/roles.ts">update</a>(id, { ...params }) -> IamRoleResponse</code>
+
+### Statements
+
+Types:
+
+- <code><a href="./src/resources/iam/roles/statements.ts">IamRoleStatement</a></code>
+- <code><a href="./src/resources/iam/roles/statements.ts">IamRoleStatementResponse</a></code>
+
+Methods:
+
+- <code title="get /iam/roles/{role_id}/statements">client.iam.roles.statements.<a href="./src/resources/iam/roles/statements.ts">list</a>(roleID, { ...params }) -> IamRoleStatementsDefaultFlatPagination</code>
+- <code title="post /iam/roles/{role_id}/statements">client.iam.roles.statements.<a href="./src/resources/iam/roles/statements.ts">create</a>(roleID, { ...params }) -> IamRoleStatementResponse</code>
+- <code title="delete /iam/roles/{role_id}/statements/{statement_id}">client.iam.roles.statements.<a href="./src/resources/iam/roles/statements.ts">delete</a>(statementID, { ...params }) -> IamRoleStatementResponse</code>
+- <code title="put /iam/roles/{role_id}/statements/{statement_id}">client.iam.roles.statements.<a href="./src/resources/iam/roles/statements.ts">update</a>(statementID, { ...params }) -> IamRoleStatementResponse</code>
+
+## ServiceAccounts
+
+Types:
+
+- <code><a href="./src/resources/iam/service-accounts/service-accounts.ts">IamServiceAccount</a></code>
+- <code><a href="./src/resources/iam/service-accounts/service-accounts.ts">IamServiceAccountResponse</a></code>
+
+Methods:
+
+- <code title="get /iam/service_accounts">client.iam.serviceAccounts.<a href="./src/resources/iam/service-accounts/service-accounts.ts">list</a>({ ...params }) -> IamServiceAccountsDefaultFlatPagination</code>
+- <code title="post /iam/service_accounts">client.iam.serviceAccounts.<a href="./src/resources/iam/service-accounts/service-accounts.ts">create</a>({ ...params }) -> IamServiceAccountResponse</code>
+- <code title="delete /iam/service_accounts/{id}">client.iam.serviceAccounts.<a href="./src/resources/iam/service-accounts/service-accounts.ts">delete</a>(id) -> IamServiceAccountResponse</code>
+- <code title="get /iam/service_accounts/{id}">client.iam.serviceAccounts.<a href="./src/resources/iam/service-accounts/service-accounts.ts">retrieve</a>(id) -> IamServiceAccountResponse</code>
+- <code title="patch /iam/service_accounts/{id}">client.iam.serviceAccounts.<a href="./src/resources/iam/service-accounts/service-accounts.ts">update</a>(id, { ...params }) -> IamServiceAccountResponse</code>
+
+### Actions
+
+Methods:
+
+- <code title="post /iam/service_accounts/{id}/actions/disable">client.iam.serviceAccounts.actions.<a href="./src/resources/iam/service-accounts/actions.ts">disable</a>(id) -> IamServiceAccountResponse</code>
+- <code title="post /iam/service_accounts/{id}/actions/enable">client.iam.serviceAccounts.actions.<a href="./src/resources/iam/service-accounts/actions.ts">enable</a>(id) -> IamServiceAccountResponse</code>
+
+### Tokens
+
+Types:
+
+- <code><a href="./src/resources/iam/service-accounts/tokens/tokens.ts">IamServiceAccountToken</a></code>
+- <code><a href="./src/resources/iam/service-accounts/tokens/tokens.ts">IamServiceAccountTokenResponse</a></code>
+- <code><a href="./src/resources/iam/service-accounts/tokens/tokens.ts">TokenCreateResponse</a></code>
+
+Methods:
+
+- <code title="get /iam/service_accounts/{id}/tokens">client.iam.serviceAccounts.tokens.<a href="./src/resources/iam/service-accounts/tokens/tokens.ts">list</a>(id, { ...params }) -> IamServiceAccountTokensDefaultFlatPagination</code>
+- <code title="post /iam/service_accounts/{id}/tokens">client.iam.serviceAccounts.tokens.<a href="./src/resources/iam/service-accounts/tokens/tokens.ts">create</a>(id, { ...params }) -> TokenCreateResponse</code>
+- <code title="delete /iam/service_accounts/{id}/tokens/{token_id}">client.iam.serviceAccounts.tokens.<a href="./src/resources/iam/service-accounts/tokens/tokens.ts">delete</a>(tokenID, { ...params }) -> IamServiceAccountTokenResponse</code>
+- <code title="get /iam/service_accounts/{id}/tokens/{token_id}">client.iam.serviceAccounts.tokens.<a href="./src/resources/iam/service-accounts/tokens/tokens.ts">retrieve</a>(tokenID, { ...params }) -> IamServiceAccountTokenResponse</code>
+- <code title="patch /iam/service_accounts/{id}/tokens/{token_id}">client.iam.serviceAccounts.tokens.<a href="./src/resources/iam/service-accounts/tokens/tokens.ts">update</a>(tokenID, { ...params }) -> IamServiceAccountTokenResponse</code>
+
+#### Actions
+
+Methods:
+
+- <code title="post /iam/service_accounts/{id}/tokens/{token_id}/actions/activate">client.iam.serviceAccounts.tokens.actions.<a href="./src/resources/iam/service-accounts/tokens/actions.ts">activate</a>(tokenID, { ...params }) -> IamServiceAccountTokenResponse</code>
+- <code title="post /iam/service_accounts/{id}/tokens/{token_id}/actions/deactivate">client.iam.serviceAccounts.tokens.actions.<a href="./src/resources/iam/service-accounts/tokens/actions.ts">deactivate</a>(tokenID, { ...params }) -> IamServiceAccountTokenResponse</code>
+
+## Settings
+
+Types:
+
+- <code><a href="./src/resources/iam/settings.ts">IamSettingsResponse</a></code>
+
+Methods:
+
+- <code title="get /iam/settings">client.iam.settings.<a href="./src/resources/iam/settings.ts">list</a>() -> IamSettingsResponse</code>
+- <code title="patch /iam/settings">client.iam.settings.<a href="./src/resources/iam/settings.ts">patchAll</a>({ ...params }) -> IamSettingsResponse</code>
+
+# SttIntegrations
+
+Types:
+
+- <code><a href="./src/resources/stt-integrations.ts">CommunitySttEngine</a></code>
+- <code><a href="./src/resources/stt-integrations.ts">CommunitySttEngineListMeta</a></code>
+- <code><a href="./src/resources/stt-integrations.ts">CommunitySttEngineModel</a></code>
+- <code><a href="./src/resources/stt-integrations.ts">CommunitySttEngineStatus</a></code>
+- <code><a href="./src/resources/stt-integrations.ts">CommunitySttEngineVisibility</a></code>
+- <code><a href="./src/resources/stt-integrations.ts">UpdateCommunitySttEngineRequest</a></code>
+- <code><a href="./src/resources/stt-integrations.ts">SttIntegrationListResponse</a></code>
+- <code><a href="./src/resources/stt-integrations.ts">SttIntegrationRetrieveDiscoverableResponse</a></code>
+
+Methods:
+
+- <code title="get /stt_integrations">client.sttIntegrations.<a href="./src/resources/stt-integrations.ts">list</a>({ ...params }) -> SttIntegrationListResponse</code>
+- <code title="post /stt_integrations">client.sttIntegrations.<a href="./src/resources/stt-integrations.ts">create</a>({ ...params }) -> CommunitySttEngine</code>
+- <code title="get /stt_integrations/discoverable">client.sttIntegrations.<a href="./src/resources/stt-integrations.ts">retrieveDiscoverable</a>({ ...params }) -> SttIntegrationRetrieveDiscoverableResponse</code>
+- <code title="delete /stt_integrations/{id}">client.sttIntegrations.<a href="./src/resources/stt-integrations.ts">delete</a>(id) -> void</code>
+- <code title="get /stt_integrations/{id}">client.sttIntegrations.<a href="./src/resources/stt-integrations.ts">retrieve</a>(id) -> CommunitySttEngine</code>
+- <code title="patch /stt_integrations/{id}">client.sttIntegrations.<a href="./src/resources/stt-integrations.ts">update</a>(id, { ...params }) -> CommunitySttEngine</code>
+- <code title="put /stt_integrations/{id}">client.sttIntegrations.<a href="./src/resources/stt-integrations.ts">replace</a>(id, { ...params }) -> CommunitySttEngine</code>
+- <code title="post /stt_integrations/{id}/disable">client.sttIntegrations.<a href="./src/resources/stt-integrations.ts">disable</a>(id) -> CommunitySttEngine</code>
+- <code title="post /stt_integrations/{id}/enable">client.sttIntegrations.<a href="./src/resources/stt-integrations.ts">enable</a>(id) -> CommunitySttEngine</code>

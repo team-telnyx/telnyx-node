@@ -341,6 +341,16 @@ export interface IPConnection {
   tags?: Array<string>;
 
   /**
+   * Selects the caller ID presented to the destination of a SIP REFER transfer:
+   * from-transferee uses the number of the party being transferred, from-transferor
+   * the number of the party initiating the transfer. Defaults to from-transferee and
+   * returns the saved value. Only from-transferee and from-transferor are accepted;
+   * null and other values are rejected. This API provisions the preference; dialplan
+   * behavior is implemented separately.
+   */
+  transfer_caller_id?: 'from-transferee' | 'from-transferor';
+
+  /**
    * One of UDP, TLS, or TCP. Applies only to connections with IP authentication or
    * FQDN authentication.
    */
@@ -641,6 +651,16 @@ export interface IPConnectionCreateParams {
   tags?: Array<string>;
 
   /**
+   * Selects the caller ID presented to the destination of a SIP REFER transfer:
+   * from-transferee uses the number of the party being transferred, from-transferor
+   * the number of the party initiating the transfer. Optional; defaults to
+   * from-transferee when omitted on creation. Only from-transferee and
+   * from-transferor are accepted; null and other values are rejected. This API
+   * provisions the preference; dialplan behavior is implemented separately.
+   */
+  transfer_caller_id?: 'from-transferee' | 'from-transferor';
+
+  /**
    * One of UDP, TLS, or TCP. Applies only to connections with IP authentication or
    * FQDN authentication.
    */
@@ -878,6 +898,16 @@ export interface IPConnectionUpdateParams {
    * Tags associated with the connection.
    */
   tags?: Array<string>;
+
+  /**
+   * Selects the caller ID presented to the destination of a SIP REFER transfer:
+   * from-transferee uses the number of the party being transferred, from-transferor
+   * the number of the party initiating the transfer. Optional; omitting this field
+   * preserves the saved value. Only from-transferee and from-transferor are
+   * accepted; null and other values are rejected. This API provisions the
+   * preference; dialplan behavior is implemented separately.
+   */
+  transfer_caller_id?: 'from-transferee' | 'from-transferor';
 
   /**
    * One of UDP, TLS, or TCP. Applies only to connections with IP authentication or

@@ -4,7 +4,9 @@ import { APIResource } from '../../../core/resource';
 import * as ExternalVettingAPI from './external-vetting';
 import {
   ExternalVetting,
+  ExternalVetting10dlc,
   ExternalVettingImportsParams,
+  ExternalVettingListParams,
   ExternalVettingListResponse,
   ExternalVettingOrderParams,
   ExternalVettingResource,
@@ -1116,7 +1118,9 @@ export declare namespace Brand {
   export {
     ExternalVettingResource as ExternalVettingResource,
     type ExternalVetting as ExternalVetting,
+    type ExternalVetting10dlc as ExternalVetting10dlc,
     type ExternalVettingListResponse as ExternalVettingListResponse,
+    type ExternalVettingListParams as ExternalVettingListParams,
     type ExternalVettingOrderParams as ExternalVettingOrderParams,
     type ExternalVettingImportsParams as ExternalVettingImportsParams,
   };
