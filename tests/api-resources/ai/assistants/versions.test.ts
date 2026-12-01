@@ -515,6 +515,7 @@ describe('resource versions', () => {
           channels: 'single',
           enabled: true,
           format: 'wav',
+          redaction: ['pci', 'pii'],
           stop_on_conversation_end: true,
         },
         send_message_history_updates: true,

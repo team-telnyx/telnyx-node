@@ -3279,13 +3279,14 @@ export interface PrivacySettings {
    * and the LLM still sees full content in its context window. Call recordings
    * (including any recording layout configured under telephony settings) and the
    * payloads of messages/webhooks delivered during the call are never redacted by
-   * this setting. The set of detected PII types (names, street addresses, phone
-   * numbers, email addresses, government identifiers like SSN and driver's license
-   * numbers, credit card and bank account numbers, IP addresses, dates of birth, and
-   * other identifiers unique to a person) is fixed by Telnyx and cannot be
-   * configured or extended per assistant. Assistants with `redact` cannot be used
-   * for SMS/WhatsApp messaging (that combination is rejected with a 400 error);
-   * voice and web chat are unaffected.
+   * this setting. To redact call recordings, use
+   * `telephony_settings.recording_settings.redaction`. The set of detected PII types
+   * (names, street addresses, phone numbers, email addresses, government identifiers
+   * like SSN and driver's license numbers, credit card and bank account numbers, IP
+   * addresses, dates of birth, and other identifiers unique to a person) is fixed by
+   * Telnyx and cannot be configured or extended per assistant. Assistants with
+   * `redact` cannot be used for SMS/WhatsApp messaging (that combination is rejected
+   * with a 400 error); voice and web chat are unaffected.
    */
   pii_redaction?: 'disabled' | 'redact';
 }
@@ -3625,6 +3626,15 @@ export namespace TelephonySettings {
      * The format of the recording file.
      */
     format?: 'wav' | 'mp3';
+
+    /**
+     * Silences spoken details of the given kinds in the call recording: `pci` (card
+     * number, expiry date, security code), `pii` (personal details such as names,
+     * phone numbers, addresses and other identifying numbers) and `phi` (health
+     * details such as medications, doses and conditions). An empty list (the default)
+     * records without redaction. Redaction works on English speech only.
+     */
+    redaction?: Array<'pci' | 'pii' | 'phi'>;
 
     /**
      * When enabled, the call recording will stop when the conversation ends (for
