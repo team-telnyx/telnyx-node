@@ -66,6 +66,7 @@ describe('resource iam', () => {
       action: 'number_order.create',
       principal_id: 'e6cd1ff6-6e3a-4ff3-88d5-2234142c1df2',
       principal_type: 'service_account',
+      ip: 'ip',
     });
   });
 
@@ -91,7 +92,10 @@ describe('resource iam', () => {
     const response = await client.iam.simulate({
       principal_id: 'b1d7e2c4-9a3f-4e58-8c61-0f2a7d5e9b13',
       principal_type: 'user',
-      requests: [{ action: 'number_order.create' }, { action: 'number.delete' }],
+      requests: [
+        { action: 'number_order.create', ip: 'ip' },
+        { action: 'number.delete', ip: 'ip' },
+      ],
       with_role_ids: ['8c4a9715-0246-4c6f-9eca-390e13bd8af0'],
     });
   });

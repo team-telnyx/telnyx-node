@@ -1221,6 +1221,67 @@ export interface ConversationRelayTranscriptionEngineConfig {
  */
 export type DeepgramEnglishTranscriptionLanguage = 'en' | 'en-US' | 'en-AU' | 'en-GB' | 'en-IN' | 'en-NZ';
 
+/**
+ * Deepgram Flux (English), a conversational speech recognition model with built-in
+ * end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
+ * `keywords_boosting` do not apply to Flux.
+ */
+export interface DeepgramFluxConfig {
+  transcription_engine: 'Deepgram';
+
+  transcription_model: 'deepgram/flux';
+
+  /**
+   * Whether to send also interim results. If set to false, only final results will
+   * be sent.
+   */
+  interim_results?: boolean;
+
+  /**
+   * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
+   * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
+   * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
+   * on Nova-2.
+   */
+  keyterms?: Array<string>;
+
+  /**
+   * Language to transcribe. `deepgram/flux` supports English only.
+   */
+  language?: 'en';
+}
+
+/**
+ * Deepgram Flux multilingual, a conversational speech recognition model with
+ * built-in end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
+ * `keywords_boosting` do not apply to Flux.
+ */
+export interface DeepgramFluxMultiConfig {
+  transcription_engine: 'Deepgram';
+
+  transcription_model: 'deepgram/flux-multi';
+
+  /**
+   * Whether to send also interim results. If set to false, only final results will
+   * be sent.
+   */
+  interim_results?: boolean;
+
+  /**
+   * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
+   * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
+   * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
+   * on Nova-2.
+   */
+  keyterms?: Array<string>;
+
+  /**
+   * Language to transcribe. Flux-multi uses the language as a hint; `auto` lets Flux
+   * detect the language.
+   */
+  language?: 'en' | 'es' | 'fr' | 'de' | 'hi' | 'ru' | 'pt' | 'ja' | 'it' | 'nl' | 'auto';
+}
+
 export interface DeepgramNova2Config {
   transcription_engine: 'deepgram/nova-2';
 
@@ -1312,6 +1373,58 @@ export interface DeepgramNova2Config {
   utterance_end_ms?: number;
 }
 
+/**
+ * Deepgram Nova-2 specialty models: `deepgram/nova-2-medical` (medical vocabulary)
+ * and `deepgram/nova-2-phonecall` (low-bandwidth phone audio). English only.
+ */
+export interface DeepgramNova2SpecialtyConfig {
+  transcription_engine: 'Deepgram';
+
+  transcription_model: 'deepgram/nova-2-medical' | 'deepgram/nova-2-phonecall';
+
+  /**
+   * Nova-2 keyword biasing without intensifiers. Up to 100 terms to bias recognition
+   * toward. For weighted biasing, use `keywords_boosting` instead. Supported on
+   * Nova-2 models only (`deepgram/nova-2`, `deepgram/nova-2-medical`,
+   * `deepgram/nova-2-phonecall`); use `keyterms` on Nova-3 and Flux.
+   */
+  hints?: Array<string>;
+
+  /**
+   * Whether to send also interim results. If set to false, only final results will
+   * be sent.
+   */
+  interim_results?: boolean;
+
+  /**
+   * Keywords and their respective intensifiers (boosting values) to improve
+   * transcription accuracy for specific words or phrases. The intensifier should be
+   * a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
+   */
+  keywords_boosting?: { [key: string]: number };
+
+  /**
+   * Language to transcribe. Deepgram's medical and phonecall models support English
+   * only.
+   */
+  language?: DeepgramEnglishTranscriptionLanguage;
+
+  /**
+   * Enable Deepgram's smart formatting (capitalization, punctuation, and digit
+   * normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
+   * underlying default of `false` — omit the field to get a smart-formatted
+   * transcript, or set it to `false` to receive the raw lowercase transcript without
+   * punctuation.
+   */
+  smart_format?: boolean;
+
+  /**
+   * Number of milliseconds of silence to consider an utterance ended. Ranges from 0
+   * to 5000 ms.
+   */
+  utterance_end_ms?: number;
+}
+
 export interface DeepgramNova3Config {
   transcription_engine: 'deepgram/nova-3';
 
@@ -1358,6 +1471,57 @@ export interface DeepgramNova3Config {
     | 'pt-BR'
     | 'pt-PT'
     | 'auto_detect';
+
+  /**
+   * Enable Deepgram's smart formatting (capitalization, punctuation, and digit
+   * normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
+   * underlying default of `false` — omit the field to get a smart-formatted
+   * transcript, or set it to `false` to receive the raw lowercase transcript without
+   * punctuation.
+   */
+  smart_format?: boolean;
+
+  /**
+   * Number of milliseconds of silence to consider an utterance ended. Ranges from 0
+   * to 5000 ms.
+   */
+  utterance_end_ms?: number;
+}
+
+/**
+ * Deepgram Nova-3 medical model, tuned for medical vocabulary. English only.
+ */
+export interface DeepgramNova3MedicalConfig {
+  transcription_engine: 'Deepgram';
+
+  transcription_model: 'deepgram/nova-3-medical';
+
+  /**
+   * Whether to send also interim results. If set to false, only final results will
+   * be sent.
+   */
+  interim_results?: boolean;
+
+  /**
+   * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
+   * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
+   * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
+   * on Nova-2.
+   */
+  keyterms?: Array<string>;
+
+  /**
+   * Keywords and their respective intensifiers (boosting values) to improve
+   * transcription accuracy for specific words or phrases. The intensifier should be
+   * a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
+   */
+  keywords_boosting?: { [key: string]: number };
+
+  /**
+   * Language to transcribe. Deepgram's medical and phonecall models support English
+   * only.
+   */
+  language?: DeepgramEnglishTranscriptionLanguage;
 
   /**
    * Enable Deepgram's smart formatting (capitalization, punctuation, and digit
@@ -2106,182 +2270,51 @@ export interface TranscriptionEngineCohereConfig {
 }
 
 /**
+ * Settings for a community STT engine, used with the engine's name in
+ * `transcription_engine` (any name that is not a built-in engine). See
+ * [Community STT engines](/docs/voice/stt/community-engines).
+ */
+export interface TranscriptionEngineCommunityConfig {
+  /**
+   * The identifier of the
+   * [integration secret](/api-reference/integration-secrets/create-a-secret) in your
+   * organization that holds the key the engine expects. The engine is called with
+   * your own key: Telnyx holds none for it.
+   */
+  api_key_ref: string;
+
+  /**
+   * Whether to send interim (non-final) transcription results in addition to final
+   * ones.
+   */
+  interim_results?: boolean;
+
+  /**
+   * The language of the audio to be transcribed. Unlike the built-in engines, this
+   * isn't checked against a fixed list: it is passed through to the registered
+   * engine, which accepts the languages its selected model lists. `auto` resolves to
+   * that model's language when it lists only one.
+   */
+  language?: string;
+
+  /**
+   * One of the community engine's own models, as listed in its `models`. Without it,
+   * the engine's default model is used.
+   */
+  transcription_model?: string;
+}
+
+/**
  * Deepgram Nova-2 specialty models: `deepgram/nova-2-medical` (medical vocabulary)
  * and `deepgram/nova-2-phonecall` (low-bandwidth phone audio). English only.
  */
 export type TranscriptionEngineDeepgramConfig =
   | DeepgramNova2Config
-  | TranscriptionEngineDeepgramConfig.DeepgramNova2SpecialtyConfig
+  | DeepgramNova2SpecialtyConfig
   | DeepgramNova3Config
-  | TranscriptionEngineDeepgramConfig.DeepgramNova3MedicalConfig
-  | TranscriptionEngineDeepgramConfig.DeepgramFluxConfig
-  | TranscriptionEngineDeepgramConfig.DeepgramFluxMultiConfig;
-
-export namespace TranscriptionEngineDeepgramConfig {
-  /**
-   * Deepgram Nova-2 specialty models: `deepgram/nova-2-medical` (medical vocabulary)
-   * and `deepgram/nova-2-phonecall` (low-bandwidth phone audio). English only.
-   */
-  export interface DeepgramNova2SpecialtyConfig {
-    transcription_engine: 'Deepgram';
-
-    transcription_model: 'deepgram/nova-2-medical' | 'deepgram/nova-2-phonecall';
-
-    /**
-     * Nova-2 keyword biasing without intensifiers. Up to 100 terms to bias recognition
-     * toward. For weighted biasing, use `keywords_boosting` instead. Supported on
-     * Nova-2 models only (`deepgram/nova-2`, `deepgram/nova-2-medical`,
-     * `deepgram/nova-2-phonecall`); use `keyterms` on Nova-3 and Flux.
-     */
-    hints?: Array<string>;
-
-    /**
-     * Whether to send also interim results. If set to false, only final results will
-     * be sent.
-     */
-    interim_results?: boolean;
-
-    /**
-     * Keywords and their respective intensifiers (boosting values) to improve
-     * transcription accuracy for specific words or phrases. The intensifier should be
-     * a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
-     */
-    keywords_boosting?: { [key: string]: number };
-
-    /**
-     * Language to transcribe. Deepgram's medical and phonecall models support English
-     * only.
-     */
-    language?: ActionsAPI.DeepgramEnglishTranscriptionLanguage;
-
-    /**
-     * Enable Deepgram's smart formatting (capitalization, punctuation, and digit
-     * normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
-     * underlying default of `false` — omit the field to get a smart-formatted
-     * transcript, or set it to `false` to receive the raw lowercase transcript without
-     * punctuation.
-     */
-    smart_format?: boolean;
-
-    /**
-     * Number of milliseconds of silence to consider an utterance ended. Ranges from 0
-     * to 5000 ms.
-     */
-    utterance_end_ms?: number;
-  }
-
-  /**
-   * Deepgram Nova-3 medical model, tuned for medical vocabulary. English only.
-   */
-  export interface DeepgramNova3MedicalConfig {
-    transcription_engine: 'Deepgram';
-
-    transcription_model: 'deepgram/nova-3-medical';
-
-    /**
-     * Whether to send also interim results. If set to false, only final results will
-     * be sent.
-     */
-    interim_results?: boolean;
-
-    /**
-     * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
-     * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
-     * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
-     * on Nova-2.
-     */
-    keyterms?: Array<string>;
-
-    /**
-     * Keywords and their respective intensifiers (boosting values) to improve
-     * transcription accuracy for specific words or phrases. The intensifier should be
-     * a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
-     */
-    keywords_boosting?: { [key: string]: number };
-
-    /**
-     * Language to transcribe. Deepgram's medical and phonecall models support English
-     * only.
-     */
-    language?: ActionsAPI.DeepgramEnglishTranscriptionLanguage;
-
-    /**
-     * Enable Deepgram's smart formatting (capitalization, punctuation, and digit
-     * normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
-     * underlying default of `false` — omit the field to get a smart-formatted
-     * transcript, or set it to `false` to receive the raw lowercase transcript without
-     * punctuation.
-     */
-    smart_format?: boolean;
-
-    /**
-     * Number of milliseconds of silence to consider an utterance ended. Ranges from 0
-     * to 5000 ms.
-     */
-    utterance_end_ms?: number;
-  }
-
-  /**
-   * Deepgram Flux (English), a conversational speech recognition model with built-in
-   * end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
-   * `keywords_boosting` do not apply to Flux.
-   */
-  export interface DeepgramFluxConfig {
-    transcription_engine: 'Deepgram';
-
-    transcription_model: 'deepgram/flux';
-
-    /**
-     * Whether to send also interim results. If set to false, only final results will
-     * be sent.
-     */
-    interim_results?: boolean;
-
-    /**
-     * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
-     * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
-     * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
-     * on Nova-2.
-     */
-    keyterms?: Array<string>;
-
-    /**
-     * Language to transcribe. `deepgram/flux` supports English only.
-     */
-    language?: 'en';
-  }
-
-  /**
-   * Deepgram Flux multilingual, a conversational speech recognition model with
-   * built-in end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
-   * `keywords_boosting` do not apply to Flux.
-   */
-  export interface DeepgramFluxMultiConfig {
-    transcription_engine: 'Deepgram';
-
-    transcription_model: 'deepgram/flux-multi';
-
-    /**
-     * Whether to send also interim results. If set to false, only final results will
-     * be sent.
-     */
-    interim_results?: boolean;
-
-    /**
-     * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
-     * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
-     * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
-     * on Nova-2.
-     */
-    keyterms?: Array<string>;
-
-    /**
-     * Language to transcribe. Flux-multi uses the language as a hint; `auto` lets Flux
-     * detect the language.
-     */
-    language?: 'en' | 'es' | 'fr' | 'de' | 'hi' | 'ru' | 'pt' | 'ja' | 'it' | 'nl' | 'auto';
-  }
-}
+  | DeepgramNova3MedicalConfig
+  | DeepgramFluxConfig
+  | DeepgramFluxMultiConfig;
 
 export interface TranscriptionEngineGoogleConfig {
   /**
@@ -2667,11 +2700,11 @@ export interface TranscriptionStartRequest {
     | TranscriptionEngineGoogleConfig
     | TranscriptionEngineTelnyxConfig
     | DeepgramNova2Config
-    | TranscriptionStartRequest.DeepgramNova2SpecialtyConfig
+    | DeepgramNova2SpecialtyConfig
     | DeepgramNova3Config
-    | TranscriptionStartRequest.DeepgramNova3MedicalConfig
-    | TranscriptionStartRequest.DeepgramFluxConfig
-    | TranscriptionStartRequest.DeepgramFluxMultiConfig
+    | DeepgramNova3MedicalConfig
+    | DeepgramFluxConfig
+    | DeepgramFluxMultiConfig
     | TranscriptionEngineAzureConfig
     | TranscriptionEngineXaiConfig
     | TranscriptionEngineAssemblyaiConfig
@@ -2683,7 +2716,7 @@ export interface TranscriptionStartRequest {
     | TranscriptionEngineCohereConfig
     | TranscriptionEngineAConfig
     | TranscriptionEngineBConfig
-    | TranscriptionStartRequest.TranscriptionEngineCommunityConfig;
+    | TranscriptionEngineCommunityConfig;
 
   /**
    * Indicates which leg of the call will be transcribed. Use `inbound` for the leg
@@ -2691,207 +2724,6 @@ export interface TranscriptionStartRequest {
    * both legs of the call. Will default to `inbound`.
    */
   transcription_tracks?: string;
-}
-
-export namespace TranscriptionStartRequest {
-  /**
-   * Deepgram Nova-2 specialty models: `deepgram/nova-2-medical` (medical vocabulary)
-   * and `deepgram/nova-2-phonecall` (low-bandwidth phone audio). English only.
-   */
-  export interface DeepgramNova2SpecialtyConfig {
-    transcription_engine: 'Deepgram';
-
-    transcription_model: 'deepgram/nova-2-medical' | 'deepgram/nova-2-phonecall';
-
-    /**
-     * Nova-2 keyword biasing without intensifiers. Up to 100 terms to bias recognition
-     * toward. For weighted biasing, use `keywords_boosting` instead. Supported on
-     * Nova-2 models only (`deepgram/nova-2`, `deepgram/nova-2-medical`,
-     * `deepgram/nova-2-phonecall`); use `keyterms` on Nova-3 and Flux.
-     */
-    hints?: Array<string>;
-
-    /**
-     * Whether to send also interim results. If set to false, only final results will
-     * be sent.
-     */
-    interim_results?: boolean;
-
-    /**
-     * Keywords and their respective intensifiers (boosting values) to improve
-     * transcription accuracy for specific words or phrases. The intensifier should be
-     * a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
-     */
-    keywords_boosting?: { [key: string]: number };
-
-    /**
-     * Language to transcribe. Deepgram's medical and phonecall models support English
-     * only.
-     */
-    language?: ActionsAPI.DeepgramEnglishTranscriptionLanguage;
-
-    /**
-     * Enable Deepgram's smart formatting (capitalization, punctuation, and digit
-     * normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
-     * underlying default of `false` — omit the field to get a smart-formatted
-     * transcript, or set it to `false` to receive the raw lowercase transcript without
-     * punctuation.
-     */
-    smart_format?: boolean;
-
-    /**
-     * Number of milliseconds of silence to consider an utterance ended. Ranges from 0
-     * to 5000 ms.
-     */
-    utterance_end_ms?: number;
-  }
-
-  /**
-   * Deepgram Nova-3 medical model, tuned for medical vocabulary. English only.
-   */
-  export interface DeepgramNova3MedicalConfig {
-    transcription_engine: 'Deepgram';
-
-    transcription_model: 'deepgram/nova-3-medical';
-
-    /**
-     * Whether to send also interim results. If set to false, only final results will
-     * be sent.
-     */
-    interim_results?: boolean;
-
-    /**
-     * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
-     * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
-     * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
-     * on Nova-2.
-     */
-    keyterms?: Array<string>;
-
-    /**
-     * Keywords and their respective intensifiers (boosting values) to improve
-     * transcription accuracy for specific words or phrases. The intensifier should be
-     * a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
-     */
-    keywords_boosting?: { [key: string]: number };
-
-    /**
-     * Language to transcribe. Deepgram's medical and phonecall models support English
-     * only.
-     */
-    language?: ActionsAPI.DeepgramEnglishTranscriptionLanguage;
-
-    /**
-     * Enable Deepgram's smart formatting (capitalization, punctuation, and digit
-     * normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
-     * underlying default of `false` — omit the field to get a smart-formatted
-     * transcript, or set it to `false` to receive the raw lowercase transcript without
-     * punctuation.
-     */
-    smart_format?: boolean;
-
-    /**
-     * Number of milliseconds of silence to consider an utterance ended. Ranges from 0
-     * to 5000 ms.
-     */
-    utterance_end_ms?: number;
-  }
-
-  /**
-   * Deepgram Flux (English), a conversational speech recognition model with built-in
-   * end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
-   * `keywords_boosting` do not apply to Flux.
-   */
-  export interface DeepgramFluxConfig {
-    transcription_engine: 'Deepgram';
-
-    transcription_model: 'deepgram/flux';
-
-    /**
-     * Whether to send also interim results. If set to false, only final results will
-     * be sent.
-     */
-    interim_results?: boolean;
-
-    /**
-     * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
-     * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
-     * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
-     * on Nova-2.
-     */
-    keyterms?: Array<string>;
-
-    /**
-     * Language to transcribe. `deepgram/flux` supports English only.
-     */
-    language?: 'en';
-  }
-
-  /**
-   * Deepgram Flux multilingual, a conversational speech recognition model with
-   * built-in end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
-   * `keywords_boosting` do not apply to Flux.
-   */
-  export interface DeepgramFluxMultiConfig {
-    transcription_engine: 'Deepgram';
-
-    transcription_model: 'deepgram/flux-multi';
-
-    /**
-     * Whether to send also interim results. If set to false, only final results will
-     * be sent.
-     */
-    interim_results?: boolean;
-
-    /**
-     * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
-     * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
-     * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
-     * on Nova-2.
-     */
-    keyterms?: Array<string>;
-
-    /**
-     * Language to transcribe. Flux-multi uses the language as a hint; `auto` lets Flux
-     * detect the language.
-     */
-    language?: 'en' | 'es' | 'fr' | 'de' | 'hi' | 'ru' | 'pt' | 'ja' | 'it' | 'nl' | 'auto';
-  }
-
-  /**
-   * Settings for a community STT engine, used with the engine's name in
-   * `transcription_engine` (any name that is not a built-in engine). See
-   * [Community STT engines](/docs/voice/stt/community-engines).
-   */
-  export interface TranscriptionEngineCommunityConfig {
-    /**
-     * The identifier of the
-     * [integration secret](/api-reference/integration-secrets/create-a-secret) in your
-     * organization that holds the key the engine expects. The engine is called with
-     * your own key: Telnyx holds none for it.
-     */
-    api_key_ref: string;
-
-    /**
-     * Whether to send interim (non-final) transcription results in addition to final
-     * ones.
-     */
-    interim_results?: boolean;
-
-    /**
-     * The language of the audio to be transcribed. Unlike the built-in engines, this
-     * isn't checked against a fixed list: it is passed through to the registered
-     * engine, which accepts the languages its selected model lists. `auto` resolves to
-     * that model's language when it lists only one.
-     */
-    language?: string;
-
-    /**
-     * One of the community engine's own models, as listed in its `models`. Without it,
-     * the engine's default model is used.
-     */
-    transcription_model?: string;
-  }
 }
 
 /**
@@ -5390,11 +5222,11 @@ export interface ActionStartTranscriptionParams {
     | TranscriptionEngineGoogleConfig
     | TranscriptionEngineTelnyxConfig
     | DeepgramNova2Config
-    | ActionStartTranscriptionParams.DeepgramNova2SpecialtyConfig
+    | DeepgramNova2SpecialtyConfig
     | DeepgramNova3Config
-    | ActionStartTranscriptionParams.DeepgramNova3MedicalConfig
-    | ActionStartTranscriptionParams.DeepgramFluxConfig
-    | ActionStartTranscriptionParams.DeepgramFluxMultiConfig
+    | DeepgramNova3MedicalConfig
+    | DeepgramFluxConfig
+    | DeepgramFluxMultiConfig
     | TranscriptionEngineAzureConfig
     | TranscriptionEngineXaiConfig
     | TranscriptionEngineAssemblyaiConfig
@@ -5406,7 +5238,7 @@ export interface ActionStartTranscriptionParams {
     | TranscriptionEngineCohereConfig
     | TranscriptionEngineAConfig
     | TranscriptionEngineBConfig
-    | ActionStartTranscriptionParams.TranscriptionEngineCommunityConfig;
+    | TranscriptionEngineCommunityConfig;
 
   /**
    * Indicates which leg of the call will be transcribed. Use `inbound` for the leg
@@ -5414,207 +5246,6 @@ export interface ActionStartTranscriptionParams {
    * both legs of the call. Will default to `inbound`.
    */
   transcription_tracks?: string;
-}
-
-export namespace ActionStartTranscriptionParams {
-  /**
-   * Deepgram Nova-2 specialty models: `deepgram/nova-2-medical` (medical vocabulary)
-   * and `deepgram/nova-2-phonecall` (low-bandwidth phone audio). English only.
-   */
-  export interface DeepgramNova2SpecialtyConfig {
-    transcription_engine: 'Deepgram';
-
-    transcription_model: 'deepgram/nova-2-medical' | 'deepgram/nova-2-phonecall';
-
-    /**
-     * Nova-2 keyword biasing without intensifiers. Up to 100 terms to bias recognition
-     * toward. For weighted biasing, use `keywords_boosting` instead. Supported on
-     * Nova-2 models only (`deepgram/nova-2`, `deepgram/nova-2-medical`,
-     * `deepgram/nova-2-phonecall`); use `keyterms` on Nova-3 and Flux.
-     */
-    hints?: Array<string>;
-
-    /**
-     * Whether to send also interim results. If set to false, only final results will
-     * be sent.
-     */
-    interim_results?: boolean;
-
-    /**
-     * Keywords and their respective intensifiers (boosting values) to improve
-     * transcription accuracy for specific words or phrases. The intensifier should be
-     * a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
-     */
-    keywords_boosting?: { [key: string]: number };
-
-    /**
-     * Language to transcribe. Deepgram's medical and phonecall models support English
-     * only.
-     */
-    language?: ActionsAPI.DeepgramEnglishTranscriptionLanguage;
-
-    /**
-     * Enable Deepgram's smart formatting (capitalization, punctuation, and digit
-     * normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
-     * underlying default of `false` — omit the field to get a smart-formatted
-     * transcript, or set it to `false` to receive the raw lowercase transcript without
-     * punctuation.
-     */
-    smart_format?: boolean;
-
-    /**
-     * Number of milliseconds of silence to consider an utterance ended. Ranges from 0
-     * to 5000 ms.
-     */
-    utterance_end_ms?: number;
-  }
-
-  /**
-   * Deepgram Nova-3 medical model, tuned for medical vocabulary. English only.
-   */
-  export interface DeepgramNova3MedicalConfig {
-    transcription_engine: 'Deepgram';
-
-    transcription_model: 'deepgram/nova-3-medical';
-
-    /**
-     * Whether to send also interim results. If set to false, only final results will
-     * be sent.
-     */
-    interim_results?: boolean;
-
-    /**
-     * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
-     * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
-     * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
-     * on Nova-2.
-     */
-    keyterms?: Array<string>;
-
-    /**
-     * Keywords and their respective intensifiers (boosting values) to improve
-     * transcription accuracy for specific words or phrases. The intensifier should be
-     * a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
-     */
-    keywords_boosting?: { [key: string]: number };
-
-    /**
-     * Language to transcribe. Deepgram's medical and phonecall models support English
-     * only.
-     */
-    language?: ActionsAPI.DeepgramEnglishTranscriptionLanguage;
-
-    /**
-     * Enable Deepgram's smart formatting (capitalization, punctuation, and digit
-     * normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
-     * underlying default of `false` — omit the field to get a smart-formatted
-     * transcript, or set it to `false` to receive the raw lowercase transcript without
-     * punctuation.
-     */
-    smart_format?: boolean;
-
-    /**
-     * Number of milliseconds of silence to consider an utterance ended. Ranges from 0
-     * to 5000 ms.
-     */
-    utterance_end_ms?: number;
-  }
-
-  /**
-   * Deepgram Flux (English), a conversational speech recognition model with built-in
-   * end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
-   * `keywords_boosting` do not apply to Flux.
-   */
-  export interface DeepgramFluxConfig {
-    transcription_engine: 'Deepgram';
-
-    transcription_model: 'deepgram/flux';
-
-    /**
-     * Whether to send also interim results. If set to false, only final results will
-     * be sent.
-     */
-    interim_results?: boolean;
-
-    /**
-     * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
-     * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
-     * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
-     * on Nova-2.
-     */
-    keyterms?: Array<string>;
-
-    /**
-     * Language to transcribe. `deepgram/flux` supports English only.
-     */
-    language?: 'en';
-  }
-
-  /**
-   * Deepgram Flux multilingual, a conversational speech recognition model with
-   * built-in end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
-   * `keywords_boosting` do not apply to Flux.
-   */
-  export interface DeepgramFluxMultiConfig {
-    transcription_engine: 'Deepgram';
-
-    transcription_model: 'deepgram/flux-multi';
-
-    /**
-     * Whether to send also interim results. If set to false, only final results will
-     * be sent.
-     */
-    interim_results?: boolean;
-
-    /**
-     * Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
-     * recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
-     * `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
-     * on Nova-2.
-     */
-    keyterms?: Array<string>;
-
-    /**
-     * Language to transcribe. Flux-multi uses the language as a hint; `auto` lets Flux
-     * detect the language.
-     */
-    language?: 'en' | 'es' | 'fr' | 'de' | 'hi' | 'ru' | 'pt' | 'ja' | 'it' | 'nl' | 'auto';
-  }
-
-  /**
-   * Settings for a community STT engine, used with the engine's name in
-   * `transcription_engine` (any name that is not a built-in engine). See
-   * [Community STT engines](/docs/voice/stt/community-engines).
-   */
-  export interface TranscriptionEngineCommunityConfig {
-    /**
-     * The identifier of the
-     * [integration secret](/api-reference/integration-secrets/create-a-secret) in your
-     * organization that holds the key the engine expects. The engine is called with
-     * your own key: Telnyx holds none for it.
-     */
-    api_key_ref: string;
-
-    /**
-     * Whether to send interim (non-final) transcription results in addition to final
-     * ones.
-     */
-    interim_results?: boolean;
-
-    /**
-     * The language of the audio to be transcribed. Unlike the built-in engines, this
-     * isn't checked against a fixed list: it is passed through to the registered
-     * engine, which accepts the languages its selected model lists. `auto` resolves to
-     * that model's language when it lists only one.
-     */
-    language?: string;
-
-    /**
-     * One of the community engine's own models, as listed in its `models`. Without it,
-     * the engine's default model is used.
-     */
-    transcription_model?: string;
-  }
 }
 
 export interface ActionStopTranscriptionParams {
@@ -6641,8 +6272,12 @@ export declare namespace Actions {
     type ConversationRelayInterruptible as ConversationRelayInterruptible,
     type ConversationRelayTranscriptionEngineConfig as ConversationRelayTranscriptionEngineConfig,
     type DeepgramEnglishTranscriptionLanguage as DeepgramEnglishTranscriptionLanguage,
+    type DeepgramFluxConfig as DeepgramFluxConfig,
+    type DeepgramFluxMultiConfig as DeepgramFluxMultiConfig,
     type DeepgramNova2Config as DeepgramNova2Config,
+    type DeepgramNova2SpecialtyConfig as DeepgramNova2SpecialtyConfig,
     type DeepgramNova3Config as DeepgramNova3Config,
+    type DeepgramNova3MedicalConfig as DeepgramNova3MedicalConfig,
     type DeveloperMessage as DeveloperMessage,
     type ElevenLabsVoiceSettings as ElevenLabsVoiceSettings,
     type GoogleTranscriptionLanguage as GoogleTranscriptionLanguage,
@@ -6661,6 +6296,7 @@ export declare namespace Actions {
     type TranscriptionEngineAzureConfig as TranscriptionEngineAzureConfig,
     type TranscriptionEngineBConfig as TranscriptionEngineBConfig,
     type TranscriptionEngineCohereConfig as TranscriptionEngineCohereConfig,
+    type TranscriptionEngineCommunityConfig as TranscriptionEngineCommunityConfig,
     type TranscriptionEngineDeepgramConfig as TranscriptionEngineDeepgramConfig,
     type TranscriptionEngineGoogleConfig as TranscriptionEngineGoogleConfig,
     type TranscriptionEngineHumainConfig as TranscriptionEngineHumainConfig,

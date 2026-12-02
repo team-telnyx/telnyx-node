@@ -81,6 +81,27 @@ export class Actions extends APIResource {
 export type NumbersPhoneNumberWithVoiceSettingsDefaultFlatPagination =
   DefaultFlatPagination<NumbersPhoneNumberWithVoiceSettings>;
 
+/**
+ * The emergency services settings for a phone number.
+ */
+export interface EmergencySettings {
+  /**
+   * Identifies the address to be used with emergency services.
+   */
+  emergency_address_id?: string;
+
+  /**
+   * Allows you to enable or disable emergency services on the phone number. In order
+   * to enable emergency services, you must also set an emergency_address_id.
+   */
+  emergency_enabled?: boolean;
+
+  /**
+   * Represents the state of the number regarding emergency activation.
+   */
+  emergency_status?: 'disabled' | 'active' | 'provisioning' | 'deprovisioning' | 'provisioning-failed';
+}
+
 export interface NumbersPhoneNumberWithVoiceSettings {
   /**
    * Identifies the type of resource.
@@ -111,9 +132,11 @@ export interface NumbersPhoneNumberWithVoiceSettings {
   caller_id_name_lookup_tier?: 'standard' | 'enhanced';
 
   /**
-   * The CNAM listing settings for a phone number.
+   * The CNAM listing settings for a phone number. See the
+   * [Caller ID & CNAM guide](https://developers.telnyx.com/docs/numbers/phone-numbers/caller-id-cnam)
+   * for setup steps and coverage details.
    */
-  cnam_listing?: VoiceAPI.CnamListing;
+  cnam_listing?: VoiceAPI.NumbersCnamListing;
 
   /**
    * Identifies the connection associated with this phone number.
@@ -128,7 +151,7 @@ export interface NumbersPhoneNumberWithVoiceSettings {
   /**
    * The emergency services settings for a phone number.
    */
-  emergency?: NumbersPhoneNumberWithVoiceSettings.Emergency;
+  emergency?: EmergencySettings;
 
   /**
    * The inbound_call_screening setting is a phone number configuration option
@@ -169,29 +192,6 @@ export interface NumbersPhoneNumberWithVoiceSettings {
    * Controls whether a number is billed per minute or uses your concurrent channels.
    */
   usage_payment_method?: 'pay-per-minute' | 'channel';
-}
-
-export namespace NumbersPhoneNumberWithVoiceSettings {
-  /**
-   * The emergency services settings for a phone number.
-   */
-  export interface Emergency {
-    /**
-     * Identifies the address to be used with emergency services.
-     */
-    emergency_address_id?: string;
-
-    /**
-     * Allows you to enable or disable emergency services on the phone number. In order
-     * to enable emergency services, you must also set an emergency_address_id.
-     */
-    emergency_enabled?: boolean;
-
-    /**
-     * Represents the state of the number regarding emergency activation.
-     */
-    emergency_status?: 'disabled' | 'active' | 'provisioning' | 'deprovisioning' | 'provisioning-failed';
-  }
 }
 
 export interface PhoneNumberWithVoiceSettings {
@@ -228,7 +228,7 @@ export interface PhoneNumberWithVoiceSettings {
   /**
    * The emergency services settings for a phone number.
    */
-  emergency?: PhoneNumberWithVoiceSettings.Emergency;
+  emergency?: EmergencySettings;
 
   /**
    * The inbound_call_screening setting is a phone number configuration option
@@ -269,29 +269,6 @@ export interface PhoneNumberWithVoiceSettings {
    * Controls whether a number is billed per minute or uses your concurrent channels.
    */
   usage_payment_method?: 'pay-per-minute' | 'channel';
-}
-
-export namespace PhoneNumberWithVoiceSettings {
-  /**
-   * The emergency services settings for a phone number.
-   */
-  export interface Emergency {
-    /**
-     * Identifies the address to be used with emergency services.
-     */
-    emergency_address_id?: string;
-
-    /**
-     * Allows you to enable or disable emergency services on the phone number. In order
-     * to enable emergency services, you must also set an emergency_address_id.
-     */
-    emergency_enabled?: boolean;
-
-    /**
-     * Represents the state of the number regarding emergency activation.
-     */
-    emergency_status?: 'disabled' | 'active' | 'provisioning' | 'deprovisioning' | 'provisioning-failed';
-  }
 }
 
 export interface ActionChangeBundleStatusResponse {
@@ -371,6 +348,7 @@ export interface ActionEnableEmergencyParams {
 
 export declare namespace Actions {
   export {
+    type EmergencySettings as EmergencySettings,
     type NumbersPhoneNumberWithVoiceSettings as NumbersPhoneNumberWithVoiceSettings,
     type PhoneNumberWithVoiceSettings as PhoneNumberWithVoiceSettings,
     type ActionChangeBundleStatusResponse as ActionChangeBundleStatusResponse,

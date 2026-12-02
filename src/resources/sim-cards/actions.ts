@@ -652,8 +652,8 @@ export interface ActionBulkEnableVoiceParams {
   /**
    * The identifier of the Mobile Voice Connection to associate with the SIM cards.
    * The connection must be owned by the same user and of type
-   * <code>mobile_voice</code>. If omitted, voice is enabled without a connection
-   * association.
+   * <code>mobile_voice</code>. If omitted, a default Mobile Voice Connection is
+   * created and assigned automatically.
    */
   connection_id?: string;
 }
@@ -662,8 +662,8 @@ export interface ActionEnableVoiceParams {
   /**
    * The identifier of the Mobile Voice Connection to associate with this SIM card.
    * The connection must be owned by the same user and of type
-   * <code>mobile_voice</code>. If omitted, voice is enabled without a connection
-   * association.
+   * <code>mobile_voice</code>. If omitted, a default Mobile Voice Connection is
+   * created and assigned automatically.
    */
   connection_id?: string;
 }

@@ -440,7 +440,10 @@ export interface ProfileDeleteParams {
 
 export type ProfileIngestParams =
   | ProfileIngestParams.IngestPayloadObject
-  | ProfileIngestParams.IngestPayloadValue;
+  | ProfileIngestParams.IngestPayloadList
+  | ProfileIngestParams.Variant2
+  | ProfileIngestParams.Variant3
+  | ProfileIngestParams.Variant4;
 
 export declare namespace ProfileIngestParams {
   export interface IngestPayloadObject {
@@ -462,7 +465,7 @@ export declare namespace ProfileIngestParams {
     session_id?: string | null;
   }
 
-  export interface IngestPayloadValue {
+  export interface IngestPayloadList {
     /**
      * Path param
      */
@@ -471,7 +474,64 @@ export declare namespace ProfileIngestParams {
     /**
      * Body param
      */
-    body: Array<unknown> | string | number | boolean;
+    body: Array<unknown>;
+
+    /**
+     * Query param: Names the session. Re-ingesting the same session replaces what it
+     * held and keeps its `source_id`. Omit it to have one derived from the content and
+     * returned. No whitespace, control characters, or any of / \ # ? %.
+     */
+    session_id?: string | null;
+  }
+
+  export interface Variant2 {
+    /**
+     * Path param
+     */
+    namespace: string;
+
+    /**
+     * Body param
+     */
+    body: string;
+
+    /**
+     * Query param: Names the session. Re-ingesting the same session replaces what it
+     * held and keeps its `source_id`. Omit it to have one derived from the content and
+     * returned. No whitespace, control characters, or any of / \ # ? %.
+     */
+    session_id?: string | null;
+  }
+
+  export interface Variant3 {
+    /**
+     * Path param
+     */
+    namespace: string;
+
+    /**
+     * Body param
+     */
+    body: number;
+
+    /**
+     * Query param: Names the session. Re-ingesting the same session replaces what it
+     * held and keeps its `source_id`. Omit it to have one derived from the content and
+     * returned. No whitespace, control characters, or any of / \ # ? %.
+     */
+    session_id?: string | null;
+  }
+
+  export interface Variant4 {
+    /**
+     * Path param
+     */
+    namespace: string;
+
+    /**
+     * Body param
+     */
+    body: boolean;
 
     /**
      * Query param: Names the session. Re-ingesting the same session replaces what it

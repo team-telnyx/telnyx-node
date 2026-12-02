@@ -234,7 +234,6 @@ describe('resource versions', () => {
               language: 'language',
               language_boost: 'auto',
               similarity_boost: 0,
-              speed: 0,
               style: 0,
               temperature: 0,
               tool_call_audio: {
@@ -373,7 +372,6 @@ describe('resource versions', () => {
               language: 'language',
               language_boost: 'auto',
               similarity_boost: 0,
-              speed: 0,
               style: 0,
               temperature: 0,
               tool_call_audio: {
@@ -651,7 +649,6 @@ describe('resource versions', () => {
         language: 'language',
         language_boost: 'auto',
         similarity_boost: 0,
-        speed: 0,
         style: 0,
         temperature: 0,
         tool_call_audio: {

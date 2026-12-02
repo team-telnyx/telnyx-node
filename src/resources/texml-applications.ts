@@ -304,7 +304,7 @@ export namespace TexmlApplicationListParams {
      * If present, applications with <code>friendly_name</code> exactly matching the
      * given value will be returned. Matching is case-sensitive.
      */
-    friendly_name?: string | Filter.UnionMember1;
+    friendly_name?: string | Filter.Operators;
 
     /**
      * If present, only applications associated with the given outbound voice profile
@@ -314,7 +314,7 @@ export namespace TexmlApplicationListParams {
   }
 
   export namespace Filter {
-    export interface UnionMember1 {
+    export interface Operators {
       /**
        * If present, applications with <code>friendly_name</code> containing the given
        * value will be returned. Matching is not case-sensitive.

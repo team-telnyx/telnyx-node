@@ -93,6 +93,10 @@ export interface MobilePhoneNumber {
    */
   id?: string;
 
+  /**
+   * The call forwarding settings for this mobile phone number. Call forwarding is
+   * the same feature as on SIP trunking phone numbers.
+   */
   call_forwarding?: MobilePhoneNumber.CallForwarding;
 
   call_recording?: MobilePhoneNumber.CallRecording;
@@ -185,11 +189,27 @@ export interface MobilePhoneNumber {
 }
 
 export namespace MobilePhoneNumber {
+  /**
+   * The call forwarding settings for this mobile phone number. Call forwarding is
+   * the same feature as on SIP trunking phone numbers.
+   */
   export interface CallForwarding {
+    /**
+     * Indicates whether call forwarding is enabled for this number. Call forwarding
+     * takes effect when forwards_to and forwarding_type are set.
+     */
     call_forwarding_enabled?: boolean;
 
+    /**
+     * Call forwarding type. 'forwards_to' must be set for this to have an effect.
+     */
     forwarding_type?: 'always' | 'on-failure' | null;
 
+    /**
+     * The phone number to which inbound calls to this number are forwarded. Inbound
+     * calls will not be forwarded if this field is left blank. If set, must be a
+     * +E.164-formatted phone number.
+     */
     forwards_to?: string | null;
   }
 
@@ -243,6 +263,10 @@ export interface MobilePhoneNumberUpdateResponse {
 export interface MobilePhoneNumberListParams extends DefaultFlatPaginationParams {}
 
 export interface MobilePhoneNumberUpdateParams {
+  /**
+   * The call forwarding settings for this mobile phone number. Call forwarding is
+   * the same feature as on SIP trunking phone numbers.
+   */
   call_forwarding?: MobilePhoneNumberUpdateParams.CallForwarding;
 
   call_recording?: MobilePhoneNumberUpdateParams.CallRecording;
@@ -267,11 +291,27 @@ export interface MobilePhoneNumberUpdateParams {
 }
 
 export namespace MobilePhoneNumberUpdateParams {
+  /**
+   * The call forwarding settings for this mobile phone number. Call forwarding is
+   * the same feature as on SIP trunking phone numbers.
+   */
   export interface CallForwarding {
+    /**
+     * Indicates whether call forwarding is enabled for this number. Call forwarding
+     * takes effect when forwards_to and forwarding_type are set.
+     */
     call_forwarding_enabled?: boolean;
 
+    /**
+     * Call forwarding type. 'forwards_to' must be set for this to have an effect.
+     */
     forwarding_type?: 'always' | 'on-failure' | null;
 
+    /**
+     * The phone number to which inbound calls to this number are forwarded. Inbound
+     * calls will not be forwarded if this field is left blank. If set, must be a
+     * +E.164-formatted phone number.
+     */
     forwards_to?: string | null;
   }
 
