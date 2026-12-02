@@ -50,6 +50,7 @@ describe('resource statements', () => {
   test.skip('create: required and optional params', async () => {
     const response = await client.iam.roles.statements.create('8c4a9715-0246-4c6f-9eca-390e13bd8af0', {
       actions: ['phone_numbers.list', 'number_order.create', 'number.update'],
+      conditions: { ip: ['string'] },
       effect: 'allow',
     });
   });
@@ -97,6 +98,7 @@ describe('resource statements', () => {
       role_id: '8c4a9715-0246-4c6f-9eca-390e13bd8af0',
       actions: ['number.*', 'number_order.*', 'phone_numbers.list'],
       effect: 'allow',
+      conditions: { ip: ['string'] },
     });
   });
 });

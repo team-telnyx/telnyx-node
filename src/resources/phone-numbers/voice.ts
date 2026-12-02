@@ -157,6 +157,26 @@ export interface MediaFeatures {
   t38_fax_gateway_enabled?: boolean;
 }
 
+/**
+ * The CNAM listing settings for a phone number. See the
+ * [Caller ID & CNAM guide](https://developers.telnyx.com/docs/numbers/phone-numbers/caller-id-cnam)
+ * for setup steps and coverage details.
+ */
+export interface NumbersCnamListing {
+  /**
+   * The CNAM listing details for this number. Must be alphanumeric characters or
+   * spaces with a maximum length of 15. Requires cnam_listing_enabled to also be set
+   * to true.
+   */
+  cnam_listing_details?: string;
+
+  /**
+   * Enables CNAM listings for this number. Requires cnam_listing_details to also be
+   * set.
+   */
+  cnam_listing_enabled?: boolean;
+}
+
 export interface NumbersUpdatePhoneNumberVoiceSettingsRequest {
   /**
    * The call forwarding settings for a phone number.
@@ -182,9 +202,11 @@ export interface NumbersUpdatePhoneNumberVoiceSettingsRequest {
   caller_id_name_lookup_tier?: 'standard' | 'enhanced';
 
   /**
-   * The CNAM listing settings for a phone number.
+   * The CNAM listing settings for a phone number. See the
+   * [Caller ID & CNAM guide](https://developers.telnyx.com/docs/numbers/phone-numbers/caller-id-cnam)
+   * for setup steps and coverage details.
    */
-  cnam_listing?: CnamListing;
+  cnam_listing?: NumbersCnamListing;
 
   /**
    * The inbound_call_screening setting is a phone number configuration option
@@ -359,9 +381,11 @@ export interface VoiceUpdateParams {
   caller_id_name_lookup_tier?: 'standard' | 'enhanced';
 
   /**
-   * The CNAM listing settings for a phone number.
+   * The CNAM listing settings for a phone number. See the
+   * [Caller ID & CNAM guide](https://developers.telnyx.com/docs/numbers/phone-numbers/caller-id-cnam)
+   * for setup steps and coverage details.
    */
-  cnam_listing?: CnamListing;
+  cnam_listing?: NumbersCnamListing;
 
   /**
    * The inbound_call_screening setting is a phone number configuration option
@@ -400,6 +424,7 @@ export declare namespace Voice {
     type CallRecording as CallRecording,
     type CnamListing as CnamListing,
     type MediaFeatures as MediaFeatures,
+    type NumbersCnamListing as NumbersCnamListing,
     type NumbersUpdatePhoneNumberVoiceSettingsRequest as NumbersUpdatePhoneNumberVoiceSettingsRequest,
     type UpdateVoiceSettings as UpdateVoiceSettings,
     type VoiceRetrieveResponse as VoiceRetrieveResponse,

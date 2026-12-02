@@ -56,33 +56,31 @@ export class Settings extends APIResource {
   }
 }
 
-export interface IamSettingsResponse {
-  data: IamSettingsResponse.Data;
+export interface IamSettings {
+  /**
+   * Whether IAM is enabled, so that granted roles decide what the organization's
+   * users and service accounts may do.
+   */
+  enabled: boolean;
+
+  /**
+   * The organization the settings belong to.
+   */
+  organization_id: string;
+
+  /**
+   * Identifies the type of the resource.
+   */
+  record_type: 'iam_settings';
+
+  /**
+   * When the settings were last changed. `null` until they are first changed.
+   */
+  updated_at: string | null;
 }
 
-export namespace IamSettingsResponse {
-  export interface Data {
-    /**
-     * Whether IAM is enabled, so that granted roles decide what the organization's
-     * users and service accounts may do.
-     */
-    enabled: boolean;
-
-    /**
-     * The organization the settings belong to.
-     */
-    organization_id: string;
-
-    /**
-     * Identifies the type of the resource.
-     */
-    record_type: 'iam_settings';
-
-    /**
-     * When the settings were last changed. `null` until they are first changed.
-     */
-    updated_at: string | null;
-  }
+export interface IamSettingsResponse {
+  data: IamSettings;
 }
 
 export interface SettingPatchAllParams {
@@ -94,6 +92,7 @@ export interface SettingPatchAllParams {
 
 export declare namespace Settings {
   export {
+    type IamSettings as IamSettings,
     type IamSettingsResponse as IamSettingsResponse,
     type SettingPatchAllParams as SettingPatchAllParams,
   };

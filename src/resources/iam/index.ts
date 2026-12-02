@@ -23,6 +23,7 @@ export {
   type GrantCreateParams,
   type IamGrantsDefaultFlatPagination,
 } from './grants';
+export { Guardrail } from './guardrail/index';
 export {
   Iam,
   type IamDecision,
@@ -51,4 +52,4 @@ export {
   type ServiceAccountUpdateParams,
   type IamServiceAccountsDefaultFlatPagination,
 } from './service-accounts/index';
-export { Settings, type IamSettingsResponse, type SettingPatchAllParams } from './settings';
+export { Settings, type IamSettings, type IamSettingsResponse, type SettingPatchAllParams } from './settings';

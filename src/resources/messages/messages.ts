@@ -433,7 +433,7 @@ export interface MessagingInboundMessagePayload {
    * recipients are identified by agent_id and agent_name. WhatsApp webhooks use one
    * E.164 phone number.
    */
-  to?: Array<MessagingInboundMessagePayload.UnionMember0> | string;
+  to?: Array<MessagingInboundMessagePayload.RecipientList> | string;
 
   /**
    * The messaging channel used for the message.
@@ -730,7 +730,7 @@ export namespace MessagingInboundMessagePayload {
     url?: string;
   }
 
-  export interface UnionMember0 {
+  export interface RecipientList {
     /**
      * RCS agent identifier.
      */

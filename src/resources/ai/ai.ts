@@ -556,6 +556,14 @@ export interface ModelMetadata {
   service_tiers?: Array<'default' | 'priority' | 'flex'>;
 
   /**
+   * Reasoning-effort values this reasoning model accepts on Chat Completions and
+   * Responses (`reasoning.effort`). Use one of these values as `reasoning_effort`;
+   * any other value is rejected with a `400` error naming the value and the
+   * supported set. This field is omitted for models that do not reason.
+   */
+  supported_reasoning_efforts?: Array<'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max'>;
+
+  /**
    * Primary task the model is intended for, e.g. `text-generation`,
    * `audio-text-to-text`, `feature-extraction` (embeddings).
    */

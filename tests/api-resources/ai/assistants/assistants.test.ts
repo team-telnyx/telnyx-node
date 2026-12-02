@@ -190,7 +190,6 @@ describe('resource assistants', () => {
               language: 'language',
               language_boost: 'auto',
               similarity_boost: 0,
-              speed: 0,
               style: 0,
               temperature: 0,
               tool_call_audio: {
@@ -329,7 +328,6 @@ describe('resource assistants', () => {
               language: 'language',
               language_boost: 'auto',
               similarity_boost: 0,
-              speed: 0,
               style: 0,
               temperature: 0,
               tool_call_audio: {
@@ -469,6 +467,7 @@ describe('resource assistants', () => {
           channels: 'single',
           enabled: true,
           format: 'wav',
+          redaction: ['pci', 'pii'],
           stop_on_conversation_end: true,
         },
         send_message_history_updates: true,
@@ -603,7 +602,6 @@ describe('resource assistants', () => {
         language: 'language',
         language_boost: 'auto',
         similarity_boost: 0,
-        speed: 0,
         style: 0,
         temperature: 0,
         tool_call_audio: {

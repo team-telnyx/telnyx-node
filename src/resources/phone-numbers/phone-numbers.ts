@@ -10,6 +10,7 @@ import {
   ActionVerifyOwnershipParams,
   ActionVerifyOwnershipResponse,
   Actions,
+  EmergencySettings,
   NumbersPhoneNumberWithVoiceSettings,
   PhoneNumberWithVoiceSettings,
 } from './actions';
@@ -54,6 +55,7 @@ import {
   CallRecording,
   CnamListing,
   MediaFeatures,
+  NumbersCnamListing,
   NumbersUpdatePhoneNumberVoiceSettingsRequest,
   UpdateVoiceSettings,
   Voice,
@@ -1330,6 +1332,7 @@ export declare namespace PhoneNumbers {
 
   export {
     Actions as Actions,
+    type EmergencySettings as EmergencySettings,
     type NumbersPhoneNumberWithVoiceSettings as NumbersPhoneNumberWithVoiceSettings,
     type PhoneNumberWithVoiceSettings as PhoneNumberWithVoiceSettings,
     type ActionChangeBundleStatusResponse as ActionChangeBundleStatusResponse,
@@ -1381,6 +1384,7 @@ export declare namespace PhoneNumbers {
     type CallRecording as CallRecording,
     type CnamListing as CnamListing,
     type MediaFeatures as MediaFeatures,
+    type NumbersCnamListing as NumbersCnamListing,
     type NumbersUpdatePhoneNumberVoiceSettingsRequest as NumbersUpdatePhoneNumberVoiceSettingsRequest,
     type UpdateVoiceSettings as UpdateVoiceSettings,
     type VoiceRetrieveResponse as VoiceRetrieveResponse,

@@ -27,7 +27,7 @@ export class CustomerServiceRecords extends APIResource {
     options?: RequestOptions,
   ): PagePromise<CustomerServiceRecordsDefaultFlatPagination, CustomerServiceRecord> {
     return this._client.getAPIList(
-      '/customer_service_records',
+      '/porting/customer_service_records',
       DefaultFlatPagination<CustomerServiceRecord>,
       { query, ...options },
     );
@@ -48,7 +48,7 @@ export class CustomerServiceRecords extends APIResource {
     body: CustomerServiceRecordCreateParams,
     options?: RequestOptions,
   ): APIPromise<CustomerServiceRecordCreateResponse> {
-    return this._client.post('/customer_service_records', { body, ...options });
+    return this._client.post('/porting/customer_service_records', { body, ...options });
   }
 
   /**
@@ -66,7 +66,10 @@ export class CustomerServiceRecords extends APIResource {
     body: CustomerServiceRecordVerifyPhoneNumberCoverageParams,
     options?: RequestOptions,
   ): APIPromise<CustomerServiceRecordVerifyPhoneNumberCoverageResponse> {
-    return this._client.post('/customer_service_records/phone_number_coverages', { body, ...options });
+    return this._client.post('/porting/customer_service_records/phone_number_coverages', {
+      body,
+      ...options,
+    });
   }
 
   /**
@@ -85,7 +88,7 @@ export class CustomerServiceRecords extends APIResource {
     customerServiceRecordID: string,
     options?: RequestOptions,
   ): APIPromise<CustomerServiceRecordRetrieveResponse> {
-    return this._client.get(path`/customer_service_records/${customerServiceRecordID}`, options);
+    return this._client.get(path`/porting/customer_service_records/${customerServiceRecordID}`, options);
   }
 }
 

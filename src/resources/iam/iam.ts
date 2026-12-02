@@ -20,7 +20,7 @@ import {
   IamGrantsDefaultFlatPagination,
 } from './grants';
 import * as SettingsAPI from './settings';
-import { IamSettingsResponse, SettingPatchAllParams, Settings } from './settings';
+import { IamSettings, IamSettingsResponse, SettingPatchAllParams, Settings } from './settings';
 import * as APIKeysAPI from './api-keys/api-keys';
 import {
   APIKeyListParams,
@@ -29,6 +29,8 @@ import {
   IamAPIKeyResponse,
   IamAPIKeysDefaultFlatPagination,
 } from './api-keys/api-keys';
+import * as GuardrailAPI from './guardrail/guardrail';
+import { Guardrail } from './guardrail/guardrail';
 import * as RolesAPI from './roles/roles';
 import {
   IamRole,
@@ -59,6 +61,7 @@ export class Iam extends APIResource {
   roles: RolesAPI.Roles = new RolesAPI.Roles(this._client);
   serviceAccounts: ServiceAccountsAPI.ServiceAccounts = new ServiceAccountsAPI.ServiceAccounts(this._client);
   settings: SettingsAPI.Settings = new SettingsAPI.Settings(this._client);
+  guardrail: GuardrailAPI.Guardrail = new GuardrailAPI.Guardrail(this._client);
 
   /**
    * Lists the organization's requests that IAM allowed or denied, oldest first, with
@@ -100,10 +103,11 @@ export class Iam extends APIResource {
    *
    * The action is an exact action ID, and a wildcard or an unknown action answers
    * `422`. Explain decides for the principal, not for a credential, so it does not
-   * apply an API key's scope. For a user other than the owner and one of the seven
-   * actions a signed-in user always keeps, it answers `allow` whether or not IAM is
-   * enabled. Explain does not check that the principal exists, so an unknown ID is
-   * decided like a principal without grants.
+   * apply an API key's scope. While the organization has enabled IAM, explain
+   * applies the organization's guardrail, to the owner too. For a user other than
+   * the owner and one of the seven actions a signed-in user always keeps, it answers
+   * `allow` whether or not IAM is enabled. Explain does not check that the principal
+   * exists, so an unknown ID is decided like a principal without grants.
    *
    * Only the organization owner can call this endpoint. Its action is `iam.explain`.
    * Other users and service account tokens get `403`.
@@ -130,9 +134,10 @@ export class Iam extends APIResource {
    * A simulate names 1 to 10 roles of the organization and 1 to 50 requests, each an
    * exact action ID. A role of another organization, a wildcard, or an unknown
    * action answers `422`. Simulate decides from the given roles only, so it applies
-   * neither an API key's scope nor the actions a signed-in user always keeps. The
-   * organization owner holds no roles, so the given roles do not change the owner's
-   * decisions.
+   * neither an API key's scope nor the actions a signed-in user always keeps. It
+   * applies the organization's guardrail whether or not IAM is enabled, to the owner
+   * too. The organization owner holds no roles, so the given roles do not change the
+   * owner's decisions.
    *
    * Only the organization owner can call this endpoint. Its action is
    * `iam.simulate`. Other users and service account tokens get `403`.
@@ -187,9 +192,11 @@ export interface IamDecision {
   /**
    * Why, as a code. `action_allowed` when the action is allowed, `action_denied`
    * when a role denies it, and `action_not_granted` when no role allows it.
-   * `iam_disabled` when the organization has not enabled IAM, and
-   * `organization_owner` when the principal is the organization owner, who holds no
-   * roles.
+   * `guardrail_denied` when a statement of the organization's guardrail denies it,
+   * and `guardrail_not_allowed` when the guardrail has statements and none allows
+   * it. The guardrail applies to the organization owner too. `iam_disabled` when the
+   * organization has not enabled IAM, and `organization_owner` when the principal is
+   * the organization owner, who holds no roles.
    */
   reason: string;
 
@@ -244,7 +251,8 @@ export namespace IamRetrieveAccessLogsResponse {
 
     /**
      * Why, as a code, such as `action_allowed`, `action_denied`, `action_not_granted`,
-     * `credential_scope_denied`, or `credential_scope_not_allowed`.
+     * `credential_scope_denied`, `credential_scope_not_allowed`, `guardrail_denied`,
+     * or `guardrail_not_allowed`.
      */
     decision_reason: string;
 
@@ -397,6 +405,12 @@ export interface IamExplainParams {
    * Whether the principal is a user or a service account.
    */
   principal_type: 'user' | 'service_account';
+
+  /**
+   * The client IPv4 or IPv6 address to decide for, without a CIDR prefix. Without
+   * it, a matching statement with an IP condition counts as a deny.
+   */
+  ip?: string | null;
 }
 
 export interface IamSimulateParams {
@@ -428,6 +442,12 @@ export namespace IamSimulateParams {
      * An exact action ID from the catalog. A wildcard is refused.
      */
     action: string;
+
+    /**
+     * The client IPv4 or IPv6 address to decide for, without a CIDR prefix. Without
+     * it, a matching statement with an IP condition counts as a deny.
+     */
+    ip?: string | null;
   }
 }
 
@@ -437,6 +457,7 @@ Iam.Grants = Grants;
 Iam.Roles = Roles;
 Iam.ServiceAccounts = ServiceAccounts;
 Iam.Settings = Settings;
+Iam.Guardrail = Guardrail;
 
 export declare namespace Iam {
   export {
@@ -497,7 +518,10 @@ export declare namespace Iam {
 
   export {
     Settings as Settings,
+    type IamSettings as IamSettings,
     type IamSettingsResponse as IamSettingsResponse,
     type SettingPatchAllParams as SettingPatchAllParams,
   };
+
+  export { Guardrail as Guardrail };
 }

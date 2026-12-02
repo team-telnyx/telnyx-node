@@ -12,6 +12,7 @@ export {
 export {
   Statements,
   type IamRoleStatement,
+  type IamRoleStatementConditions,
   type IamRoleStatementResponse,
   type StatementListParams,
   type StatementCreateParams,

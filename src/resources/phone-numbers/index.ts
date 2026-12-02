@@ -2,6 +2,7 @@
 
 export {
   Actions,
+  type EmergencySettings,
   type NumbersPhoneNumberWithVoiceSettings,
   type PhoneNumberWithVoiceSettings,
   type ActionChangeBundleStatusResponse,
@@ -65,6 +66,7 @@ export {
   type CallRecording,
   type CnamListing,
   type MediaFeatures,
+  type NumbersCnamListing,
   type NumbersUpdatePhoneNumberVoiceSettingsRequest,
   type UpdateVoiceSettings,
   type VoiceRetrieveResponse,
