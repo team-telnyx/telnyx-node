@@ -138,7 +138,7 @@ const loginToken = await client.telephonyCredentials.toJwt(credential, { ttl: 36
 const loginTokenFromStore = await client.telephonyCredentials.toJwt(await db.load(userId), { ttl: 3600 });
 ```
 
-The API returns `token_material` only when `include: 'token_material'` is passed. For a credential created without it, or retrieved later, `toJwt` fetches the material once with `retrieveTokenMaterial`. `token_material` is as sensitive as the SIP password: keep it on the server. See the [WebRTC login token example](examples/webrtc-login-token/).
+The API returns `token_material` only when `include: 'token_material'` is passed. For a credential created without it, or retrieved later, `toJwt` fetches the material once with `retrieveTokenMaterial`. For some accounts `token_material` has no `tel_token` (only `kid` and `signing_secret`); `toJwt` then mints the token without the `tel_token` claim. `token_material` is as sensitive as the SIP password: keep it on the server. See the [WebRTC login token example](examples/webrtc-login-token/).
 
 ### Configure retries
 

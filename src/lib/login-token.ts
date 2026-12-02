@@ -23,6 +23,10 @@
  * belongs to, server side: `id`, `user_id`, `sip_username`, `expires_at` and
  * `token_material`. The token is built from all of them.
  *
+ * Some accounts get `token_material` without `tel_token` (only `kid` and
+ * `signing_secret`). The token is then minted without the `tel_token` claim;
+ * everything else is the same.
+ *
  * @example From stored values, without a request at all
  * import { createLoginToken } from 'telnyx/lib/login-token';
  * const loginToken = await createLoginToken({
@@ -53,8 +57,11 @@ export const LOGIN_TOKEN_CONTENT_TYPE = 'telnyx-webrtc;v=1';
 export interface TokenMaterial {
   /** Which key the material was derived with (`v1` today). Goes in the JWT header. */
   kid?: string | undefined;
-  /** The SIP credential encrypted for the gateway, the same value `/token` puts in the `tel_token` claim. */
-  tel_token?: string | undefined;
+  /**
+   * The SIP credential encrypted for the gateway, the same value `/token` puts in the `tel_token` claim.
+   * Absent (or null) for some accounts: the token is then minted without that claim.
+   */
+  tel_token?: string | null | undefined;
   /** The HS256 key the token is signed with, base64url. */
   signing_secret?: string | undefined;
 }
@@ -69,7 +76,7 @@ export interface LoginTokenCredential {
   sip_username?: string | undefined;
   /** The credential's `expires_at`, as the API returns it, or null. */
   expires_at?: string | null | undefined;
-  /** `kid`, `tel_token`, `signing_secret`; present on a credential from `create`. */
+  /** `kid`, `signing_secret` and, for most accounts, `tel_token`; present on a credential from `create`. */
   token_material?: TokenMaterial | undefined;
 }
 
@@ -106,13 +113,14 @@ export async function createLoginToken(
   const iat = Math.floor(now / 1000);
 
   // Same field order as the Ruby SDK, so the two produce the same bytes.
+  // Without a tel_token in the material, the claim is left out entirely.
   const header = { alg: 'HS256', typ: 'JWT', cty: LOGIN_TOKEN_CONTENT_TYPE, kid: material.kid };
   const payload = {
     sub: credentialId,
     user_id: userId,
     identity,
     cred_exp: credential.expires_at ?? null,
-    tel_token: material.tel_token,
+    ...(material.tel_token === undefined ? {} : { tel_token: material.tel_token }),
     iat,
     nbf: iat,
     exp: iat + ttl,
@@ -148,13 +156,21 @@ function required(value: string | null | undefined, name: string): string {
   return String(value);
 }
 
-function normalizeMaterial(material: TokenMaterial | null | undefined): Record<keyof TokenMaterial, string> {
+interface NormalizedMaterial {
+  kid: string;
+  tel_token?: string;
+  signing_secret: string;
+}
+
+function normalizeMaterial(material: TokenMaterial | null | undefined): NormalizedMaterial {
   if (!material || typeof material !== 'object') {
     throw new TelnyxLoginTokenError('token_material is required to mint a token');
   }
-  const out = {} as Record<keyof TokenMaterial, string>;
+  const out = {} as NormalizedMaterial;
   for (const field of ['kid', 'tel_token', 'signing_secret'] as const) {
     const value = material[field];
+    // Material without a tel_token is valid: the token then carries no tel_token claim.
+    if (field === 'tel_token' && (value === undefined || value === null)) continue;
     if (value === undefined || value === null || String(value) === '') {
       throw new TelnyxLoginTokenError(`token_material.${field} is missing`);
     }

@@ -35,6 +35,13 @@ const RUBY_SIGNATURE_TTL_600 = 'p-7ioXfS3XQdKpXnwV1Q2LzysB0WRhQ8BplZacuUaUk';
 const RUBY_CLAIMS_NO_EXPIRY_DEFAULT_TTL =
   '{"sub":"0f0e5b0d-3b6e-4b0e-9d7c-6b1b0d3c4a5e","user_id":"7d1e4f2a-9c3b-4e8d-a1f6-2b5c8d9e0f13","identity":"gencredQ1w2e3r4","cred_exp":null,"tel_token":"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=","iat":1700000000,"nbf":1700000000,"exp":1700003600,"jti":"0f0e5b0d-3b6e-4b0e-9d7c-6b1b0d3c4a5e-1700000000"}';
 const RUBY_SIGNATURE_NO_EXPIRY_DEFAULT_TTL = 'JdFMawyaBfoOewUP2ZbCilxBjFlNaCVMUqWmRw9oNEI';
+// Material without tel_token (`{kid, signing_secret}`): same token, no tel_token claim.
+const RUBY_CLAIMS_NO_TEL_TOKEN_TTL_600 =
+  '{"sub":"0f0e5b0d-3b6e-4b0e-9d7c-6b1b0d3c4a5e","user_id":"7d1e4f2a-9c3b-4e8d-a1f6-2b5c8d9e0f13","identity":"gencredQ1w2e3r4","cred_exp":"2024-01-01T00:00:00Z","iat":1700000000,"nbf":1700000000,"exp":1700000600,"jti":"0f0e5b0d-3b6e-4b0e-9d7c-6b1b0d3c4a5e-1700000000"}';
+const RUBY_SIGNATURE_NO_TEL_TOKEN_TTL_600 = '6dzojU6fXC3EGFA4PBYjEgcC1WvQBCU_aK0ZA4UM-EE';
+const RUBY_CLAIMS_NO_TEL_TOKEN_NO_EXPIRY_DEFAULT_TTL =
+  '{"sub":"0f0e5b0d-3b6e-4b0e-9d7c-6b1b0d3c4a5e","user_id":"7d1e4f2a-9c3b-4e8d-a1f6-2b5c8d9e0f13","identity":"gencredQ1w2e3r4","cred_exp":null,"iat":1700000000,"nbf":1700000000,"exp":1700003600,"jti":"0f0e5b0d-3b6e-4b0e-9d7c-6b1b0d3c4a5e-1700000000"}';
+const RUBY_SIGNATURE_NO_TEL_TOKEN_NO_EXPIRY_DEFAULT_TTL = 's8VtxVGk9dzoZAjgaCNPckDIfmRmyU3TQbIJBv_ugI0';
 
 const b64url = (s: string) => Buffer.from(s).toString('base64url');
 const rubyToken = (claims: string, signature: string) =>
@@ -65,6 +72,32 @@ describe('createLoginToken', () => {
       nbf: 1700000000,
       exp: 1700000600,
       jti: `${credential.id}-1700000000`,
+    });
+  });
+
+  test('material without tel_token: same token as telnyx-ruby, with no tel_token claim', async () => {
+    const { tel_token: _omitted, ...withoutTelToken } = material;
+    const noTelToken = { ...credential, token_material: withoutTelToken };
+    expect(await createLoginToken(noTelToken, { ttl: 600, now: NOW })).toBe(
+      rubyToken(RUBY_CLAIMS_NO_TEL_TOKEN_TTL_600, RUBY_SIGNATURE_NO_TEL_TOKEN_TTL_600),
+    );
+    expect(await createLoginToken({ ...noTelToken, expires_at: null }, { now: NOW })).toBe(
+      rubyToken(
+        RUBY_CLAIMS_NO_TEL_TOKEN_NO_EXPIRY_DEFAULT_TTL,
+        RUBY_SIGNATURE_NO_TEL_TOKEN_NO_EXPIRY_DEFAULT_TTL,
+      ),
+    );
+    // A null tel_token is treated like a missing one.
+    const nullTelToken = { ...credential, token_material: { ...material, tel_token: null } };
+    const token = await createLoginToken(nullTelToken, { ttl: 600, now: NOW });
+    expect(token).toBe(rubyToken(RUBY_CLAIMS_NO_TEL_TOKEN_TTL_600, RUBY_SIGNATURE_NO_TEL_TOKEN_TTL_600));
+    const claims = await decodeLoginToken(token, material.signing_secret);
+    expect(claims).not.toHaveProperty('tel_token');
+    expect(b64urlJson(token.split('.')[0]!)).toEqual({
+      alg: 'HS256',
+      typ: 'JWT',
+      cty: 'telnyx-webrtc;v=1',
+      kid: 'v1',
     });
   });
 
@@ -102,6 +135,12 @@ describe('createLoginToken', () => {
     await expect(
       createLoginToken({ ...credential, token_material: { ...material, signing_secret: '' } }),
     ).rejects.toThrow('token_material.signing_secret is missing');
+    await expect(
+      createLoginToken({
+        ...credential,
+        token_material: { tel_token: material.tel_token, signing_secret: 'x' },
+      }),
+    ).rejects.toThrow('token_material.kid is missing');
   });
 });
 
@@ -155,6 +194,22 @@ describe('client.telephonyCredentials.toJwt', () => {
     expect(calls).toEqual([
       `https://api.telnyx.com/v2/telephony_credentials/${credential.id}/token_material`,
     ]);
+  });
+
+  test('mints without the tel_token claim when the fetched material has none', async () => {
+    const { tel_token: _omitted, ...withoutTelToken } = material;
+    const fetch = jest.fn(async () => {
+      return new Response(JSON.stringify({ data: withoutTelToken }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    });
+    const client = new Telnyx({ apiKey: 'My API Key', fetch });
+    const { token_material, ...bare } = credential;
+    expect(await client.telephonyCredentials.toJwt(bare, { ttl: 600, now: NOW })).toBe(
+      rubyToken(RUBY_CLAIMS_NO_TEL_TOKEN_TTL_600, RUBY_SIGNATURE_NO_TEL_TOKEN_TTL_600),
+    );
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   test('retrieveTokenMaterial hits GET /telephony_credentials/{id}/token_material', async () => {
