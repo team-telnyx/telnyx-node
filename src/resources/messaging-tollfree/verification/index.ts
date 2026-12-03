@@ -15,11 +15,9 @@ export {
   type VerificationRequestStatus,
   type Volume,
   type RequestRetrieveResponse,
-  type RequestRetrieveStatusHistoryResponse,
   type RequestListParams,
   type RequestCreateParams,
   type RequestUpdateParams,
-  type RequestRetrieveStatusHistoryParams,
   type VerificationRequestStatusesDefaultPaginationForMessagingTollfree,
 } from './requests';
 export { Verification } from './verification';

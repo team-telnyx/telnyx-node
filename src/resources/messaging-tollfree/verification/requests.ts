@@ -1,7 +1,6 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../../../core/resource';
-import * as RequestsAPI from './requests';
 import { APIPromise } from '../../../core/api-promise';
 import {
   DefaultPaginationForMessagingTollfree,
@@ -164,32 +163,6 @@ export class Requests extends APIResource {
     options?: RequestOptions,
   ): APIPromise<MessagingTollFreeVerificationVerificationRequestEgress> {
     return this._client.patch(path`/messaging_tollfree/verification/requests/${id}`, { body, ...options });
-  }
-
-  /**
-   * Get the history of status changes for a verification request.
-   *
-   * Returns a paginated list of historical status changes including the reason for
-   * each change and when it occurred.
-   *
-   * @example
-   * ```ts
-   * const response =
-   *   await client.messagingTollfree.verification.requests.retrieveStatusHistory(
-   *     '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
-   *     { 'page[number]': 1, 'page[size]': 1 },
-   *   );
-   * ```
-   */
-  retrieveStatusHistory(
-    id: string,
-    query: RequestRetrieveStatusHistoryParams,
-    options?: RequestOptions,
-  ): APIPromise<RequestRetrieveStatusHistoryResponse> {
-    return this._client.get(path`/messaging_tollfree/verification/requests/${id}/status_history`, {
-      query,
-      ...options,
-    });
   }
 }
 
@@ -1046,43 +1019,6 @@ export interface RequestRetrieveResponse {
   webhookUrl?: string;
 }
 
-/**
- * A paginated response
- */
-export interface RequestRetrieveStatusHistoryResponse {
-  /**
-   * The records yielded by this request
-   */
-  records: Array<RequestRetrieveStatusHistoryResponse.Record>;
-
-  /**
-   * The total amount of records for these query parameters
-   */
-  total_records: number;
-}
-
-export namespace RequestRetrieveStatusHistoryResponse {
-  /**
-   * A single entry in the verification request status history
-   */
-  export interface Record {
-    /**
-     * The timestamp at which this status change occurred
-     */
-    updatedAt: string;
-
-    /**
-     * Tollfree verification status
-     */
-    verificationStatus: RequestsAPI.TfVerificationStatus;
-
-    /**
-     * An explanation of why this request has its current status.
-     */
-    reason?: string | null;
-  }
-}
-
 export interface RequestListParams extends DefaultPaginationForMessagingTollfreeParams {
   /**
    * Filter verification requests by business name
@@ -1468,18 +1404,6 @@ export interface RequestUpdateParams {
   webhookUrl?: string;
 }
 
-export interface RequestRetrieveStatusHistoryParams {
-  /**
-   * Page number to retrieve (1-based).
-   */
-  'page[number]': number;
-
-  /**
-   * Number of items to return per page.
-   */
-  'page[size]': number;
-}
-
 export declare namespace Requests {
   export {
     type MessagingTollFreeVerificationEntityType as MessagingTollFreeVerificationEntityType,
@@ -1495,11 +1419,9 @@ export declare namespace Requests {
     type VerificationRequestStatus as VerificationRequestStatus,
     type Volume as Volume,
     type RequestRetrieveResponse as RequestRetrieveResponse,
-    type RequestRetrieveStatusHistoryResponse as RequestRetrieveStatusHistoryResponse,
     type VerificationRequestStatusesDefaultPaginationForMessagingTollfree as VerificationRequestStatusesDefaultPaginationForMessagingTollfree,
     type RequestListParams as RequestListParams,
     type RequestCreateParams as RequestCreateParams,
     type RequestUpdateParams as RequestUpdateParams,
-    type RequestRetrieveStatusHistoryParams as RequestRetrieveStatusHistoryParams,
   };
 }

@@ -144,23 +144,6 @@ export class Brand extends APIResource {
   }
 
   /**
-   * Requests a new two-factor authentication email for the specified 10DLC brand.
-   * Complete verification through the link delivered to the brand contact before
-   * continuing registration.
-   *
-   * @example
-   * ```ts
-   * await client.messaging10dlc.brand.resend2faEmail('brandId');
-   * ```
-   */
-  resend2faEmail(brandID: string, options?: RequestOptions): APIPromise<void> {
-    return this._client.post(path`/10dlc/brand/${brandID}/2faEmail`, {
-      ...options,
-      headers: buildHeaders([{ Accept: '*/*' }, options?.headers]),
-    });
-  }
-
-  /**
    * This operation allows you to revet the brand. However, revetting is allowed once
    * after the successful brand registration and thereafter limited to once every 3
    * months.

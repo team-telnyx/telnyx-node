@@ -155,25 +155,6 @@ export class Messages extends APIResource {
   }
 
   /**
-   * Schedule a message with a Phone Number, Alphanumeric Sender ID, Short Code or
-   * Number Pool.
-   *
-   * This endpoint allows you to schedule a message with any messaging resource.
-   * Current messaging resources include: long-code, short-code, number-pool, and
-   * alphanumeric-sender-id.
-   *
-   * @example
-   * ```ts
-   * const response = await client.messages.schedule({
-   *   to: '+18445550001',
-   * });
-   * ```
-   */
-  schedule(body: MessageScheduleParams, options?: RequestOptions): APIPromise<MessageScheduleResponse> {
-    return this._client.post('/messages/schedule', { body, ...options });
-  }
-
-  /**
    * Cancel a scheduled message that has not yet been sent. Only messages with
    * `status=scheduled` and `send_at` more than a minute from now can be cancelled.
    *
@@ -2489,10 +2470,6 @@ export interface MessageRetrieveGroupMessagesResponse {
   data?: Array<OutboundMessagePayload>;
 }
 
-export interface MessageScheduleResponse {
-  data?: OutboundMessagePayload;
-}
-
 export interface MessageSendResponse {
   data?: OutboundMessagePayload;
 }
@@ -2987,86 +2964,6 @@ export interface MessageSendGroupMmsParams {
    * 24 hours. Do not include sensitive data in the key.
    */
   'Idempotency-Key'?: string;
-}
-
-export interface MessageScheduleParams {
-  /**
-   * Receiving address (+E.164 formatted phone number or short code).
-   */
-  to: string;
-
-  /**
-   * When `true`, rejects the request with error `40328` if `text` is longer than 765
-   * characters and can be encoded as GSM-7, or longer than 670 characters otherwise.
-   * This is a character limit on `text` as submitted, before smart encoding is
-   * applied, not a count of the parts the message is sent in. Not applied to MMS or
-   * to messages sent from an alphanumeric sender ID.
-   */
-  auto_detect?: boolean;
-
-  /**
-   * Sending address (+E.164 formatted phone number, alphanumeric sender ID, or short
-   * code).
-   *
-   * **Required if sending with a phone number, short code, or alphanumeric sender
-   * ID.**
-   */
-  from?: string;
-
-  /**
-   * A list of media URLs. The total media size must be less than 1 MB.
-   *
-   * **Required for MMS**
-   */
-  media_urls?: Array<string>;
-
-  /**
-   * Unique identifier for a messaging profile.
-   *
-   * **Required if sending via number pool or with an alphanumeric sender ID.**
-   */
-  messaging_profile_id?: string;
-
-  /**
-   * ISO 8601 formatted date indicating when to send the message - accurate up till a
-   * minute.
-   */
-  send_at?: string;
-
-  /**
-   * Subject of multimedia message
-   */
-  subject?: string;
-
-  /**
-   * Message body (i.e., content) as a non-empty string.
-   *
-   * **Required for SMS**
-   */
-  text?: string;
-
-  /**
-   * The protocol for sending the message, either SMS or MMS.
-   */
-  type?: 'SMS' | 'MMS';
-
-  /**
-   * If the profile this number is associated with has webhooks, use them for
-   * delivery notifications. If webhooks are also specified on the message itself,
-   * they will be attempted first, then those on the profile.
-   */
-  use_profile_webhooks?: boolean;
-
-  /**
-   * The failover URL where webhooks related to this message will be sent if sending
-   * to the primary URL fails.
-   */
-  webhook_failover_url?: string;
-
-  /**
-   * The URL where webhooks related to this message will be sent.
-   */
-  webhook_url?: string;
 }
 
 export interface MessageSendWithAlphanumericSenderParams {
@@ -3663,7 +3560,6 @@ export declare namespace Messages {
     type MessageRetrieveResponse as MessageRetrieveResponse,
     type MessageCancelScheduledResponse as MessageCancelScheduledResponse,
     type MessageRetrieveGroupMessagesResponse as MessageRetrieveGroupMessagesResponse,
-    type MessageScheduleResponse as MessageScheduleResponse,
     type MessageSendResponse as MessageSendResponse,
     type MessageSendGroupMmsResponse as MessageSendGroupMmsResponse,
     type MessageSendLongCodeResponse as MessageSendLongCodeResponse,
@@ -3676,7 +3572,6 @@ export declare namespace Messages {
     type MessageSendNumberPoolParams as MessageSendNumberPoolParams,
     type MessageSendShortCodeParams as MessageSendShortCodeParams,
     type MessageSendGroupMmsParams as MessageSendGroupMmsParams,
-    type MessageScheduleParams as MessageScheduleParams,
     type MessageSendWithAlphanumericSenderParams as MessageSendWithAlphanumericSenderParams,
     type MessageWhatsappParams as MessageWhatsappParams,
   };

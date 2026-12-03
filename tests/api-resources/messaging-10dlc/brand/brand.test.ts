@@ -175,18 +175,6 @@ describe('resource brand', () => {
   });
 
   // Mock server tests are disabled
-  test.skip('resend2faEmail', async () => {
-    const responsePromise = client.messaging10dlc.brand.resend2faEmail('brandId');
-    const rawResponse = await responsePromise.asResponse();
-    expect(rawResponse).toBeInstanceOf(Response);
-    const response = await responsePromise;
-    expect(response).not.toBeInstanceOf(Response);
-    const dataAndResponse = await responsePromise.withResponse();
-    expect(dataAndResponse.data).toBe(response);
-    expect(dataAndResponse.response).toBe(rawResponse);
-  });
-
-  // Mock server tests are disabled
   test.skip('revet', async () => {
     const responsePromise = client.messaging10dlc.brand.revet('brandId');
     const rawResponse = await responsePromise.asResponse();

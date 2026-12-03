@@ -1339,7 +1339,6 @@ Types:
 - <code><a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">ProfileListResponse</a></code>
 - <code><a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">ProfileDeleteResponse</a></code>
 - <code><a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">ProfileIngestResponse</a></code>
-- <code><a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">ProfilePreviewResponse</a></code>
 - <code><a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">ProfileRecallResponse</a></code>
 - <code><a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">ProfileRememberResponse</a></code>
 - <code><a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">ProfileRetrieveSummaryResponse</a></code>
@@ -1352,7 +1351,6 @@ Methods:
 - <code title="post /ai/memory/namespaces/{namespace}/profiles/{profile_id}/recall">client.ai.memory.namespaces.profiles.<a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">recall</a>(profileID, { ...params }) -> ProfileRecallResponse</code>
 - <code title="post /ai/memory/namespaces/{namespace}/profiles/{profile_id}/remember">client.ai.memory.namespaces.profiles.<a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">remember</a>(profileID, { ...params }) -> ProfileRememberResponse</code>
 - <code title="get /ai/memory/namespaces/{namespace}/profiles/{profile_id}/summary">client.ai.memory.namespaces.profiles.<a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">retrieveSummary</a>(profileID, { ...params }) -> ProfileRetrieveSummaryResponse</code>
-- <code title="post /ai/memory/namespaces/{namespace}/profiles/{profile_id}/summary/preview">client.ai.memory.namespaces.profiles.<a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">preview</a>(profileID, { ...params }) -> ProfilePreviewResponse</code>
 
 ##### Memories
 
@@ -2410,16 +2408,6 @@ Methods:
 
 - <code title="get /global_ip_allowed_ports">client.globalIPAllowedPorts.<a href="./src/resources/global-ip-allowed-ports.ts">list</a>() -> GlobalIPAllowedPortListResponse</code>
 
-# GlobalIPAssignmentHealth
-
-Types:
-
-- <code><a href="./src/resources/global-ip-assignment-health.ts">GlobalIPAssignmentHealthRetrieveResponse</a></code>
-
-Methods:
-
-- <code title="get /global_ip_assignment_health">client.globalIPAssignmentHealth.<a href="./src/resources/global-ip-assignment-health.ts">retrieve</a>({ ...params }) -> GlobalIPAssignmentHealthRetrieveResponse</code>
-
 # GlobalIPAssignments
 
 Types:
@@ -2494,16 +2482,6 @@ Types:
 Methods:
 
 - <code title="get /global_ip_protocols">client.globalIPProtocols.<a href="./src/resources/global-ip-protocols.ts">list</a>() -> GlobalIPProtocolListResponse</code>
-
-# GlobalIPUsage
-
-Types:
-
-- <code><a href="./src/resources/global-ip-usage.ts">GlobalIPUsageRetrieveResponse</a></code>
-
-Methods:
-
-- <code title="get /global_ip_usage">client.globalIPUsage.<a href="./src/resources/global-ip-usage.ts">retrieve</a>({ ...params }) -> GlobalIPUsageRetrieveResponse</code>
 
 # GlobalIPs
 
@@ -2706,7 +2684,6 @@ Types:
 - <code><a href="./src/resources/messages/messages.ts">MessageRetrieveResponse</a></code>
 - <code><a href="./src/resources/messages/messages.ts">MessageCancelScheduledResponse</a></code>
 - <code><a href="./src/resources/messages/messages.ts">MessageRetrieveGroupMessagesResponse</a></code>
-- <code><a href="./src/resources/messages/messages.ts">MessageScheduleResponse</a></code>
 - <code><a href="./src/resources/messages/messages.ts">MessageSendResponse</a></code>
 - <code><a href="./src/resources/messages/messages.ts">MessageSendGroupMmsResponse</a></code>
 - <code><a href="./src/resources/messages/messages.ts">MessageSendLongCodeResponse</a></code>
@@ -2722,7 +2699,6 @@ Methods:
 - <code title="post /messages/number_pool">client.messages.<a href="./src/resources/messages/messages.ts">sendNumberPool</a>({ ...params }) -> MessageSendNumberPoolResponse</code>
 - <code title="post /messages/short_code">client.messages.<a href="./src/resources/messages/messages.ts">sendShortCode</a>({ ...params }) -> MessageSendShortCodeResponse</code>
 - <code title="post /messages/group_mms">client.messages.<a href="./src/resources/messages/messages.ts">sendGroupMms</a>({ ...params }) -> MessageSendGroupMmsResponse</code>
-- <code title="post /messages/schedule">client.messages.<a href="./src/resources/messages/messages.ts">schedule</a>({ ...params }) -> MessageScheduleResponse</code>
 - <code title="delete /messages/{id}">client.messages.<a href="./src/resources/messages/messages.ts">cancelScheduled</a>(id) -> MessageCancelScheduledResponse</code>
 - <code title="get /messages/{id}">client.messages.<a href="./src/resources/messages/messages.ts">retrieve</a>(id) -> MessageRetrieveResponse</code>
 - <code title="post /messages/alphanumeric_sender_id">client.messages.<a href="./src/resources/messages/messages.ts">sendWithAlphanumericSender</a>({ ...params }) -> MessageSendWithAlphanumericSenderResponse</code>
@@ -2914,7 +2890,6 @@ Types:
 - <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">VerificationRequestStatus</a></code>
 - <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">Volume</a></code>
 - <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">RequestRetrieveResponse</a></code>
-- <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">RequestRetrieveStatusHistoryResponse</a></code>
 
 Methods:
 
@@ -2923,7 +2898,6 @@ Methods:
 - <code title="delete /messaging_tollfree/verification/requests/{id}">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">delete</a>(id) -> void</code>
 - <code title="get /messaging_tollfree/verification/requests/{id}">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">retrieve</a>(id) -> RequestRetrieveResponse</code>
 - <code title="patch /messaging_tollfree/verification/requests/{id}">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">update</a>(id, { ...params }) -> MessagingTollFreeVerificationVerificationRequestEgress</code>
-- <code title="get /messaging_tollfree/verification/requests/{id}/status_history">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">retrieveStatusHistory</a>(id, { ...params }) -> RequestRetrieveStatusHistoryResponse</code>
 
 # MessagingURLDomains
 
@@ -3015,7 +2989,6 @@ Types:
 - <code><a href="./src/resources/notification-channels.ts">NotificationChannel</a></code>
 - <code><a href="./src/resources/notification-channels.ts">NotificationChannelCreateResponse</a></code>
 - <code><a href="./src/resources/notification-channels.ts">NotificationChannelRetrieveResponse</a></code>
-- <code><a href="./src/resources/notification-channels.ts">NotificationChannelUpdateResponse</a></code>
 - <code><a href="./src/resources/notification-channels.ts">NotificationChannelDeleteResponse</a></code>
 
 Methods:
@@ -3024,7 +2997,6 @@ Methods:
 - <code title="post /notification_channels">client.notificationChannels.<a href="./src/resources/notification-channels.ts">create</a>({ ...params }) -> NotificationChannelCreateResponse</code>
 - <code title="delete /notification_channels/{id}">client.notificationChannels.<a href="./src/resources/notification-channels.ts">delete</a>(id) -> NotificationChannelDeleteResponse</code>
 - <code title="get /notification_channels/{id}">client.notificationChannels.<a href="./src/resources/notification-channels.ts">retrieve</a>(id) -> NotificationChannelRetrieveResponse</code>
-- <code title="patch /notification_channels/{id}">client.notificationChannels.<a href="./src/resources/notification-channels.ts">update</a>(notificationChannelID, { ...params }) -> NotificationChannelUpdateResponse</code>
 
 # NotificationEventConditions
 
@@ -3918,16 +3890,6 @@ Methods:
 
 # Reports
 
-Types:
-
-- <code><a href="./src/resources/reports/reports.ts">ReportListMdrsResponse</a></code>
-- <code><a href="./src/resources/reports/reports.ts">ReportListWdrsResponse</a></code>
-
-Methods:
-
-- <code title="get /reports/mdrs">client.reports.<a href="./src/resources/reports/reports.ts">listMdrs</a>({ ...params }) -> ReportListMdrsResponse</code>
-- <code title="get /reports/wdrs">client.reports.<a href="./src/resources/reports/reports.ts">listWdrs</a>({ ...params }) -> ReportListWdrsResponsesDefaultFlatPagination</code>
-
 ## CdrUsageReports
 
 Types:
@@ -4291,7 +4253,6 @@ Methods:
 - <code title="post /siprec_connectors">client.siprecConnectors.<a href="./src/resources/siprec-connectors.ts">create</a>({ ...params }) -> SiprecConnectorResponse</code>
 - <code title="delete /siprec_connectors/{connector_name}">client.siprecConnectors.<a href="./src/resources/siprec-connectors.ts">delete</a>(connectorName) -> void</code>
 - <code title="get /siprec_connectors/{connector_name}">client.siprecConnectors.<a href="./src/resources/siprec-connectors.ts">retrieve</a>(connectorName) -> SiprecConnectorResponse</code>
-- <code title="put /siprec_connectors/{connector_name}">client.siprecConnectors.<a href="./src/resources/siprec-connectors.ts">update</a>(connectorName, { ...params }) -> SiprecConnectorResponse</code>
 
 # Storage
 
@@ -5082,7 +5043,6 @@ Methods:
 - <code title="delete /10dlc/brand/{brandId}">client.messaging10dlc.brand.<a href="./src/resources/messaging-10dlc/brand/brand.ts">delete</a>(brandID) -> void</code>
 - <code title="get /10dlc/brand/{brandId}">client.messaging10dlc.brand.<a href="./src/resources/messaging-10dlc/brand/brand.ts">retrieve</a>(brandID) -> BrandRetrieveResponse</code>
 - <code title="put /10dlc/brand/{brandId}">client.messaging10dlc.brand.<a href="./src/resources/messaging-10dlc/brand/brand.ts">update</a>(brandID, { ...params }) -> TelnyxBrand</code>
-- <code title="post /10dlc/brand/{brandId}/2faEmail">client.messaging10dlc.brand.<a href="./src/resources/messaging-10dlc/brand/brand.ts">resend2faEmail</a>(brandID) -> void</code>
 - <code title="put /10dlc/brand/{brandId}/revet">client.messaging10dlc.brand.<a href="./src/resources/messaging-10dlc/brand/brand.ts">revet</a>(brandID) -> TelnyxBrand</code>
 - <code title="get /10dlc/brand/{brandId}/smsOtp">client.messaging10dlc.brand.<a href="./src/resources/messaging-10dlc/brand/brand.ts">retrieveSMSOtpStatus</a>(brandID) -> BrandSMSOtpStatus</code>
 - <code title="post /10dlc/brand/{brandId}/smsOtp">client.messaging10dlc.brand.<a href="./src/resources/messaging-10dlc/brand/brand.ts">triggerSMSOtp</a>(brandID, { ...params }) -> BrandTriggerSMSOtpResponse</code>
@@ -5966,7 +5926,6 @@ Types:
 - <code><a href="./src/resources/email-domains/email-domains.ts">EmailDomainVerification</a></code>
 - <code><a href="./src/resources/email-domains/email-domains.ts">EmailDomainRetrieveDNSRecordsResponse</a></code>
 - <code><a href="./src/resources/email-domains/email-domains.ts">EmailDomainRetrieveHealthResponse</a></code>
-- <code><a href="./src/resources/email-domains/email-domains.ts">EmailDomainRotateDkimResponse</a></code>
 
 Methods:
 
@@ -5978,7 +5937,6 @@ Methods:
 - <code title="get /email_domains/{id}">client.emailDomains.<a href="./src/resources/email-domains/email-domains.ts">retrieve</a>(id) -> EmailDomainResponse</code>
 - <code title="patch /email_domains/{id}">client.emailDomains.<a href="./src/resources/email-domains/email-domains.ts">update</a>(id, { ...params }) -> EmailDomainResponse</code>
 - <code title="get /email_domains/{id}/health">client.emailDomains.<a href="./src/resources/email-domains/email-domains.ts">retrieveHealth</a>(id) -> EmailDomainRetrieveHealthResponse</code>
-- <code title="post /email_domains/{domain_id}/rotate_dkim">client.emailDomains.<a href="./src/resources/email-domains/email-domains.ts">rotateDkim</a>(domainID) -> EmailDomainRotateDkimResponse</code>
 
 ## Webhooks
 
@@ -6445,7 +6403,6 @@ Types:
 Methods:
 
 - <code title="post /bot_signup">client.botSignup.<a href="./src/resources/bot-signup.ts">create</a>({ ...params }) -> SuccessResponse</code>
-- <code title="post /bot_signup/resend_magic_link">client.botSignup.<a href="./src/resources/bot-signup.ts">resendMagicLink</a>({ ...params }) -> SuccessResponse</code>
 
 # MachinePayments
 

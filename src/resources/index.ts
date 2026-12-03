@@ -123,12 +123,7 @@ export {
   type BotChallengeCreateParams,
 } from './bot-challenge';
 export { BotSessions, type BotSessionListResponse, type BotSessionListParams } from './bot-sessions';
-export {
-  BotSignup,
-  type SuccessResponse,
-  type BotSignupCreateParams,
-  type BotSignupResendMagicLinkParams,
-} from './bot-signup';
+export { BotSignup, type SuccessResponse, type BotSignupCreateParams } from './bot-signup';
 export {
   BrowserSessions,
   type Session,
@@ -434,7 +429,6 @@ export {
   type EmailDomainVerification,
   type EmailDomainRetrieveDNSRecordsResponse,
   type EmailDomainRetrieveHealthResponse,
-  type EmailDomainRotateDkimResponse,
   type EmailDomainListParams,
   type EmailDomainCreateParams,
   type EmailDomainDeleteParams,
@@ -597,11 +591,6 @@ export {
 } from './fqdns';
 export { GlobalIPAllowedPorts, type GlobalIPAllowedPortListResponse } from './global-ip-allowed-ports';
 export {
-  GlobalIPAssignmentHealth,
-  type GlobalIPAssignmentHealthRetrieveResponse,
-  type GlobalIPAssignmentHealthRetrieveParams,
-} from './global-ip-assignment-health';
-export {
   GlobalIPAssignments,
   type GlobalIPAssignment,
   type Record,
@@ -639,11 +628,6 @@ export {
   type GlobalIPLatencyRetrieveParams,
 } from './global-ip-latency';
 export { GlobalIPProtocols, type GlobalIPProtocolListResponse } from './global-ip-protocols';
-export {
-  GlobalIPUsage,
-  type GlobalIPUsageRetrieveResponse,
-  type GlobalIPUsageRetrieveParams,
-} from './global-ip-usage';
 export {
   GlobalIPs,
   type GlobalIP,
@@ -816,7 +800,6 @@ export {
   type MessageRetrieveResponse,
   type MessageCancelScheduledResponse,
   type MessageRetrieveGroupMessagesResponse,
-  type MessageScheduleResponse,
   type MessageSendResponse,
   type MessageSendGroupMmsResponse,
   type MessageSendLongCodeResponse,
@@ -829,7 +812,6 @@ export {
   type MessageSendNumberPoolParams,
   type MessageSendShortCodeParams,
   type MessageSendGroupMmsParams,
-  type MessageScheduleParams,
   type MessageSendWithAlphanumericSenderParams,
   type MessageWhatsappParams,
 } from './messages/messages';
@@ -985,11 +967,9 @@ export {
   type NotificationChannel,
   type NotificationChannelCreateResponse,
   type NotificationChannelRetrieveResponse,
-  type NotificationChannelUpdateResponse,
   type NotificationChannelDeleteResponse,
   type NotificationChannelListParams,
   type NotificationChannelCreateParams,
-  type NotificationChannelUpdateParams,
   type NotificationChannelsDefaultFlatPagination,
 } from './notification-channels';
 export {
@@ -1305,14 +1285,7 @@ export {
   type RegulatoryRequirementRetrieveResponse,
   type RegulatoryRequirementRetrieveParams,
 } from './regulatory-requirements';
-export {
-  Reports,
-  type ReportListMdrsResponse,
-  type ReportListWdrsResponse,
-  type ReportListMdrsParams,
-  type ReportListWdrsParams,
-  type ReportListWdrsResponsesDefaultFlatPagination,
-} from './reports/reports';
+export { Reports } from './reports/reports';
 export { Reputation } from './reputation/reputation';
 export {
   RequirementGroups,
@@ -1460,7 +1433,6 @@ export {
   SiprecConnectors,
   type SiprecConnectorResponse,
   type SiprecConnectorCreateParams,
-  type SiprecConnectorUpdateParams,
 } from './siprec-connectors';
 export {
   SpeechToText,

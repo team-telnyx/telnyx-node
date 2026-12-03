@@ -9,8 +9,6 @@ import {
   RequestCreateParams,
   RequestListParams,
   RequestRetrieveResponse,
-  RequestRetrieveStatusHistoryParams,
-  RequestRetrieveStatusHistoryResponse,
   RequestUpdateParams,
   Requests,
   TfPhoneNumber,
@@ -47,11 +45,9 @@ export declare namespace Verification {
     type VerificationRequestStatus as VerificationRequestStatus,
     type Volume as Volume,
     type RequestRetrieveResponse as RequestRetrieveResponse,
-    type RequestRetrieveStatusHistoryResponse as RequestRetrieveStatusHistoryResponse,
     type VerificationRequestStatusesDefaultPaginationForMessagingTollfree as VerificationRequestStatusesDefaultPaginationForMessagingTollfree,
     type RequestListParams as RequestListParams,
     type RequestCreateParams as RequestCreateParams,
     type RequestUpdateParams as RequestUpdateParams,
-    type RequestRetrieveStatusHistoryParams as RequestRetrieveStatusHistoryParams,
   };
 }

@@ -20,7 +20,6 @@ export {
   type MessageRetrieveResponse,
   type MessageCancelScheduledResponse,
   type MessageRetrieveGroupMessagesResponse,
-  type MessageScheduleResponse,
   type MessageSendResponse,
   type MessageSendGroupMmsResponse,
   type MessageSendLongCodeResponse,
@@ -33,7 +32,6 @@ export {
   type MessageSendNumberPoolParams,
   type MessageSendShortCodeParams,
   type MessageSendGroupMmsParams,
-  type MessageScheduleParams,
   type MessageSendWithAlphanumericSenderParams,
   type MessageWhatsappParams,
 } from './messages';
