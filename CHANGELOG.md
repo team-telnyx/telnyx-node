@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.33.0](https://github.com/team-telnyx/telnyx-node/compare/v7.32.0...v7.33.0) (2026-12-02)
+
+
+### Features
+
+* promote from staging 1402137 ([5c3d0a6](https://github.com/team-telnyx/telnyx-node/commit/5c3d0a6b17eee55cc8fac685a75da6739b0103e4))
+
 ## [7.32.0](https://github.com/team-telnyx/telnyx-node/compare/v7.31.0...v7.32.0) (2026-11-30)
 
 

@@ -4,6 +4,7 @@ import { APIResource } from '../../../core/resource';
 import * as StatementsAPI from './statements';
 import {
   IamRoleStatement,
+  IamRoleStatementConditions,
   IamRoleStatementResponse,
   IamRoleStatementsDefaultFlatPagination,
   StatementCreateParams,
@@ -212,6 +213,7 @@ export declare namespace Roles {
   export {
     Statements as Statements,
     type IamRoleStatement as IamRoleStatement,
+    type IamRoleStatementConditions as IamRoleStatementConditions,
     type IamRoleStatementResponse as IamRoleStatementResponse,
     type IamRoleStatementsDefaultFlatPagination as IamRoleStatementsDefaultFlatPagination,
     type StatementListParams as StatementListParams,

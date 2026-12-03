@@ -105,6 +105,11 @@ export interface UserProfile {
   last_name?: string | null;
 
   /**
+   * Whether the user is an NPAC user.
+   */
+  npac_user?: boolean;
+
+  /**
    * Contact phone number associated with the profile.
    */
   phone_number?: string | null;
@@ -253,11 +258,6 @@ export interface UserProfilePatchAllParams {
    * Whether to notify the user when an invoice is paid.
    */
   notify_on_invoice_payment?: boolean;
-
-  /**
-   * Whether the user is an NPAC user.
-   */
-  npac_user?: boolean;
 
   /**
    * Build methods reported during onboarding.

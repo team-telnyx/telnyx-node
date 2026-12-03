@@ -309,11 +309,7 @@ export interface SelectAction {
  * Wait for a condition before continuing.
  */
 export interface WaitForAction {
-  condition:
-    | WaitForAction.UnionMember0
-    | WaitForAction.UnionMember1
-    | WaitForAction.UnionMember2
-    | WaitForAction.UnionMember3;
+  condition: WaitForAction.URLPattern | WaitForAction.Ref | WaitForAction.Text | WaitForAction.DomStable;
 
   type: 'wait_for';
 
@@ -325,13 +321,13 @@ export interface WaitForAction {
 }
 
 export namespace WaitForAction {
-  export interface UnionMember0 {
+  export interface URLPattern {
     kind: 'url_pattern';
 
     pattern: string;
   }
 
-  export interface UnionMember1 {
+  export interface Ref {
     kind: 'ref';
 
     observation_id: string;
@@ -339,13 +335,13 @@ export namespace WaitForAction {
     ref: string;
   }
 
-  export interface UnionMember2 {
+  export interface Text {
     kind: 'text';
 
     text: string;
   }
 
-  export interface UnionMember3 {
+  export interface DomStable {
     kind: 'dom_stable';
   }
 }
@@ -654,11 +650,7 @@ export declare namespace ActionCreateParams {
     /**
      * Body param
      */
-    condition:
-      | WaitForAction.UnionMember0
-      | WaitForAction.UnionMember1
-      | WaitForAction.UnionMember2
-      | WaitForAction.UnionMember3;
+    condition: WaitForAction.URLPattern | WaitForAction.Ref | WaitForAction.Text | WaitForAction.DomStable;
 
     /**
      * Body param
@@ -689,13 +681,13 @@ export declare namespace ActionCreateParams {
   }
 
   export namespace WaitForAction {
-    export interface UnionMember0 {
+    export interface URLPattern {
       kind: 'url_pattern';
 
       pattern: string;
     }
 
-    export interface UnionMember1 {
+    export interface Ref {
       kind: 'ref';
 
       observation_id: string;
@@ -703,13 +695,13 @@ export declare namespace ActionCreateParams {
       ref: string;
     }
 
-    export interface UnionMember2 {
+    export interface Text {
       kind: 'text';
 
       text: string;
     }
 
-    export interface UnionMember3 {
+    export interface DomStable {
       kind: 'dom_stable';
     }
   }

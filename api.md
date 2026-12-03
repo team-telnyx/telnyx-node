@@ -1781,8 +1781,12 @@ Types:
 - <code><a href="./src/resources/calls/actions.ts">ConversationRelayInterruptible</a></code>
 - <code><a href="./src/resources/calls/actions.ts">ConversationRelayTranscriptionEngineConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">DeepgramEnglishTranscriptionLanguage</a></code>
+- <code><a href="./src/resources/calls/actions.ts">DeepgramFluxConfig</a></code>
+- <code><a href="./src/resources/calls/actions.ts">DeepgramFluxMultiConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">DeepgramNova2Config</a></code>
+- <code><a href="./src/resources/calls/actions.ts">DeepgramNova2SpecialtyConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">DeepgramNova3Config</a></code>
+- <code><a href="./src/resources/calls/actions.ts">DeepgramNova3MedicalConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">DeveloperMessage</a></code>
 - <code><a href="./src/resources/calls/actions.ts">ElevenLabsVoiceSettings</a></code>
 - <code><a href="./src/resources/calls/actions.ts">GoogleTranscriptionLanguage</a></code>
@@ -1801,6 +1805,7 @@ Types:
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineAzureConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineBConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineCohereConfig</a></code>
+- <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineCommunityConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineDeepgramConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineGoogleConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineHumainConfig</a></code>
@@ -2105,10 +2110,10 @@ Types:
 
 Methods:
 
-- <code title="get /customer_service_records">client.customerServiceRecords.<a href="./src/resources/customer-service-records.ts">list</a>({ ...params }) -> CustomerServiceRecordsDefaultFlatPagination</code>
-- <code title="post /customer_service_records">client.customerServiceRecords.<a href="./src/resources/customer-service-records.ts">create</a>({ ...params }) -> CustomerServiceRecordCreateResponse</code>
-- <code title="post /customer_service_records/phone_number_coverages">client.customerServiceRecords.<a href="./src/resources/customer-service-records.ts">verifyPhoneNumberCoverage</a>({ ...params }) -> CustomerServiceRecordVerifyPhoneNumberCoverageResponse</code>
-- <code title="get /customer_service_records/{customer_service_record_id}">client.customerServiceRecords.<a href="./src/resources/customer-service-records.ts">retrieve</a>(customerServiceRecordID) -> CustomerServiceRecordRetrieveResponse</code>
+- <code title="get /porting/customer_service_records">client.customerServiceRecords.<a href="./src/resources/customer-service-records.ts">list</a>({ ...params }) -> CustomerServiceRecordsDefaultFlatPagination</code>
+- <code title="post /porting/customer_service_records">client.customerServiceRecords.<a href="./src/resources/customer-service-records.ts">create</a>({ ...params }) -> CustomerServiceRecordCreateResponse</code>
+- <code title="post /porting/customer_service_records/phone_number_coverages">client.customerServiceRecords.<a href="./src/resources/customer-service-records.ts">verifyPhoneNumberCoverage</a>({ ...params }) -> CustomerServiceRecordVerifyPhoneNumberCoverageResponse</code>
+- <code title="get /porting/customer_service_records/{customer_service_record_id}">client.customerServiceRecords.<a href="./src/resources/customer-service-records.ts">retrieve</a>(customerServiceRecordID) -> CustomerServiceRecordRetrieveResponse</code>
 
 # DetailRecords
 
@@ -3280,6 +3285,7 @@ Methods:
 
 Types:
 
+- <code><a href="./src/resources/phone-numbers/actions.ts">EmergencySettings</a></code>
 - <code><a href="./src/resources/phone-numbers/actions.ts">NumbersPhoneNumberWithVoiceSettings</a></code>
 - <code><a href="./src/resources/phone-numbers/actions.ts">PhoneNumberWithVoiceSettings</a></code>
 - <code><a href="./src/resources/phone-numbers/actions.ts">ActionChangeBundleStatusResponse</a></code>
@@ -3348,6 +3354,7 @@ Types:
 - <code><a href="./src/resources/phone-numbers/voice.ts">CallRecording</a></code>
 - <code><a href="./src/resources/phone-numbers/voice.ts">CnamListing</a></code>
 - <code><a href="./src/resources/phone-numbers/voice.ts">MediaFeatures</a></code>
+- <code><a href="./src/resources/phone-numbers/voice.ts">NumbersCnamListing</a></code>
 - <code><a href="./src/resources/phone-numbers/voice.ts">NumbersUpdatePhoneNumberVoiceSettingsRequest</a></code>
 - <code><a href="./src/resources/phone-numbers/voice.ts">UpdateVoiceSettings</a></code>
 - <code><a href="./src/resources/phone-numbers/voice.ts">VoiceRetrieveResponse</a></code>
@@ -5305,9 +5312,13 @@ Methods:
 
 ### PhoneNumbers
 
+Types:
+
+- <code><a href="./src/resources/whatsapp/business-accounts/phone-numbers.ts">PhoneNumberListResponse</a></code>
+
 Methods:
 
-- <code title="get /v2/whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp.businessAccounts.phoneNumbers.<a href="./src/resources/whatsapp/business-accounts/phone-numbers.ts">list</a>(id, { ...params }) -> WhatsappPhoneResponsesDefaultFlatPagination</code>
+- <code title="get /v2/whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp.businessAccounts.phoneNumbers.<a href="./src/resources/whatsapp/business-accounts/phone-numbers.ts">list</a>(id, { ...params }) -> PhoneNumberListResponsesDefaultFlatPagination</code>
 - <code title="post /v2/whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp.businessAccounts.phoneNumbers.<a href="./src/resources/whatsapp/business-accounts/phone-numbers.ts">initializeVerification</a>(id, { ...params }) -> void</code>
 
 ### Settings
@@ -5344,13 +5355,14 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">WhatsappPhoneResponse</a></code>
+- <code><a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">PhoneNumberListResponse</a></code>
 - <code><a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">PhoneNumberGetResponse</a></code>
 - <code><a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">PhoneNumberRetrieveConversationWindowResponse</a></code>
 - <code><a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">PhoneNumberRetrievePhoneNumberResponse</a></code>
 
 Methods:
 
-- <code title="get /v2/whatsapp/phone_numbers">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">list</a>({ ...params }) -> WhatsappPhoneResponsesDefaultFlatPagination</code>
+- <code title="get /v2/whatsapp/phone_numbers">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">list</a>({ ...params }) -> PhoneNumberListResponsesDefaultFlatPagination</code>
 - <code title="delete /v2/whatsapp/phone_numbers/{phone_number}">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">delete</a>(phoneNumber) -> void</code>
 - <code title="post /v2/whatsapp/phone_numbers/{phone_number}/resend_verification">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">resendVerification</a>(phoneNumber, { ...params }) -> void</code>
 - <code title="post /v2/whatsapp/phone_numbers/{phone_number}/verify">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">verify</a>(phoneNumber, { ...params }) -> void</code>
@@ -7002,6 +7014,7 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/iam/roles/statements.ts">IamRoleStatement</a></code>
+- <code><a href="./src/resources/iam/roles/statements.ts">IamRoleStatementConditions</a></code>
 - <code><a href="./src/resources/iam/roles/statements.ts">IamRoleStatementResponse</a></code>
 
 Methods:
@@ -7060,12 +7073,33 @@ Methods:
 
 Types:
 
+- <code><a href="./src/resources/iam/settings.ts">IamSettings</a></code>
 - <code><a href="./src/resources/iam/settings.ts">IamSettingsResponse</a></code>
 
 Methods:
 
 - <code title="get /iam/settings">client.iam.settings.<a href="./src/resources/iam/settings.ts">list</a>() -> IamSettingsResponse</code>
 - <code title="patch /iam/settings">client.iam.settings.<a href="./src/resources/iam/settings.ts">patchAll</a>({ ...params }) -> IamSettingsResponse</code>
+
+## Guardrail
+
+Methods:
+
+- <code title="delete /iam/guardrail">client.iam.guardrail.<a href="./src/resources/iam/guardrail/guardrail.ts">deleteAll</a>() -> void</code>
+
+### Statements
+
+Types:
+
+- <code><a href="./src/resources/iam/guardrail/statements.ts">IamGuardrailStatement</a></code>
+- <code><a href="./src/resources/iam/guardrail/statements.ts">IamGuardrailStatementResponse</a></code>
+
+Methods:
+
+- <code title="get /iam/guardrail/statements">client.iam.guardrail.statements.<a href="./src/resources/iam/guardrail/statements.ts">list</a>({ ...params }) -> IamGuardrailStatementsDefaultFlatPagination</code>
+- <code title="post /iam/guardrail/statements">client.iam.guardrail.statements.<a href="./src/resources/iam/guardrail/statements.ts">create</a>({ ...params }) -> IamGuardrailStatementResponse</code>
+- <code title="delete /iam/guardrail/statements/{statement_id}">client.iam.guardrail.statements.<a href="./src/resources/iam/guardrail/statements.ts">delete</a>(statementID) -> IamGuardrailStatementResponse</code>
+- <code title="put /iam/guardrail/statements/{statement_id}">client.iam.guardrail.statements.<a href="./src/resources/iam/guardrail/statements.ts">update</a>(statementID, { ...params }) -> IamGuardrailStatementResponse</code>
 
 # SttIntegrations
 

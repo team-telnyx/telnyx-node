@@ -60,7 +60,7 @@ export class PhoneNumbers extends APIResource {
    * @example
    * ```ts
    * // Automatically fetches more pages as needed.
-   * for await (const whatsappPhoneResponse of client.whatsapp.phoneNumbers.list()) {
+   * for await (const phoneNumberListResponse of client.whatsapp.phoneNumbers.list()) {
    *   // ...
    * }
    * ```
@@ -68,10 +68,10 @@ export class PhoneNumbers extends APIResource {
   list(
     query: PhoneNumberListParams | null | undefined = {},
     options?: RequestOptions,
-  ): PagePromise<WhatsappPhoneResponsesDefaultFlatPagination, WhatsappPhoneResponse> {
+  ): PagePromise<PhoneNumberListResponsesDefaultFlatPagination, PhoneNumberListResponse> {
     return this._client.getAPIList(
       '/v2/whatsapp/phone_numbers',
-      DefaultFlatPagination<WhatsappPhoneResponse>,
+      DefaultFlatPagination<PhoneNumberListResponse>,
       { query, ...options },
     );
   }
@@ -194,7 +194,7 @@ export class PhoneNumbers extends APIResource {
   }
 }
 
-export type WhatsappPhoneResponsesDefaultFlatPagination = DefaultFlatPagination<WhatsappPhoneResponse>;
+export type PhoneNumberListResponsesDefaultFlatPagination = DefaultFlatPagination<PhoneNumberListResponse>;
 
 export interface WhatsappPhoneResponse {
   calling_enabled?: boolean;
@@ -287,6 +287,113 @@ export namespace WhatsappPhoneResponse {
   }
 }
 
+export interface PhoneNumberListResponse {
+  calling_enabled?: boolean;
+
+  /**
+   * Current lifecycle state for a coexistence number. This is null for a standard
+   * Cloud API number.
+   */
+  coexistence_state?:
+    | 'pending_onboarding'
+    | 'sync_pending'
+    | 'syncing'
+    | 'sync_complete'
+    | 'active'
+    | 'history_declined'
+    | 'sync_deadline_expired'
+    | 'offboarded'
+    | 'disconnected'
+    | null;
+
+  created_at?: string;
+
+  display_name?: string;
+
+  enabled?: boolean;
+
+  /**
+   * Indicates whether the number is connected to both the WhatsApp Business app and
+   * Cloud API through WhatsApp Coexistence.
+   */
+  is_on_biz_app?: boolean;
+
+  /**
+   * Meta-provided messaging limit tier
+   */
+  messaging_limit_tier?: string;
+
+  /**
+   * Meta display-name approval status
+   */
+  name_status?: string;
+
+  /**
+   * Phone number in E164 format
+   */
+  phone_number?: string;
+
+  /**
+   * Whatsapp phone number ID
+   */
+  phone_number_id?: string;
+
+  /**
+   * Whatsapp quality rating
+   */
+  quality_rating?: string;
+
+  record_type?: string;
+
+  status?: string;
+
+  /**
+   * Deadline for initiating the current coexistence synchronization cycle. This is
+   * null when no deadline applies.
+   */
+  sync_deadline?: string | null;
+
+  /**
+   * Synchronization progress. This object is returned only while a coexistence
+   * number is synchronizing.
+   */
+  sync_progress?: PhoneNumberListResponse.SyncProgress | null;
+
+  /**
+   * User ID
+   */
+  user_id?: string;
+
+  /**
+   * Alias of display_name as stored; may reflect a pending or rejected name update
+   * until the next sync. See name_status for Meta's approval state.
+   */
+  verified_name?: string;
+
+  /**
+   * WABA ID of Whatsapp business account
+   */
+  waba_id?: string;
+}
+
+export namespace PhoneNumberListResponse {
+  /**
+   * Synchronization progress. This object is returned only while a coexistence
+   * number is synchronizing.
+   */
+  export interface SyncProgress {
+    contacts_status?: string;
+
+    history_chunk_order?: number | null;
+
+    history_phase?: number | null;
+
+    history_progress?: number | null;
+
+    history_status?: string;
+  }
+}
+
 export interface PhoneNumberGetResponse {
   data?: Array<WhatsappPhoneResponse>;
 
@@ -356,10 +463,11 @@ PhoneNumbers.CallingRouting = CallingRouting;
 export declare namespace PhoneNumbers {
   export {
     type WhatsappPhoneResponse as WhatsappPhoneResponse,
+    type PhoneNumberListResponse as PhoneNumberListResponse,
     type PhoneNumberGetResponse as PhoneNumberGetResponse,
     type PhoneNumberRetrieveConversationWindowResponse as PhoneNumberRetrieveConversationWindowResponse,
     type PhoneNumberRetrievePhoneNumberResponse as PhoneNumberRetrievePhoneNumberResponse,
-    type WhatsappPhoneResponsesDefaultFlatPagination as WhatsappPhoneResponsesDefaultFlatPagination,
+    type PhoneNumberListResponsesDefaultFlatPagination as PhoneNumberListResponsesDefaultFlatPagination,
     type PhoneNumberListParams as PhoneNumberListParams,
     type PhoneNumberResendVerificationParams as PhoneNumberResendVerificationParams,
     type PhoneNumberVerifyParams as PhoneNumberVerifyParams,

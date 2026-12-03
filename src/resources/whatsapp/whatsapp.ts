@@ -52,6 +52,8 @@ import {
   PhoneNumberGetParams,
   PhoneNumberGetResponse,
   PhoneNumberListParams,
+  PhoneNumberListResponse,
+  PhoneNumberListResponsesDefaultFlatPagination,
   PhoneNumberResendVerificationParams,
   PhoneNumberRetrieveConversationWindowParams,
   PhoneNumberRetrieveConversationWindowResponse,
@@ -59,7 +61,6 @@ import {
   PhoneNumberVerifyParams,
   PhoneNumbers,
   WhatsappPhoneResponse,
-  WhatsappPhoneResponsesDefaultFlatPagination,
 } from './phone-numbers/phone-numbers';
 
 export class Whatsapp extends APIResource {
@@ -104,10 +105,11 @@ export declare namespace Whatsapp {
   export {
     PhoneNumbers as PhoneNumbers,
     type WhatsappPhoneResponse as WhatsappPhoneResponse,
+    type PhoneNumberListResponse as PhoneNumberListResponse,
     type PhoneNumberGetResponse as PhoneNumberGetResponse,
     type PhoneNumberRetrieveConversationWindowResponse as PhoneNumberRetrieveConversationWindowResponse,
     type PhoneNumberRetrievePhoneNumberResponse as PhoneNumberRetrievePhoneNumberResponse,
-    type WhatsappPhoneResponsesDefaultFlatPagination as WhatsappPhoneResponsesDefaultFlatPagination,
+    type PhoneNumberListResponsesDefaultFlatPagination as PhoneNumberListResponsesDefaultFlatPagination,
     type PhoneNumberListParams as PhoneNumberListParams,
     type PhoneNumberResendVerificationParams as PhoneNumberResendVerificationParams,
     type PhoneNumberVerifyParams as PhoneNumberVerifyParams,

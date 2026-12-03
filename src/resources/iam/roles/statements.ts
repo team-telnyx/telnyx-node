@@ -47,8 +47,10 @@ export class Statements extends APIResource {
    * `deny`, and a list of actions: exact action IDs, wildcards such as
    * `number_order.*`, or `*`. Every entry must match the catalog, and there is no
    * upper limit on the number of entries. A role can hold both an allow and a deny,
-   * such as an allow of `number.*` and a deny of `number.delete`. A change applies
-   * to new requests within five seconds.
+   * such as an allow of `number.*` and a deny of `number.delete`. A statement can
+   * also carry `conditions.ip`, a list of IPv4 or IPv6 addresses or CIDR ranges, and
+   * then applies only to requests from those addresses. A change applies to new
+   * requests within five seconds.
    *
    * Only the organization owner can call this endpoint. Its action is
    * `iam_roles.update`. Other users and service account tokens get `403`.
@@ -101,8 +103,9 @@ export class Statements extends APIResource {
   }
 
   /**
-   * Replaces a statement's effect and actions. Both are required. A change applies
-   * to new requests within five seconds.
+   * Replaces a statement's effect, actions, and conditions. `effect` and `actions`
+   * are required, and leaving out `conditions` clears them. A change applies to new
+   * requests within five seconds.
    *
    * Only the organization owner can call this endpoint. Its action is
    * `iam_roles.update`. Other users and service account tokens get `403`.
@@ -148,6 +151,12 @@ export interface IamRoleStatement {
   actions: Array<string>;
 
   /**
+   * The statement's conditions. `ip` is `null` when the statement has no IP
+   * condition.
+   */
+  conditions: IamRoleStatementConditions;
+
+  /**
    * When the statement was created.
    */
   created_at: string;
@@ -173,6 +182,18 @@ export interface IamRoleStatement {
   updated_at: string;
 }
 
+/**
+ * Conditions a request must meet for the statement to apply to it.
+ */
+export interface IamRoleStatementConditions {
+  /**
+   * IPv4 or IPv6 addresses or CIDR ranges, such as `203.0.113.0/24`. The statement
+   * applies only to requests from one of them. A bare address is a single host.
+   * `null` means no IP condition.
+   */
+  ip?: Array<string> | null;
+}
+
 export interface IamRoleStatementResponse {
   data: IamRoleStatement;
 }
@@ -186,6 +207,11 @@ export interface StatementCreateParams {
    * covers every action. Every entry must match the catalog. Duplicates are removed.
    */
   actions: Array<string>;
+
+  /**
+   * Optional conditions. Without them, the statement applies to every request.
+   */
+  conditions?: IamRoleStatementConditions;
 
   /**
    * Whether the statement allows or denies its actions.
@@ -218,11 +244,18 @@ export interface StatementUpdateParams {
    * Body param: Whether the statement allows or denies its actions.
    */
   effect: 'allow' | 'deny';
+
+  /**
+   * Body param: Optional conditions. Leaving them out clears the statement's
+   * conditions.
+   */
+  conditions?: IamRoleStatementConditions;
 }
 
 export declare namespace Statements {
   export {
     type IamRoleStatement as IamRoleStatement,
+    type IamRoleStatementConditions as IamRoleStatementConditions,
     type IamRoleStatementResponse as IamRoleStatementResponse,
     type IamRoleStatementsDefaultFlatPagination as IamRoleStatementsDefaultFlatPagination,
     type StatementListParams as StatementListParams,
