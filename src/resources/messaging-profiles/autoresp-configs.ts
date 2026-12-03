@@ -150,20 +150,6 @@ export interface AutoRespConfig {
 }
 
 export interface AutoRespConfigCreate {
-  country_code: string;
-
-  keywords: Array<string>;
-
-  op: 'start' | 'stop' | 'info';
-
-  resp_text?: string;
-}
-
-export interface AutoRespConfigResponse {
-  data: AutoRespConfig;
-}
-
-export interface MessagingAutoRespConfigCreateSchema {
   /**
    * ISO 3166-1 alpha-2 code of the sender's country the rule applies to, or `*` for
    * every country. A rule for the sender's country takes precedence over a `*` rule,
@@ -194,6 +180,10 @@ export interface MessagingAutoRespConfigCreateSchema {
    * Reply sent to the sender when the rule matches.
    */
   resp_text?: string;
+}
+
+export interface AutoRespConfigResponse {
+  data: AutoRespConfig;
 }
 
 /**
@@ -339,7 +329,6 @@ export declare namespace AutorespConfigs {
     type AutoRespConfig as AutoRespConfig,
     type AutoRespConfigCreate as AutoRespConfigCreate,
     type AutoRespConfigResponse as AutoRespConfigResponse,
-    type MessagingAutoRespConfigCreateSchema as MessagingAutoRespConfigCreateSchema,
     type AutorespConfigListResponse as AutorespConfigListResponse,
     type AutorespConfigDeleteResponse as AutorespConfigDeleteResponse,
     type AutorespConfigListParams as AutorespConfigListParams,

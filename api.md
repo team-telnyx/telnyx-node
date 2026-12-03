@@ -19,7 +19,6 @@ Types:
 - <code><a href="./src/resources/shared.ts">DocReqsRequirementType</a></code>
 - <code><a href="./src/resources/shared.ts">Feature</a></code>
 - <code><a href="./src/resources/shared.ts">HostedNumber</a></code>
-- <code><a href="./src/resources/shared.ts">InboundMessagePayload</a></code>
 - <code><a href="./src/resources/shared.ts">InworldVoiceSettings</a></code>
 - <code><a href="./src/resources/shared.ts">MessagingError</a></code>
 - <code><a href="./src/resources/shared.ts">MessagingFeatureSet</a></code>
@@ -238,7 +237,6 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/oauth-clients.ts">OAuthClient</a></code>
-- <code><a href="./src/resources/oauth-clients.ts">OAuthOAuthPaginationMeta</a></code>
 - <code><a href="./src/resources/oauth-clients.ts">PaginationMetaOAuth</a></code>
 - <code><a href="./src/resources/oauth-clients.ts">OAuthClientCreateResponse</a></code>
 - <code><a href="./src/resources/oauth-clients.ts">OAuthClientRetrieveResponse</a></code>
@@ -250,7 +248,7 @@ Methods:
 - <code title="post /oauth_clients">client.oauthClients.<a href="./src/resources/oauth-clients.ts">create</a>({ ...params }) -> OAuthClientCreateResponse</code>
 - <code title="delete /oauth_clients/{id}">client.oauthClients.<a href="./src/resources/oauth-clients.ts">delete</a>(id) -> void</code>
 - <code title="get /oauth_clients/{id}">client.oauthClients.<a href="./src/resources/oauth-clients.ts">retrieve</a>(id) -> OAuthClientRetrieveResponse</code>
-- <code title="put /oauth_clients/{id}">client.oauthClients.<a href="./src/resources/oauth-clients.ts">update</a>(id, { ...params }) -> OAuthClientUpdateResponse</code>
+- <code title="patch /oauth_clients/{id}">client.oauthClients.<a href="./src/resources/oauth-clients.ts">update</a>(id, { ...params }) -> OAuthClientUpdateResponse</code>
 
 # OAuthGrants
 
@@ -399,7 +397,6 @@ Types:
 - <code><a href="./src/resources/webhooks.ts">DeliveryUpdateWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">HostedNumberOrderEventWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">InboundMessageWebhookEvent</a></code>
-- <code><a href="./src/resources/webhooks.ts">NumberOrderStatusUpdateWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationExternalVerificationStatusChangedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationNumberFlaggedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationNumberRemovedWebhookEvent</a></code>
@@ -478,7 +475,6 @@ Types:
 - <code><a href="./src/resources/webhooks.ts">DeliveryUpdateWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">HostedNumberOrderEventWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">InboundMessageWebhookEvent</a></code>
-- <code><a href="./src/resources/webhooks.ts">NumberOrderStatusUpdateWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationExternalVerificationStatusChangedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationNumberFlaggedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationNumberRemovedWebhookEvent</a></code>
@@ -1805,6 +1801,7 @@ Types:
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineCohereConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineCommunityConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineDeepgramConfig</a></code>
+- <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineFishAudioConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineGoogleConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineHumainConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineParakeetConfig</a></code>
@@ -2435,7 +2432,7 @@ Types:
 
 Methods:
 
-- <code title="get /global_ip_assignments_usage">client.globalIPAssignmentsUsage.<a href="./src/resources/global-ip-assignments-usage.ts">retrieve</a>({ ...params }) -> GlobalIPAssignmentsUsageRetrieveResponse</code>
+- <code title="get /global_ip_assignments/usage">client.globalIPAssignmentsUsage.<a href="./src/resources/global-ip-assignments-usage.ts">retrieve</a>({ ...params }) -> GlobalIPAssignmentsUsageRetrieveResponse</code>
 
 # GlobalIPHealthCheckTypes
 
@@ -2816,7 +2813,6 @@ Methods:
 
 Types:
 
-- <code><a href="./src/resources/messaging-profiles/messaging-profiles.ts">MessagingMessagingProfile</a></code>
 - <code><a href="./src/resources/messaging-profiles/messaging-profiles.ts">MessagingProfile</a></code>
 - <code><a href="./src/resources/messaging-profiles/messaging-profiles.ts">MessagingProfileFeatures</a></code>
 - <code><a href="./src/resources/messaging-profiles/messaging-profiles.ts">Mm7Metadata</a></code>
@@ -2830,7 +2826,7 @@ Types:
 
 Methods:
 
-- <code title="get /messaging_profiles">client.messagingProfiles.<a href="./src/resources/messaging-profiles/messaging-profiles.ts">list</a>({ ...params }) -> MessagingMessagingProfilesDefaultFlatPagination</code>
+- <code title="get /messaging_profiles">client.messagingProfiles.<a href="./src/resources/messaging-profiles/messaging-profiles.ts">list</a>({ ...params }) -> MessagingProfilesDefaultFlatPagination</code>
 - <code title="post /messaging_profiles">client.messagingProfiles.<a href="./src/resources/messaging-profiles/messaging-profiles.ts">create</a>({ ...params }) -> MessagingProfileCreateResponse</code>
 - <code title="delete /messaging_profiles/{id}">client.messagingProfiles.<a href="./src/resources/messaging-profiles/messaging-profiles.ts">delete</a>(messagingProfileID) -> MessagingProfileDeleteResponse</code>
 - <code title="get /messaging_profiles/{id}">client.messagingProfiles.<a href="./src/resources/messaging-profiles/messaging-profiles.ts">retrieve</a>(messagingProfileID) -> MessagingProfileRetrieveResponse</code>
@@ -2847,7 +2843,6 @@ Types:
 - <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">AutoRespConfig</a></code>
 - <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">AutoRespConfigCreate</a></code>
 - <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">AutoRespConfigResponse</a></code>
-- <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">MessagingAutoRespConfigCreateSchema</a></code>
 - <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">AutorespConfigListResponse</a></code>
 - <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">AutorespConfigDeleteResponse</a></code>
 
@@ -2877,9 +2872,6 @@ Methods:
 
 Types:
 
-- <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">MessagingTollFreeVerificationEntityType</a></code>
-- <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">MessagingTollFreeVerificationTfVerificationRequest</a></code>
-- <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">MessagingTollFreeVerificationVerificationRequestEgress</a></code>
 - <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">TfPhoneNumber</a></code>
 - <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">TfVerificationRequest</a></code>
 - <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">TfVerificationStatus</a></code>
@@ -2889,15 +2881,14 @@ Types:
 - <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">VerificationRequestEgress</a></code>
 - <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">VerificationRequestStatus</a></code>
 - <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">Volume</a></code>
-- <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">RequestRetrieveResponse</a></code>
 
 Methods:
 
 - <code title="get /messaging_tollfree/verification/requests">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">list</a>({ ...params }) -> VerificationRequestStatusesDefaultPaginationForMessagingTollfree</code>
-- <code title="post /messaging_tollfree/verification/requests">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">create</a>({ ...params }) -> MessagingTollFreeVerificationVerificationRequestEgress</code>
+- <code title="post /messaging_tollfree/verification/requests">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">create</a>({ ...params }) -> VerificationRequestEgress</code>
 - <code title="delete /messaging_tollfree/verification/requests/{id}">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">delete</a>(id) -> void</code>
-- <code title="get /messaging_tollfree/verification/requests/{id}">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">retrieve</a>(id) -> RequestRetrieveResponse</code>
-- <code title="patch /messaging_tollfree/verification/requests/{id}">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">update</a>(id, { ...params }) -> MessagingTollFreeVerificationVerificationRequestEgress</code>
+- <code title="get /messaging_tollfree/verification/requests/{id}">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">retrieve</a>(id) -> VerificationRequestStatus</code>
+- <code title="patch /messaging_tollfree/verification/requests/{id}">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">update</a>(id, { ...params }) -> VerificationRequestEgress</code>
 
 # MessagingURLDomains
 
@@ -4212,7 +4203,6 @@ Types:
 
 - <code><a href="./src/resources/sim-cards/actions.ts">BulkSimCardAction</a></code>
 - <code><a href="./src/resources/sim-cards/actions.ts">SimCardAction</a></code>
-- <code><a href="./src/resources/sim-cards/actions.ts">WirelessSimCardAction</a></code>
 - <code><a href="./src/resources/sim-cards/actions.ts">ActionRetrieveResponse</a></code>
 - <code><a href="./src/resources/sim-cards/actions.ts">ActionBulkDisableVoiceResponse</a></code>
 - <code><a href="./src/resources/sim-cards/actions.ts">ActionBulkEnableVoiceResponse</a></code>
@@ -4228,7 +4218,7 @@ Types:
 
 Methods:
 
-- <code title="get /sim_card_actions">client.simCards.actions.<a href="./src/resources/sim-cards/actions.ts">list</a>({ ...params }) -> WirelessSimCardActionsDefaultFlatPagination</code>
+- <code title="get /sim_card_actions">client.simCards.actions.<a href="./src/resources/sim-cards/actions.ts">list</a>({ ...params }) -> SimCardActionsDefaultFlatPagination</code>
 - <code title="get /sim_card_actions/{id}">client.simCards.actions.<a href="./src/resources/sim-cards/actions.ts">retrieve</a>(id) -> ActionRetrieveResponse</code>
 - <code title="post /sim_cards/actions/bulk_set_public_ips">client.simCards.actions.<a href="./src/resources/sim-cards/actions.ts">bulkSetPublicIPs</a>({ ...params }) -> ActionBulkSetPublicIPsResponse</code>
 - <code title="post /sim_cards/actions/validate_registration_codes">client.simCards.actions.<a href="./src/resources/sim-cards/actions.ts">validateRegistrationCodes</a>({ ...params }) -> ActionValidateRegistrationCodesResponse</code>
@@ -4425,8 +4415,8 @@ Methods:
 
 Types:
 
-- <code><a href="./src/resources/sub-number-orders.ts">NumbersSubNumberOrder</a></code>
 - <code><a href="./src/resources/sub-number-orders.ts">SubNumberOrder</a></code>
+- <code><a href="./src/resources/sub-number-orders.ts">SubNumberOrderPhoneNumber</a></code>
 - <code><a href="./src/resources/sub-number-orders.ts">SubNumberOrderRegulatoryRequirement</a></code>
 - <code><a href="./src/resources/sub-number-orders.ts">SubNumberOrderRetrieveResponse</a></code>
 - <code><a href="./src/resources/sub-number-orders.ts">SubNumberOrderUpdateResponse</a></code>
@@ -4694,13 +4684,12 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/user-addresses.ts">UserAddress</a></code>
-- <code><a href="./src/resources/user-addresses.ts">UserAddressesUserAddress</a></code>
 - <code><a href="./src/resources/user-addresses.ts">UserAddressCreateResponse</a></code>
 - <code><a href="./src/resources/user-addresses.ts">UserAddressRetrieveResponse</a></code>
 
 Methods:
 
-- <code title="get /user_addresses">client.userAddresses.<a href="./src/resources/user-addresses.ts">list</a>({ ...params }) -> UserAddressesUserAddressesDefaultFlatPagination</code>
+- <code title="get /user_addresses">client.userAddresses.<a href="./src/resources/user-addresses.ts">list</a>({ ...params }) -> UserAddressesDefaultFlatPagination</code>
 - <code title="post /user_addresses">client.userAddresses.<a href="./src/resources/user-addresses.ts">create</a>({ ...params }) -> UserAddressCreateResponse</code>
 - <code title="get /user_addresses/{id}">client.userAddresses.<a href="./src/resources/user-addresses.ts">retrieve</a>(id) -> UserAddressRetrieveResponse</code>
 
@@ -4925,14 +4914,13 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/wireless-blocklists.ts">WirelessBlocklist</a></code>
-- <code><a href="./src/resources/wireless-blocklists.ts">WirelessWirelessBlocklist</a></code>
 - <code><a href="./src/resources/wireless-blocklists.ts">WirelessBlocklistCreateResponse</a></code>
 - <code><a href="./src/resources/wireless-blocklists.ts">WirelessBlocklistRetrieveResponse</a></code>
 - <code><a href="./src/resources/wireless-blocklists.ts">WirelessBlocklistUpdateResponse</a></code>
 
 Methods:
 
-- <code title="get /wireless_blocklists">client.wirelessBlocklists.<a href="./src/resources/wireless-blocklists.ts">list</a>({ ...params }) -> WirelessWirelessBlocklistsDefaultFlatPagination</code>
+- <code title="get /wireless_blocklists">client.wirelessBlocklists.<a href="./src/resources/wireless-blocklists.ts">list</a>({ ...params }) -> WirelessBlocklistsDefaultFlatPagination</code>
 - <code title="patch /wireless_blocklists/{id}">client.wirelessBlocklists.<a href="./src/resources/wireless-blocklists.ts">update</a>(id, { ...params }) -> WirelessBlocklistUpdateResponse</code>
 - <code title="post /wireless_blocklists">client.wirelessBlocklists.<a href="./src/resources/wireless-blocklists.ts">create</a>({ ...params }) -> WirelessBlocklistCreateResponse</code>
 - <code title="delete /wireless_blocklists/{id}">client.wirelessBlocklists.<a href="./src/resources/wireless-blocklists.ts">delete</a>(id) -> void</code>
@@ -5054,14 +5042,13 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">ExternalVetting</a></code>
-- <code><a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">ExternalVetting10dlc</a></code>
 - <code><a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">ExternalVettingListResponse</a></code>
 
 Methods:
 
 - <code title="get /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">list</a>(brandID, { ...params }) -> ExternalVettingListResponse</code>
-- <code title="post /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">order</a>(brandID, { ...params }) -> ExternalVetting10dlc</code>
-- <code title="put /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">imports</a>(brandID, { ...params }) -> ExternalVetting10dlc</code>
+- <code title="post /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">order</a>(brandID, { ...params }) -> ExternalVetting</code>
+- <code title="put /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">imports</a>(brandID, { ...params }) -> ExternalVetting</code>
 
 ## Campaign
 
@@ -5443,9 +5430,9 @@ Types:
 
 Methods:
 
-- <code title="delete /v2/whatsapp_message_templates/{id}">client.whatsappMessageTemplates.<a href="./src/resources/whatsapp-message-templates.ts">delete</a>(id) -> void</code>
-- <code title="get /v2/whatsapp_message_templates/{id}">client.whatsappMessageTemplates.<a href="./src/resources/whatsapp-message-templates.ts">retrieve</a>(id) -> WhatsappMessageTemplateRetrieveResponse</code>
-- <code title="patch /v2/whatsapp_message_templates/{id}">client.whatsappMessageTemplates.<a href="./src/resources/whatsapp-message-templates.ts">update</a>(id, { ...params }) -> WhatsappMessageTemplateUpdateResponse</code>
+- <code title="delete /whatsapp/message_templates/{id}">client.whatsappMessageTemplates.<a href="./src/resources/whatsapp-message-templates.ts">delete</a>(id) -> void</code>
+- <code title="get /whatsapp/message_templates/{id}">client.whatsappMessageTemplates.<a href="./src/resources/whatsapp-message-templates.ts">retrieve</a>(id) -> WhatsappMessageTemplateRetrieveResponse</code>
+- <code title="patch /whatsapp/message_templates/{id}">client.whatsappMessageTemplates.<a href="./src/resources/whatsapp-message-templates.ts">update</a>(id, { ...params }) -> WhatsappMessageTemplateUpdateResponse</code>
 
 # X402
 

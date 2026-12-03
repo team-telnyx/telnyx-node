@@ -1539,18 +1539,19 @@ export type AuthenticationMethod = 'token' | 'certificate';
  * Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
  * an organization-owned custom avatar returned by the Avatars API. Discover the
  * available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
- * follow meta.total_pages to load every page.
+ * follow meta.total_pages to load every page. Set exactly one non-null background
+ * selector: `background_id` for a preset, or `background_color` for a solid color.
+ * Omit the unused selector or set it to null. Both set, neither set, or an invalid
+ * color returns HTTP 400. Saved configurations return only the selected background
+ * field. The selected background is composited behind the avatar across the full
+ * video frame before video encoding; it applies when a new avatar session starts.
+ * Updating the saved configuration does not change an active session.
  */
 export interface AvatarSettingsRequest {
   /**
    * The Telnyx stock avatar or organization-owned custom avatar to render.
    */
   avatar_id: AvatarsAPI.AvatarID;
-
-  /**
-   * The background to render.
-   */
-  background_id: 'office' | 'studio' | 'reception' | 'illustrated_workspace';
 
   /**
    * Required avatar model identifier, separate from `avatar_id`. The supported value
@@ -1562,6 +1563,27 @@ export interface AvatarSettingsRequest {
    * Selects the Telnyx open-source avatar provider.
    */
   provider: 'telnyx';
+
+  /**
+   * Solid background color to render behind the avatar, as an opaque sRGB value in
+   * `#RRGGBB` format such as `#1F1F1F`. Set either `background_color` or
+   * `background_id`, never both: use this field for a solid color, or
+   * `background_id` for a preset scene. Required when `background_id` is omitted or
+   * null. Omit this field or set it to null when `background_id` is set. Accepts
+   * uppercase or lowercase hexadecimal digits and returns the saved value in
+   * uppercase. Shorthand hex, alpha channels, color names, CSS functions,
+   * whitespace, and empty strings are not accepted.
+   */
+  background_color?: string | null;
+
+  /**
+   * Preset background scene to render behind the avatar. Set either `background_id`
+   * or `background_color`, never both: use this field for a preset scene, or
+   * `background_color` for a solid color. Required when `background_color` is
+   * omitted or null. Omit this field or set it to null when `background_color` is
+   * set.
+   */
+  background_id?: 'office' | 'studio' | 'reception' | 'illustrated_workspace' | null;
 }
 
 /**
@@ -2364,7 +2386,13 @@ export interface InferenceEmbedding {
    * Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
    * an organization-owned custom avatar returned by the Avatars API. Discover the
    * available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
-   * follow meta.total_pages to load every page.
+   * follow meta.total_pages to load every page. Set exactly one non-null background
+   * selector: `background_id` for a preset, or `background_color` for a solid color.
+   * Omit the unused selector or set it to null. Both set, neither set, or an invalid
+   * color returns HTTP 400. Saved configurations return only the selected background
+   * field. The selected background is composited behind the avatar across the full
+   * video frame before video encoding; it applies when a new avatar session starts.
+   * Updating the saved configuration does not change an active session.
    */
   avatar_settings?: TelnyxAvatarSettings | null;
 
@@ -3293,9 +3321,15 @@ export interface PrivacySettings {
    * (names, street addresses, phone numbers, email addresses, government identifiers
    * like SSN and driver's license numbers, credit card and bank account numbers, IP
    * addresses, dates of birth, and other identifiers unique to a person) is fixed by
-   * Telnyx and cannot be configured or extended per assistant. Assistants with
-   * `redact` cannot be used for SMS/WhatsApp messaging (that combination is rejected
-   * with a 400 error); voice and web chat are unaffected.
+   * Telnyx and cannot be configured or extended per assistant. Redaction applies to
+   * voice conversations only. Web chat and SMS/WhatsApp turns build the model's
+   * context from the stored history, so they are not redacted: web chat turns (the
+   * chat widget's `text-only` mode and the Assistant Chat endpoint) are stored as-is
+   * even when this is `redact`, and the insights generated from them keep the
+   * original values; assistants with `redact` cannot be used for SMS/WhatsApp
+   * messaging (that combination is rejected with a 400 error). Redaction runs only
+   * when a message is stored, so enabling it does not redact conversations stored
+   * earlier.
    */
   pii_redaction?: 'disabled' | 'redact';
 }
@@ -3717,18 +3751,19 @@ export namespace TelephonySettings {
  * Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
  * an organization-owned custom avatar returned by the Avatars API. Discover the
  * available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
- * follow meta.total_pages to load every page.
+ * follow meta.total_pages to load every page. Set exactly one non-null background
+ * selector: `background_id` for a preset, or `background_color` for a solid color.
+ * Omit the unused selector or set it to null. Both set, neither set, or an invalid
+ * color returns HTTP 400. Saved configurations return only the selected background
+ * field. The selected background is composited behind the avatar across the full
+ * video frame before video encoding; it applies when a new avatar session starts.
+ * Updating the saved configuration does not change an active session.
  */
 export interface TelnyxAvatarSettings {
   /**
    * The Telnyx stock avatar or organization-owned custom avatar to render.
    */
   avatar_id: AvatarsAPI.AvatarID;
-
-  /**
-   * The background to render.
-   */
-  background_id: 'office' | 'studio' | 'reception' | 'illustrated_workspace';
 
   /**
    * Required avatar model identifier, separate from `avatar_id`. The supported value
@@ -3740,6 +3775,27 @@ export interface TelnyxAvatarSettings {
    * Selects the Telnyx open-source avatar provider.
    */
   provider: 'telnyx';
+
+  /**
+   * Solid background color to render behind the avatar, as an opaque sRGB value in
+   * `#RRGGBB` format such as `#1F1F1F`. Set either `background_color` or
+   * `background_id`, never both: use this field for a solid color, or
+   * `background_id` for a preset scene. Required when `background_id` is omitted or
+   * null. Omit this field or set it to null when `background_id` is set. Accepts
+   * uppercase or lowercase hexadecimal digits and returns the saved value in
+   * uppercase. Shorthand hex, alpha channels, color names, CSS functions,
+   * whitespace, and empty strings are not accepted.
+   */
+  background_color?: string | null;
+
+  /**
+   * Preset background scene to render behind the avatar. Set either `background_id`
+   * or `background_color`, never both: use this field for a preset scene, or
+   * `background_color` for a solid color. Required when `background_color` is
+   * omitted or null. Omit this field or set it to null when `background_color` is
+   * set.
+   */
+  background_id?: 'office' | 'studio' | 'reception' | 'illustrated_workspace' | null;
 }
 
 /**
@@ -3863,11 +3919,11 @@ export interface TranscriptionChallenger {
    * `deepgram/nova-2`, `assemblyai/universal-3-6-pro` or its legacy aliases
    * `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`,
    * `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
-   * `humain/realtime`, `reson8/turns`) or both non-streaming (`azure/fast`,
-   * `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
-   * `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`,
-   * `telnyx/basira`). It can be the same model as `transcription.model` on a
-   * different `language`.
+   * `humain/realtime`, `reson8/turns`, `fish/transcribe-stream-2`) or both
+   * non-streaming (`azure/fast`, `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`,
+   * `cohere/ar-stt`, `distil-whisper/distil-large-v2`,
+   * `openai/whisper-large-v3-turbo`, `telnyx/basira`). It can be the same model as
+   * `transcription.model` on a different `language`.
    */
   model:
     | 'deepgram/flux'
@@ -3885,6 +3941,7 @@ export interface TranscriptionChallenger {
     | 'omi-health/omi-med-stt-v1'
     | 'humain/realtime'
     | 'reson8/turns'
+    | 'fish/transcribe-stream-2'
     | 'cohere/ar-stt'
     | 'telnyx/basira'
     | 'distil-whisper/distil-large-v2'
@@ -3968,7 +4025,8 @@ export interface TranscriptionFallbackModel {
    * `deepgram/nova-3`, `deepgram/nova-2`, `assemblyai/universal-3-6-pro` (or its
    * legacy aliases `assemblyai/universal-3-5-pro` and
    * `assemblyai/universal-streaming`), `xai/grok-stt`, `soniox/stt-rt-v4`,
-   * `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, or `reson8/turns`.
+   * `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`, or
+   * `fish/transcribe-stream-2`.
    */
   model:
     | 'deepgram/flux'
@@ -3982,7 +4040,8 @@ export interface TranscriptionFallbackModel {
     | 'soniox/stt-rt-v5'
     | 'soniox/stt-rt-v6'
     | 'humain/realtime'
-    | 'reson8/turns';
+    | 'reson8/turns'
+    | 'fish/transcribe-stream-2';
 
   /**
    * The language the fallback transcribes. Omit it or set it to `null` to use the
@@ -4051,7 +4110,11 @@ export interface TranscriptionSettings {
    * Spanish and English bilingual, and the spelling and script variants `en-US`,
    * `en-GB`, `en-AU`, `cmn-Hans`, and `cmn-Hant`; `en` alone uses the default
    * spelling); unset defaults to `en`, while an explicit `auto`, `auto_beta`, or
-   * `multi` is rejected with a 400.
+   * `multi` is rejected with a 400. For `fish/transcribe-stream-2`, supported values
+   * are `auto` (the default) and `ar`, `cs`, `da`, `de`, `el`, `en`, `es`, `fa`,
+   * `fi`, `fr`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `mk`, `ms`, `nl`, `pl`, `pt`,
+   * `ro`, `ru`, `sv`, `th`, `tl`, `tr`, `vi`, `zh`; Fish Audio detects the language
+   * of each turn, so a code is validated but does not change recognition.
    */
   language?: string;
 
@@ -4085,6 +4148,8 @@ export interface TranscriptionSettings {
    *   code-switching support.
    * - `reson8/turns` is a turn-based streaming model covering 10 European languages
    *   with automatic language detection.
+   * - `fish/transcribe-stream-2` is a vendor-hosted turn-based streaming model that
+   *   detects the language of each turn across 29 languages.
    * - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
    * - `telnyx/basira` is a non-streaming Arabic transcription model.
    * - Any other `model` is the name of a community STT engine published by another
@@ -4112,6 +4177,7 @@ export interface TranscriptionSettings {
     | 'omi-health/omi-med-stt-v1'
     | 'humain/realtime'
     | 'reson8/turns'
+    | 'fish/transcribe-stream-2'
     | 'cohere/ar-stt'
     | 'telnyx/basira'
     | 'distil-whisper/distil-large-v2'
@@ -4180,12 +4246,14 @@ export interface TranscriptionSettingsConfig {
 
   /**
    * A comma-separated list of key terms to boost for recognition during
-   * transcription, used by Deepgram, Reson8, Speechmatics Linden 1 and AssemblyAI
-   * models. Helps improve accuracy for domain-specific terminology, proper nouns, or
-   * uncommon words. At most 1000 characters in total. For
-   * assemblyai/universal-3-6-pro (and its legacy aliases
+   * transcription, used by Deepgram, Reson8, Speechmatics Linden 1, AssemblyAI and
+   * Fish Audio fish/transcribe-stream-2 models. Helps improve accuracy for
+   * domain-specific terminology, proper nouns, or uncommon words. At most 1000
+   * characters in total. For assemblyai/universal-3-6-pro (and its legacy aliases
    * assemblyai/universal-3-5-pro and assemblyai/universal-streaming), also at most
-   * 100 terms of up to 50 characters each. This field may be templated with
+   * 100 terms of up to 50 characters each. For fish/transcribe-stream-2, the first
+   * 100 distinct terms are used, each shortened to 32 characters. This field may be
+   * templated with
    * [dynamic variables](https://developers.telnyx.com/docs/inference/ai-assistants/dynamic-variables)
    * using mustache syntax (e.g. `Telnyx,{{customer_name}},VoIP`). Variables are
    * resolved at call time before the value is sent to the speech-to-text engine.
@@ -4754,7 +4822,14 @@ export interface AssistantCreateParams {
    * Body param: Configuration for the Telnyx open-source avatar provider. Use a
    * stock avatar or an organization-owned custom avatar returned by the Avatars API.
    * Discover the available stock catalog with GET /v2/ai/avatars and
-   * filter[avatar_type]=stock; follow meta.total_pages to load every page.
+   * filter[avatar_type]=stock; follow meta.total_pages to load every page. Set
+   * exactly one non-null background selector: `background_id` for a preset, or
+   * `background_color` for a solid color. Omit the unused selector or set it to
+   * null. Both set, neither set, or an invalid color returns HTTP 400. Saved
+   * configurations return only the selected background field. The selected
+   * background is composited behind the avatar across the full video frame before
+   * video encoding; it applies when a new avatar session starts. Updating the saved
+   * configuration does not change an active session.
    */
   avatar_settings?: AvatarSettingsRequest | null;
 
@@ -5048,7 +5123,13 @@ export interface AssistantUpdateParams {
    * Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
    * an organization-owned custom avatar returned by the Avatars API. Discover the
    * available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
-   * follow meta.total_pages to load every page.
+   * follow meta.total_pages to load every page. Set exactly one non-null background
+   * selector: `background_id` for a preset, or `background_color` for a solid color.
+   * Omit the unused selector or set it to null. Both set, neither set, or an invalid
+   * color returns HTTP 400. Saved configurations return only the selected background
+   * field. The selected background is composited behind the avatar across the full
+   * video frame before video encoding; it applies when a new avatar session starts.
+   * Updating the saved configuration does not change an active session.
    */
   avatar_settings?: AvatarSettingsRequest | null;
 

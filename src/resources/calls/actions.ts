@@ -126,10 +126,6 @@ export class Actions extends APIResource {
    * ```ts
    * const response = await client.calls.actions.bridge(
    *   'call_control_id',
-   *   {
-   *     call_control_id_to_bridge_with:
-   *       'v3:MdI91X4lWFEs7IgbBEOT9M4AigoY08M0WWZFISt1Yw2axZ_IiE4pqg',
-   *   },
    * );
    * ```
    */
@@ -1962,7 +1958,11 @@ export interface TranscriptionConfig {
    * a code from Speechmatics' Realtime language list (see
    * `SpeechmaticsTranscriptionLanguage`); unset defaults to `en`, while an explicit
    * `auto`, `auto_beta`, or `multi` is rejected (unlike `speechmatics/standard`,
-   * which defaults to `en`).
+   * which defaults to `en`). For `fish/transcribe-stream-2`, supported values are
+   * `auto` (or unset) and `ar`, `cs`, `da`, `de`, `el`, `en`, `es`, `fa`, `fi`,
+   * `fr`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `mk`, `ms`, `nl`, `pl`, `pt`, `ro`,
+   * `ru`, `sv`, `th`, `tl`, `tr`, `vi`, `zh`; Fish Audio detects the language of
+   * each turn, so a code is validated but does not change recognition.
    */
   language?: string;
 
@@ -1992,6 +1992,8 @@ export interface TranscriptionConfig {
    *   Arabic/English code-switching support.
    * - `reson8/turns` for live streaming turn-based transcription of 10 European
    *   languages with automatic language detection.
+   * - `fish/transcribe-stream-2` for live streaming turn-based transcription with
+   *   automatic language detection across 29 languages.
    * - `cohere/ar-stt` for non-streaming Arabic and English transcription.
    * - `azure/fast` and `azure/realtime`; Azure models require `region`, and
    *   unsupported regions require `api_key_ref`.
@@ -2024,6 +2026,7 @@ export interface TranscriptionConfig {
     | 'omi-health/omi-med-stt-v1'
     | 'humain/realtime'
     | 'reson8/turns'
+    | 'fish/transcribe-stream-2'
     | 'cohere/ar-stt'
     | 'azure/fast'
     | 'azure/realtime'
@@ -2315,6 +2318,38 @@ export type TranscriptionEngineDeepgramConfig =
   | DeepgramNova3MedicalConfig
   | DeepgramFluxConfig
   | DeepgramFluxMultiConfig;
+
+export interface TranscriptionEngineFishAudioConfig {
+  /**
+   * Key terms to boost during recognition, such as product names or acronyms. At
+   * most 12 terms of at most 32 bytes each (UTF-8); more terms, or a longer term,
+   * return 422.
+   */
+  keyterms?: Array<string>;
+
+  /**
+   * The language of the audio to be transcribed: `auto` (the default, also applied
+   * when `language` is omitted) or one of `ar`, `cs`, `da`, `de`, `el`, `en`, `es`,
+   * `fa`, `fi`, `fr`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `mk`, `ms`, `nl`, `pl`,
+   * `pt`, `ro`, `ru`, `sv`, `th`, `tl`, `tr`, `vi`, `zh`. A regional tag is reduced
+   * to its base code (`en-US` becomes `en`, `es-ES` becomes `es`), and `fil` or
+   * `fil-PH` becomes `tl`. Any other value returns 422. Fish Audio detects the
+   * language of each turn and takes no language hint, so a code does not change
+   * recognition.
+   */
+  language?: string;
+
+  /**
+   * Engine identifier for Fish Audio transcription service
+   */
+  transcription_engine?: 'FishAudio';
+
+  /**
+   * The model to use for transcription. `fish/transcribe-stream-2` is a
+   * vendor-hosted streaming model that delivers transcripts per turn of speech.
+   */
+  transcription_model?: 'fish/transcribe-stream-2';
+}
 
 export interface TranscriptionEngineGoogleConfig {
   /**
@@ -2686,6 +2721,7 @@ export interface TranscriptionStartRequest {
     | 'Humain'
     | 'Reson8'
     | 'Cohere'
+    | 'FishAudio'
     | 'A'
     | 'B'
     | (string & {});
@@ -2713,6 +2749,7 @@ export interface TranscriptionStartRequest {
     | TranscriptionEngineParakeetConfig
     | TranscriptionEngineHumainConfig
     | TranscriptionEngineReson8Config
+    | TranscriptionEngineFishAudioConfig
     | TranscriptionEngineCohereConfig
     | TranscriptionEngineAConfig
     | TranscriptionEngineBConfig
@@ -3267,7 +3304,7 @@ export interface ActionBridgeParams {
    * The Call Control ID of the call you want to bridge with, can't be used together
    * with queue parameter or video_room_id parameter.
    */
-  call_control_id_to_bridge_with: string;
+  call_control_id_to_bridge_with?: string;
 
   /**
    * Use this field to add state to every subsequent webhook. It must be a valid
@@ -3298,7 +3335,7 @@ export interface ActionBridgeParams {
    * or is transferred). If supplied with the value `self`, the current leg will be
    * parked after unbridge. If not set, the default behavior is to hang up the leg.
    */
-  park_after_unbridge?: string;
+  park_after_unbridge?: 'self' | 'both';
 
   /**
    * Specifies whether to play a ringtone if the call you want to bridge with has not
@@ -3671,6 +3708,11 @@ export interface ActionGatherUsingAIParams {
   message_history?: Array<ActionGatherUsingAIParams.MessageHistory>;
 
   /**
+   * The ID of a pronunciation dictionary to use for this gather.
+   */
+  pronunciation_dict_id?: string;
+
+  /**
    * Default is `false`. If set to `true`, the voice assistant will send updates to
    * the message history via the `call.ai_gather.message_history_updated` callback in
    * real time as the message history is updated.
@@ -3684,6 +3726,11 @@ export interface ActionGatherUsingAIParams {
    * send the final result via the `call.ai_gather.ended` callback.
    */
   send_partial_results?: boolean;
+
+  /**
+   * Override the time to wait for the user response (in milliseconds).
+   */
+  timeout_millis?: number;
 
   /**
    * The settings associated with speech to text for the voice assistant. This is
@@ -3725,8 +3772,8 @@ export interface ActionGatherUsingAIParams {
    *   `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`,
    *   `Max`, `TTS2`.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
-   *   `VoiceId` is a Fish Voice-Library reference ID.
+   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
+   *   `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -3904,8 +3951,8 @@ export interface ActionGatherUsingSpeakParams {
    *   `Max`, `TTS2`. Use `voice_settings` to configure `delivery_mode` (`STABLE`,
    *   `BALANCED`, `CREATIVE`), supported by `TTS2` only.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
-   *   `VoiceId` is a Fish Voice-Library reference ID.
+   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
+   *   `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -4260,7 +4307,7 @@ export interface ActionStartRecordingParams {
 
   /**
    * Defines the maximum length for the recording in seconds. The minimum value is 0.
-   * The maximum value is 14400. The default value is 0 (infinite)
+   * The maximum value is 43,200. The default value is 0 (infinite)
    */
   max_length?: number;
 
@@ -4282,6 +4329,9 @@ export interface ActionStartRecordingParams {
    * numbers, addresses and other identifying numbers) and `phi` (health details such
    * as medications, doses and conditions). Redaction works on English speech only.
    * Redacted recordings are charged at the Deepgram speech-to-text rate.
+   *
+   * Note: when redaction is enabled, transcription is forced on and requires a
+   * Deepgram transcription engine with an English transcription language.
    */
   redaction?: Array<'pci' | 'pii' | 'phi'>;
 
@@ -4304,7 +4354,14 @@ export interface ActionStartRecordingParams {
    * `en` and `en-{Region}` languages. When `redaction` is set, leave this out or set
    * a Deepgram engine.
    */
-  transcription_engine?: 'A' | 'B' | 'deepgram/nova-3';
+  transcription_engine?:
+    | 'A'
+    | 'B'
+    | 'deepgram'
+    | 'Deepgram'
+    | 'deepgram/nova-2'
+    | 'deepgram/nova-3'
+    | 'speechmatics/standard';
 
   /**
    * Language code for transcription. Note: Not all languages are supported by all
@@ -4556,7 +4613,8 @@ export interface ActionStartRecordingParams {
     | 'yue-Hant-HK'
     | 'zh'
     | 'zh-TW'
-    | 'zu-ZA';
+    | 'zu-ZA'
+    | 'multi';
 
   /**
    * Defines maximum number of speakers in the conversation. Applies to `google`
@@ -4827,8 +4885,8 @@ export interface ActionSpeakParams {
    *   `Max`, `TTS2`. Use `voice_settings` to configure `delivery_mode` (`STABLE`,
    *   `BALANCED`, `CREATIVE`), supported by `TTS2` only.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
-   *   `VoiceId` is a Fish Voice-Library reference ID.
+   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
+   *   `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -5208,6 +5266,7 @@ export interface ActionStartTranscriptionParams {
     | 'Humain'
     | 'Reson8'
     | 'Cohere'
+    | 'FishAudio'
     | 'A'
     | 'B'
     | (string & {});
@@ -5235,6 +5294,7 @@ export interface ActionStartTranscriptionParams {
     | TranscriptionEngineParakeetConfig
     | TranscriptionEngineHumainConfig
     | TranscriptionEngineReson8Config
+    | TranscriptionEngineFishAudioConfig
     | TranscriptionEngineCohereConfig
     | TranscriptionEngineAConfig
     | TranscriptionEngineBConfig
@@ -5395,7 +5455,7 @@ export interface ActionTransferParams {
    * or is transferred). If supplied with the value `self`, the current leg will be
    * parked after unbridge. If not set, the default behavior is to hang up the leg.
    */
-  park_after_unbridge?: string;
+  park_after_unbridge?: 'self';
 
   /**
    * The list of comma-separated codecs in order of preference to be used during the
@@ -5473,16 +5533,6 @@ export interface ActionTransferParams {
   record_trim?: 'trim-silence';
 
   /**
-   * When set to true, routes the call directly to the mobile device associated with
-   * the destination Telnyx Mobile number, bypassing Inbound Calls Interception
-   * configured in the Telnyx Portal under Mobile Numbers → select the number → Voice
-   * → Call Interception. Use this when transferring an intercepted call to the
-   * mobile device to prevent the call from being intercepted again. Defaults to
-   * false.
-   */
-  route_to_mobile?: boolean;
-
-  /**
    * DTMF digits to send automatically after the transfer destination answers. Useful
    * for reaching an extension behind an IVR (e.g. `"200"` to dial extension 200 once
    * the called party picks up). Allowed characters: `0-9`, `A-D`, `w` (0.5s pause),
@@ -5535,8 +5585,8 @@ export interface ActionTransferParams {
    * reached, the call will hangup and a `call.hangup` webhook with a `hangup_cause`
    * of `time_limit` will be sent. For example, by setting a time limit of 120
    * seconds, a Call Leg will be automatically terminated two minutes after being
-   * answered. The default time limit is 14400 seconds or 4 hours and this is also
-   * the maximum allowed call length.
+   * answered. The default time limit is 14,400 seconds (4 hours). The maximum
+   * allowed call length is 43,200 seconds (12 hours).
    */
   time_limit_secs?: number;
 
@@ -5959,8 +6009,8 @@ export interface ActionStartConversationRelayParams {
    *   `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`,
    *   `Max`, `TTS2`.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
-   *   `VoiceId` is a Fish Voice-Library reference ID.
+   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
+   *   `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -6298,6 +6348,7 @@ export declare namespace Actions {
     type TranscriptionEngineCohereConfig as TranscriptionEngineCohereConfig,
     type TranscriptionEngineCommunityConfig as TranscriptionEngineCommunityConfig,
     type TranscriptionEngineDeepgramConfig as TranscriptionEngineDeepgramConfig,
+    type TranscriptionEngineFishAudioConfig as TranscriptionEngineFishAudioConfig,
     type TranscriptionEngineGoogleConfig as TranscriptionEngineGoogleConfig,
     type TranscriptionEngineHumainConfig as TranscriptionEngineHumainConfig,
     type TranscriptionEngineParakeetConfig as TranscriptionEngineParakeetConfig,

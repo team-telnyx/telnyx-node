@@ -2,9 +2,6 @@
 
 export {
   Requests,
-  type MessagingTollFreeVerificationEntityType,
-  type MessagingTollFreeVerificationTfVerificationRequest,
-  type MessagingTollFreeVerificationVerificationRequestEgress,
   type TfPhoneNumber,
   type TfVerificationRequest,
   type TfVerificationStatus,
@@ -14,7 +11,6 @@ export {
   type VerificationRequestEgress,
   type VerificationRequestStatus,
   type Volume,
-  type RequestRetrieveResponse,
   type RequestListParams,
   type RequestCreateParams,
   type RequestUpdateParams,

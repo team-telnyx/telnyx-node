@@ -44,10 +44,15 @@ describe('resource brand', () => {
   // Mock server tests are disabled
   test.skip('create: only required params', async () => {
     const responsePromise = client.messaging10dlc.brand.create({
+      city: 'New York',
       country: 'US',
       displayName: 'ABC Mobile',
       email: 'email',
       entityType: 'PRIVATE_PROFIT',
+      phone: '+12024567890',
+      postalCode: '10001',
+      state: 'NY',
+      street: '123',
       vertical: 'TECHNOLOGY',
     });
     const rawResponse = await responsePromise.asResponse();
@@ -62,13 +67,17 @@ describe('resource brand', () => {
   // Mock server tests are disabled
   test.skip('create: required and optional params', async () => {
     const response = await client.messaging10dlc.brand.create({
+      city: 'New York',
       country: 'US',
       displayName: 'ABC Mobile',
       email: 'email',
       entityType: 'PRIVATE_PROFIT',
+      phone: '+12024567890',
+      postalCode: '10001',
+      state: 'NY',
+      street: '123',
       vertical: 'TECHNOLOGY',
       businessContactEmail: 'name@example.com',
-      city: 'New York',
       companyName: 'ABC Inc.',
       ein: '111111111',
       firstName: 'John',
@@ -77,12 +86,8 @@ describe('resource brand', () => {
       lastName: 'Smith',
       mobilePhone: '+12024567890',
       mock: true,
-      phone: '+12024567890',
-      postalCode: '10001',
-      state: 'NY',
       stockExchange: 'NASDAQ',
       stockSymbol: 'ABC',
-      street: '123',
       webhookFailoverURL: 'https://webhook.com/9010a453-4df8-4be6-a551-1070892888d6',
       webhookURL: 'https://webhook.com/67ea78a8-9f32-4d04-b62d-f9502e8e5f93',
       website: 'http://www.abcmobile.com',
@@ -126,14 +131,8 @@ describe('resource brand', () => {
   });
 
   // Mock server tests are disabled
-  test.skip('update: only required params', async () => {
-    const responsePromise = client.messaging10dlc.brand.update('brandId', {
-      country: 'US',
-      displayName: 'ABC Mobile',
-      email: 'email',
-      entityType: 'PRIVATE_PROFIT',
-      vertical: 'TECHNOLOGY',
-    });
+  test.skip('update', async () => {
+    const responsePromise = client.messaging10dlc.brand.update('brandId', {});
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
     const response = await responsePromise;
@@ -141,37 +140,6 @@ describe('resource brand', () => {
     const dataAndResponse = await responsePromise.withResponse();
     expect(dataAndResponse.data).toBe(response);
     expect(dataAndResponse.response).toBe(rawResponse);
-  });
-
-  // Mock server tests are disabled
-  test.skip('update: required and optional params', async () => {
-    const response = await client.messaging10dlc.brand.update('brandId', {
-      country: 'US',
-      displayName: 'ABC Mobile',
-      email: 'email',
-      entityType: 'PRIVATE_PROFIT',
-      vertical: 'TECHNOLOGY',
-      altBusinessId: 'altBusinessId',
-      altBusinessIdType: 'NONE',
-      businessContactEmail: 'name@example.com',
-      city: 'New York',
-      companyName: 'ABC Inc.',
-      ein: '111111111',
-      firstName: 'John',
-      identityStatus: 'VERIFIED',
-      ipAddress: 'ipAddress',
-      isReseller: true,
-      lastName: 'Smith',
-      phone: '+12024567890',
-      postalCode: '10001',
-      state: 'NY',
-      stockExchange: 'NASDAQ',
-      stockSymbol: 'ABC',
-      street: '123',
-      webhookFailoverURL: 'https://webhook.com/9010a453-4df8-4be6-a551-1070892888d6',
-      webhookURL: 'https://webhook.com/67ea78a8-9f32-4d04-b62d-f9502e8e5f93',
-      website: 'http://www.abcmobile.com',
-    });
   });
 
   // Mock server tests are disabled

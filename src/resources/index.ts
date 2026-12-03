@@ -861,7 +861,6 @@ export {
 } from './messaging-profile-metrics';
 export {
   MessagingProfiles,
-  type MessagingMessagingProfile,
   type MessagingProfile,
   type MessagingProfileFeatures,
   type Mm7Metadata,
@@ -879,7 +878,7 @@ export {
   type MessagingProfileListShortCodesParams,
   type MessagingProfileListAlphanumericSenderIDsParams,
   type MessagingProfileRetrieveMetricsParams,
-  type MessagingMessagingProfilesDefaultFlatPagination,
+  type MessagingProfilesDefaultFlatPagination,
 } from './messaging-profiles/messaging-profiles';
 export { MessagingTollfree } from './messaging-tollfree/messaging-tollfree';
 export {
@@ -1078,7 +1077,6 @@ export {
 export {
   OAuthClients,
   type OAuthClient,
-  type OAuthOAuthPaginationMeta,
   type PaginationMetaOAuth,
   type OAuthClientCreateResponse,
   type OAuthClientRetrieveResponse,
@@ -1473,8 +1471,8 @@ export {
 } from './stt-integrations';
 export {
   SubNumberOrders,
-  type NumbersSubNumberOrder,
   type SubNumberOrder,
+  type SubNumberOrderPhoneNumber,
   type SubNumberOrderRegulatoryRequirement,
   type SubNumberOrderRetrieveResponse,
   type SubNumberOrderUpdateResponse,
@@ -1611,12 +1609,11 @@ export {
 export {
   UserAddresses,
   type UserAddress,
-  type UserAddressesUserAddress,
   type UserAddressCreateResponse,
   type UserAddressRetrieveResponse,
   type UserAddressListParams,
   type UserAddressCreateParams,
-  type UserAddressesUserAddressesDefaultFlatPagination,
+  type UserAddressesDefaultFlatPagination,
 } from './user-addresses';
 export {
   UserProfileResource,
@@ -1862,7 +1859,6 @@ export {
   type DeliveryUpdateWebhookEvent,
   type HostedNumberOrderEventWebhookEvent,
   type InboundMessageWebhookEvent,
-  type NumberOrderStatusUpdateWebhookEvent,
   type NumberReputationExternalVerificationStatusChangedWebhookEvent,
   type NumberReputationNumberFlaggedWebhookEvent,
   type NumberReputationNumberRemovedWebhookEvent,
@@ -1930,13 +1926,12 @@ export {
 export {
   WirelessBlocklists,
   type WirelessBlocklist,
-  type WirelessWirelessBlocklist,
   type WirelessBlocklistCreateResponse,
   type WirelessBlocklistRetrieveResponse,
   type WirelessBlocklistUpdateResponse,
   type WirelessBlocklistListParams,
   type WirelessBlocklistUpdateParams,
   type WirelessBlocklistCreateParams,
-  type WirelessWirelessBlocklistsDefaultFlatPagination,
+  type WirelessBlocklistsDefaultFlatPagination,
 } from './wireless-blocklists';
 export { X402 } from './x402/x402';

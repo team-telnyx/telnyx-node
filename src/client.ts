@@ -702,7 +702,6 @@ import {
   OAuthClientUpdateResponse,
   OAuthClients,
   OAuthClientsDefaultFlatPagination,
-  OAuthOAuthPaginationMeta,
   PaginationMetaOAuth,
 } from './resources/oauth-clients';
 import {
@@ -938,11 +937,11 @@ import {
   UpdateCommunitySttEngineRequest,
 } from './resources/stt-integrations';
 import {
-  NumbersSubNumberOrder,
   SubNumberOrder,
   SubNumberOrderCancelResponse,
   SubNumberOrderListParams,
   SubNumberOrderListResponse,
+  SubNumberOrderPhoneNumber,
   SubNumberOrderRegulatoryRequirement,
   SubNumberOrderRetrieveParams,
   SubNumberOrderRetrieveResponse,
@@ -1030,8 +1029,7 @@ import {
   UserAddressListParams,
   UserAddressRetrieveResponse,
   UserAddresses,
-  UserAddressesUserAddress,
-  UserAddressesUserAddressesDefaultFlatPagination,
+  UserAddressesDefaultFlatPagination,
 } from './resources/user-addresses';
 import {
   UserProfile,
@@ -1243,7 +1241,6 @@ import {
   InboundSipHeader,
   MessagingInboundMessage,
   NumberOrderStatusUpdate,
-  NumberOrderStatusUpdateWebhookEvent,
   NumberReputationExternalVerificationStatusChangedWebhookEvent,
   NumberReputationNumberFlaggedWebhookEvent,
   NumberReputationNumberRemovedWebhookEvent,
@@ -1316,8 +1313,7 @@ import {
   WirelessBlocklistUpdateParams,
   WirelessBlocklistUpdateResponse,
   WirelessBlocklists,
-  WirelessWirelessBlocklist,
-  WirelessWirelessBlocklistsDefaultFlatPagination,
+  WirelessBlocklistsDefaultFlatPagination,
 } from './resources/wireless-blocklists';
 import { Actions, WirelessError } from './resources/actions/actions';
 import {
@@ -1688,8 +1684,6 @@ import {
   MessagingHostedNumberOrders,
 } from './resources/messaging-hosted-number-orders/messaging-hosted-number-orders';
 import {
-  MessagingMessagingProfile,
-  MessagingMessagingProfilesDefaultFlatPagination,
   MessagingProfile,
   MessagingProfileCreateParams,
   MessagingProfileCreateResponse,
@@ -1705,6 +1699,7 @@ import {
   MessagingProfileUpdateParams,
   MessagingProfileUpdateResponse,
   MessagingProfiles,
+  MessagingProfilesDefaultFlatPagination,
   Mm7Metadata,
   NumberPoolSettings,
   URLShortenerSettings,
@@ -3829,7 +3824,6 @@ export declare namespace Telnyx {
   export {
     OAuthClients as OAuthClients,
     type OAuthClient as OAuthClient,
-    type OAuthOAuthPaginationMeta as OAuthOAuthPaginationMeta,
     type PaginationMetaOAuth as PaginationMetaOAuth,
     type OAuthClientCreateResponse as OAuthClientCreateResponse,
     type OAuthClientRetrieveResponse as OAuthClientRetrieveResponse,
@@ -3980,7 +3974,6 @@ export declare namespace Telnyx {
     type DeliveryUpdateWebhookEvent as DeliveryUpdateWebhookEvent,
     type HostedNumberOrderEventWebhookEvent as HostedNumberOrderEventWebhookEvent,
     type InboundMessageWebhookEvent as InboundMessageWebhookEvent,
-    type NumberOrderStatusUpdateWebhookEvent as NumberOrderStatusUpdateWebhookEvent,
     type NumberReputationExternalVerificationStatusChangedWebhookEvent as NumberReputationExternalVerificationStatusChangedWebhookEvent,
     type NumberReputationNumberFlaggedWebhookEvent as NumberReputationNumberFlaggedWebhookEvent,
     type NumberReputationNumberRemovedWebhookEvent as NumberReputationNumberRemovedWebhookEvent,
@@ -4644,7 +4637,6 @@ export declare namespace Telnyx {
 
   export {
     MessagingProfiles as MessagingProfiles,
-    type MessagingMessagingProfile as MessagingMessagingProfile,
     type MessagingProfile as MessagingProfile,
     type MessagingProfileFeatures as MessagingProfileFeatures,
     type Mm7Metadata as Mm7Metadata,
@@ -4655,7 +4647,7 @@ export declare namespace Telnyx {
     type MessagingProfileUpdateResponse as MessagingProfileUpdateResponse,
     type MessagingProfileDeleteResponse as MessagingProfileDeleteResponse,
     type MessagingProfileRetrieveMetricsResponse as MessagingProfileRetrieveMetricsResponse,
-    type MessagingMessagingProfilesDefaultFlatPagination as MessagingMessagingProfilesDefaultFlatPagination,
+    type MessagingProfilesDefaultFlatPagination as MessagingProfilesDefaultFlatPagination,
     type MessagingProfileListParams as MessagingProfileListParams,
     type MessagingProfileCreateParams as MessagingProfileCreateParams,
     type MessagingProfileUpdateParams as MessagingProfileUpdateParams,
@@ -5179,8 +5171,8 @@ export declare namespace Telnyx {
 
   export {
     SubNumberOrders as SubNumberOrders,
-    type NumbersSubNumberOrder as NumbersSubNumberOrder,
     type SubNumberOrder as SubNumberOrder,
+    type SubNumberOrderPhoneNumber as SubNumberOrderPhoneNumber,
     type SubNumberOrderRegulatoryRequirement as SubNumberOrderRegulatoryRequirement,
     type SubNumberOrderRetrieveResponse as SubNumberOrderRetrieveResponse,
     type SubNumberOrderUpdateResponse as SubNumberOrderUpdateResponse,
@@ -5263,10 +5255,9 @@ export declare namespace Telnyx {
   export {
     UserAddresses as UserAddresses,
     type UserAddress as UserAddress,
-    type UserAddressesUserAddress as UserAddressesUserAddress,
     type UserAddressCreateResponse as UserAddressCreateResponse,
     type UserAddressRetrieveResponse as UserAddressRetrieveResponse,
-    type UserAddressesUserAddressesDefaultFlatPagination as UserAddressesUserAddressesDefaultFlatPagination,
+    type UserAddressesDefaultFlatPagination as UserAddressesDefaultFlatPagination,
     type UserAddressListParams as UserAddressListParams,
     type UserAddressCreateParams as UserAddressCreateParams,
   };
@@ -5389,11 +5380,10 @@ export declare namespace Telnyx {
   export {
     WirelessBlocklists as WirelessBlocklists,
     type WirelessBlocklist as WirelessBlocklist,
-    type WirelessWirelessBlocklist as WirelessWirelessBlocklist,
     type WirelessBlocklistCreateResponse as WirelessBlocklistCreateResponse,
     type WirelessBlocklistRetrieveResponse as WirelessBlocklistRetrieveResponse,
     type WirelessBlocklistUpdateResponse as WirelessBlocklistUpdateResponse,
-    type WirelessWirelessBlocklistsDefaultFlatPagination as WirelessWirelessBlocklistsDefaultFlatPagination,
+    type WirelessBlocklistsDefaultFlatPagination as WirelessBlocklistsDefaultFlatPagination,
     type WirelessBlocklistListParams as WirelessBlocklistListParams,
     type WirelessBlocklistUpdateParams as WirelessBlocklistUpdateParams,
     type WirelessBlocklistCreateParams as WirelessBlocklistCreateParams,
@@ -5982,7 +5972,6 @@ export declare namespace Telnyx {
   export type DocReqsRequirementType = API.DocReqsRequirementType;
   export type Feature = API.Feature;
   export type HostedNumber = API.HostedNumber;
-  export type InboundMessagePayload = API.InboundMessagePayload;
   export type InworldVoiceSettings = API.InworldVoiceSettings;
   export type MessagingError = API.MessagingError;
   export type MessagingFeatureSet = API.MessagingFeatureSet;

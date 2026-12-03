@@ -172,6 +172,12 @@ export interface RcSendParams {
   type?: 'RCS';
 
   /**
+   * Body param: The failover URL where webhooks related to this message will be sent
+   * if the primary `webhook_url` is unreachable.
+   */
+  webhook_failover_url?: string;
+
+  /**
    * Body param: The URL where webhooks related to this message will be sent.
    */
   webhook_url?: string;

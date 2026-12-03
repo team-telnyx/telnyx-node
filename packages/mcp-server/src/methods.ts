@@ -277,7 +277,7 @@ export const sdkMethods: SdkMethod[] = [
   {
     clientCallName: 'client.oauthClients.update',
     fullyQualifiedName: 'oauthClients.update',
-    httpMethod: 'put',
+    httpMethod: 'patch',
     httpPath: '/oauth_clients/{id}',
   },
   {
@@ -3004,7 +3004,7 @@ export const sdkMethods: SdkMethod[] = [
     clientCallName: 'client.globalIPAssignmentsUsage.retrieve',
     fullyQualifiedName: 'globalIPAssignmentsUsage.retrieve',
     httpMethod: 'get',
-    httpPath: '/global_ip_assignments_usage',
+    httpPath: '/global_ip_assignments/usage',
   },
   {
     clientCallName: 'client.globalIPHealthCheckTypes.list',
@@ -6855,19 +6855,19 @@ export const sdkMethods: SdkMethod[] = [
     clientCallName: 'client.whatsappMessageTemplates.delete',
     fullyQualifiedName: 'whatsappMessageTemplates.delete',
     httpMethod: 'delete',
-    httpPath: '/v2/whatsapp_message_templates/{id}',
+    httpPath: '/whatsapp/message_templates/{id}',
   },
   {
     clientCallName: 'client.whatsappMessageTemplates.retrieve',
     fullyQualifiedName: 'whatsappMessageTemplates.retrieve',
     httpMethod: 'get',
-    httpPath: '/v2/whatsapp_message_templates/{id}',
+    httpPath: '/whatsapp/message_templates/{id}',
   },
   {
     clientCallName: 'client.whatsappMessageTemplates.update',
     fullyQualifiedName: 'whatsappMessageTemplates.update',
     httpMethod: 'patch',
-    httpPath: '/v2/whatsapp_message_templates/{id}',
+    httpPath: '/whatsapp/message_templates/{id}',
   },
   {
     clientCallName: 'client.x402.creditAccount.settle',
