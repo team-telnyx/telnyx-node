@@ -3916,20 +3916,22 @@ export interface TranscriptionChallenger {
   /**
    * The language booster's model. It must be the same kind of model as
    * `transcription.model`: both streaming (`deepgram/flux`, `deepgram/nova-3`,
-   * `deepgram/nova-2`, `assemblyai/universal-3-6-pro` or its legacy aliases
-   * `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`,
-   * `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
-   * `humain/realtime`, `reson8/turns`, `fish/transcribe-stream-2`) or both
-   * non-streaming (`azure/fast`, `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`,
-   * `cohere/ar-stt`, `distil-whisper/distil-large-v2`,
-   * `openai/whisper-large-v3-turbo`, `telnyx/basira`). It can be the same model as
-   * `transcription.model` on a different `language`.
+   * `deepgram/nova-2`, `assemblyai/stt-3-7-realtime-agent` or its legacy aliases
+   * `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
+   * `assemblyai/universal-streaming`, `xai/grok-stt`, `soniox/stt-rt-v4`,
+   * `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`,
+   * `fish/transcribe-stream-2`) or both non-streaming (`azure/fast`,
+   * `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
+   * `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`,
+   * `telnyx/basira`). It can be the same model as `transcription.model` on a
+   * different `language`.
    */
   model:
     | 'deepgram/flux'
     | 'deepgram/nova-3'
     | 'deepgram/nova-2'
     | 'azure/fast'
+    | 'assemblyai/stt-3-7-realtime-agent'
     | 'assemblyai/universal-3-6-pro'
     | 'assemblyai/universal-3-5-pro'
     | 'assemblyai/universal-streaming'
@@ -4022,16 +4024,17 @@ export interface TranscriptionFallbackModel {
   /**
    * The fallback model. It must be a streaming model other than
    * `transcription.model` and the other fallbacks: `deepgram/flux`,
-   * `deepgram/nova-3`, `deepgram/nova-2`, `assemblyai/universal-3-6-pro` (or its
-   * legacy aliases `assemblyai/universal-3-5-pro` and
-   * `assemblyai/universal-streaming`), `xai/grok-stt`, `soniox/stt-rt-v4`,
-   * `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`, or
-   * `fish/transcribe-stream-2`.
+   * `deepgram/nova-3`, `deepgram/nova-2`, `assemblyai/stt-3-7-realtime-agent` (or
+   * its legacy aliases `assemblyai/universal-3-6-pro`,
+   * `assemblyai/universal-3-5-pro`, and `assemblyai/universal-streaming`),
+   * `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
+   * `humain/realtime`, `reson8/turns`, or `fish/transcribe-stream-2`.
    */
   model:
     | 'deepgram/flux'
     | 'deepgram/nova-3'
     | 'deepgram/nova-2'
+    | 'assemblyai/stt-3-7-realtime-agent'
     | 'assemblyai/universal-3-6-pro'
     | 'assemblyai/universal-3-5-pro'
     | 'assemblyai/universal-streaming'
@@ -4132,10 +4135,10 @@ export interface TranscriptionSettings {
    *   auto-detect; set `language` from Speechmatics' Realtime language list
    *   (defaults to `en`).
    * - `azure/fast` is a multilingual Azure transcription model.
-   * - `assemblyai/universal-3-6-pro` (AssemblyAI Universal-3.6 Pro) is a
+   * - `assemblyai/stt-3-7-realtime-agent` (AssemblyAI STT-3.7 Realtime Agent) is a
    *   multilingual streaming model with configurable turn detection. The legacy
-   *   aliases `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`
-   *   are still accepted and run the same model.
+   *   aliases `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
+   *   `assemblyai/universal-streaming` are still accepted and run the same model.
    * - `xai/grok-stt` is a multilingual Grok STT model.
    * - `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6` are
    *   multilingual streaming models with automatic language detection, configurable
@@ -4166,6 +4169,7 @@ export interface TranscriptionSettings {
     | 'speechmatics/standard'
     | 'speechmatics/linden-1'
     | 'azure/fast'
+    | 'assemblyai/stt-3-7-realtime-agent'
     | 'assemblyai/universal-3-6-pro'
     | 'assemblyai/universal-3-5-pro'
     | 'assemblyai/universal-streaming'
@@ -4249,11 +4253,11 @@ export interface TranscriptionSettingsConfig {
    * transcription, used by Deepgram, Reson8, Speechmatics Linden 1, AssemblyAI and
    * Fish Audio fish/transcribe-stream-2 models. Helps improve accuracy for
    * domain-specific terminology, proper nouns, or uncommon words. At most 1000
-   * characters in total. For assemblyai/universal-3-6-pro (and its legacy aliases
-   * assemblyai/universal-3-5-pro and assemblyai/universal-streaming), also at most
-   * 100 terms of up to 50 characters each. For fish/transcribe-stream-2, the first
-   * 100 distinct terms are used, each shortened to 32 characters. This field may be
-   * templated with
+   * characters in total. For assemblyai/stt-3-7-realtime-agent (and its legacy
+   * aliases assemblyai/universal-3-6-pro, assemblyai/universal-3-5-pro, and
+   * assemblyai/universal-streaming), also at most 100 terms of up to 50 characters
+   * each. For fish/transcribe-stream-2, the first 100 distinct terms are used, each
+   * shortened to 32 characters. This field may be templated with
    * [dynamic variables](https://developers.telnyx.com/docs/inference/ai-assistants/dynamic-variables)
    * using mustache syntax (e.g. `Telnyx,{{customer_name}},VoIP`). Variables are
    * resolved at call time before the value is sent to the speech-to-text engine.
@@ -4275,28 +4279,29 @@ export interface TranscriptionSettingsConfig {
   max_endpoint_delay_ms?: number;
 
   /**
-   * Available only for assemblyai/universal-3-6-pro (and its legacy aliases
-   * assemblyai/universal-3-5-pro and assemblyai/universal-streaming). Maximum
-   * duration of silence in milliseconds before forcing an end of turn.
+   * Available only for assemblyai/stt-3-7-realtime-agent (and its legacy aliases
+   * assemblyai/universal-3-6-pro, assemblyai/universal-3-5-pro, and
+   * assemblyai/universal-streaming). Maximum duration of silence in milliseconds
+   * before forcing an end of turn.
    */
   max_turn_silence?: number;
 
   /**
-   * Available only for assemblyai/universal-3-6-pro (and its legacy aliases
-   * assemblyai/universal-3-5-pro and assemblyai/universal-streaming). Minimum
-   * duration of silence in milliseconds before a turn can end. Must be less than or
-   * equal to max_turn_silence.
+   * Available only for assemblyai/stt-3-7-realtime-agent (and its legacy aliases
+   * assemblyai/universal-3-6-pro, assemblyai/universal-3-5-pro, and
+   * assemblyai/universal-streaming). Minimum duration of silence in milliseconds
+   * before a turn can end. Must be less than or equal to max_turn_silence.
    */
   min_turn_silence?: number;
 
   numerals?: boolean;
 
   /**
-   * Available only for assemblyai/universal-3-6-pro (and its legacy aliases
-   * assemblyai/universal-3-5-pro and assemblyai/universal-streaming). Context about
-   * the conversation (domain, names, terms) to improve transcription; describe the
-   * content, do not give instructions. Leave empty unless needed. At most 1750
-   * characters.
+   * Available only for assemblyai/stt-3-7-realtime-agent (and its legacy aliases
+   * assemblyai/universal-3-6-pro, assemblyai/universal-3-5-pro, and
+   * assemblyai/universal-streaming). Context about the conversation (domain, names,
+   * terms) to improve transcription; describe the content, do not give instructions.
+   * Leave empty unless needed. At most 1750 characters.
    */
   prompt?: string;
 
