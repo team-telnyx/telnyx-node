@@ -1011,6 +1011,18 @@ Methods:
 
 - <code title="get /ai/conversations/conversation-insights/aggregates">client.ai.conversations.conversationInsights.<a href="./src/resources/ai/conversations/conversation-insights.ts">retrieveAggregates</a>({ ...params }) -> ConversationInsightRetrieveAggregatesResponse</code>
 
+### Quality
+
+Types:
+
+- <code><a href="./src/resources/ai/conversations/quality.ts">ConversationQuality</a></code>
+- <code><a href="./src/resources/ai/conversations/quality.ts">QualityGetResponse</a></code>
+
+Methods:
+
+- <code title="get /ai/conversations/quality">client.ai.conversations.quality.<a href="./src/resources/ai/conversations/quality.ts">list</a>({ ...params }) -> ConversationQualitiesDefaultFlatPagination</code>
+- <code title="get /ai/conversations/{conversation_id}/quality">client.ai.conversations.quality.<a href="./src/resources/ai/conversations/quality.ts">get</a>(conversationID) -> QualityGetResponse</code>
+
 ## Embeddings
 
 Types:

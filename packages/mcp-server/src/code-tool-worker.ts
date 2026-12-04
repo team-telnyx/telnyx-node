@@ -267,6 +267,8 @@ const fuse = new Fuse(
     'client.ai.conversations.insights.update',
     'client.ai.conversations.messages.list',
     'client.ai.conversations.conversationInsights.retrieveAggregates',
+    'client.ai.conversations.quality.get',
+    'client.ai.conversations.quality.list',
     'client.ai.embeddings.create',
     'client.ai.embeddings.list',
     'client.ai.embeddings.retrieve',

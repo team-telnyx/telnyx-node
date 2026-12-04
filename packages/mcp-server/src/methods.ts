@@ -955,6 +955,18 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/ai/conversations/conversation-insights/aggregates',
   },
   {
+    clientCallName: 'client.ai.conversations.quality.list',
+    fullyQualifiedName: 'ai.conversations.quality.list',
+    httpMethod: 'get',
+    httpPath: '/ai/conversations/quality',
+  },
+  {
+    clientCallName: 'client.ai.conversations.quality.get',
+    fullyQualifiedName: 'ai.conversations.quality.get',
+    httpMethod: 'get',
+    httpPath: '/ai/conversations/{conversation_id}/quality',
+  },
+  {
     clientCallName: 'client.ai.embeddings.list',
     fullyQualifiedName: 'ai.embeddings.list',
     httpMethod: 'get',
