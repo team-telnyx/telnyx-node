@@ -39,30 +39,6 @@ export class BotSignup extends APIResource {
   create(body: BotSignupCreateParams, options?: RequestOptions): APIPromise<SuccessResponse> {
     return this._client.post('/bot_signup', { body, ...options });
   }
-
-  /**
-   * Resends the one-time sign-in (magic) link for an eligible bot signup account.
-   * Eligibility (account exists, was registered through bot signup, is active, and
-   * has not exceeded the resend limit or rate window) is evaluated server-side; the
-   * response is intentionally uniform and does not reveal whether the account exists
-   * or whether a link was actually sent. This endpoint is public and
-   * unauthenticated, gated by the freemium feature flags and per-country
-   * availability.
-   *
-   * @example
-   * ```ts
-   * const successResponse =
-   *   await client.botSignup.resendMagicLink({
-   *     email: 'agent-owner@example.com',
-   *   });
-   * ```
-   */
-  resendMagicLink(
-    body: BotSignupResendMagicLinkParams,
-    options?: RequestOptions,
-  ): APIPromise<SuccessResponse> {
-    return this._client.post('/bot_signup/resend_magic_link', { body, ...options });
-  }
 }
 
 /**
@@ -124,17 +100,6 @@ export interface BotSignupCreateParams {
   terms_of_service_eu?: true;
 }
 
-export interface BotSignupResendMagicLinkParams {
-  /**
-   * Email address of the bot signup account to resend the magic link to.
-   */
-  email: string;
-}
-
 export declare namespace BotSignup {
-  export {
-    type SuccessResponse as SuccessResponse,
-    type BotSignupCreateParams as BotSignupCreateParams,
-    type BotSignupResendMagicLinkParams as BotSignupResendMagicLinkParams,
-  };
+  export { type SuccessResponse as SuccessResponse, type BotSignupCreateParams as BotSignupCreateParams };
 }

@@ -17,7 +17,7 @@ export class WirelessBlocklists extends APIResource {
    * @example
    * ```ts
    * // Automatically fetches more pages as needed.
-   * for await (const wirelessWirelessBlocklist of client.wirelessBlocklists.list()) {
+   * for await (const wirelessBlocklist of client.wirelessBlocklists.list()) {
    *   // ...
    * }
    * ```
@@ -25,8 +25,8 @@ export class WirelessBlocklists extends APIResource {
   list(
     query: WirelessBlocklistListParams | null | undefined = {},
     options?: RequestOptions,
-  ): PagePromise<WirelessWirelessBlocklistsDefaultFlatPagination, WirelessWirelessBlocklist> {
-    return this._client.getAPIList('/wireless_blocklists', DefaultFlatPagination<WirelessWirelessBlocklist>, {
+  ): PagePromise<WirelessBlocklistsDefaultFlatPagination, WirelessBlocklist> {
+    return this._client.getAPIList('/wireless_blocklists', DefaultFlatPagination<WirelessBlocklist>, {
       query,
       ...options,
     });
@@ -107,44 +107,9 @@ export class WirelessBlocklists extends APIResource {
   }
 }
 
-export type WirelessWirelessBlocklistsDefaultFlatPagination =
-  DefaultFlatPagination<WirelessWirelessBlocklist>;
+export type WirelessBlocklistsDefaultFlatPagination = DefaultFlatPagination<WirelessBlocklist>;
 
 export interface WirelessBlocklist {
-  /**
-   * Identifies the resource.
-   */
-  id?: string;
-
-  /**
-   * ISO 8601 formatted date-time indicating when the resource was created.
-   */
-  created_at?: string;
-
-  /**
-   * The wireless blocklist name.
-   */
-  name?: string;
-
-  record_type?: string;
-
-  /**
-   * The type of the wireless blocklist.
-   */
-  type?: 'country' | 'mcc' | 'plmn';
-
-  /**
-   * ISO 8601 formatted date-time indicating when the resource was updated.
-   */
-  updated_at?: string;
-
-  /**
-   * Values to block. The values here depend on the `type` of Wireless Blocklist.
-   */
-  values?: Array<string>;
-}
-
-export interface WirelessWirelessBlocklist {
   /**
    * Identifies the resource.
    */
@@ -177,15 +142,15 @@ export interface WirelessWirelessBlocklist {
 }
 
 export interface WirelessBlocklistCreateResponse {
-  data?: WirelessWirelessBlocklist;
+  data?: WirelessBlocklist;
 }
 
 export interface WirelessBlocklistRetrieveResponse {
-  data?: WirelessWirelessBlocklist;
+  data?: WirelessBlocklist;
 }
 
 export interface WirelessBlocklistUpdateResponse {
-  data?: WirelessWirelessBlocklist;
+  data?: WirelessBlocklist;
 }
 
 export interface WirelessBlocklistListParams extends DefaultFlatPaginationParams {
@@ -232,11 +197,10 @@ export interface WirelessBlocklistCreateParams {
 export declare namespace WirelessBlocklists {
   export {
     type WirelessBlocklist as WirelessBlocklist,
-    type WirelessWirelessBlocklist as WirelessWirelessBlocklist,
     type WirelessBlocklistCreateResponse as WirelessBlocklistCreateResponse,
     type WirelessBlocklistRetrieveResponse as WirelessBlocklistRetrieveResponse,
     type WirelessBlocklistUpdateResponse as WirelessBlocklistUpdateResponse,
-    type WirelessWirelessBlocklistsDefaultFlatPagination as WirelessWirelessBlocklistsDefaultFlatPagination,
+    type WirelessBlocklistsDefaultFlatPagination as WirelessBlocklistsDefaultFlatPagination,
     type WirelessBlocklistListParams as WirelessBlocklistListParams,
     type WirelessBlocklistUpdateParams as WirelessBlocklistUpdateParams,
     type WirelessBlocklistCreateParams as WirelessBlocklistCreateParams,

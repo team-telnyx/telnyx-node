@@ -302,6 +302,16 @@ export namespace TextToSpeechListVoicesResponse {
    */
   export interface Voice {
     /**
+     * Voice identifier.
+     */
+    id?: string;
+
+    /**
+     * Accent label, e.g. `New Zealand`, `American`, `British`. Omitted when unknown.
+     */
+    accent?: string;
+
+    /**
      * Voice gender.
      */
     gender?: string;
@@ -313,7 +323,7 @@ export namespace TextToSpeechListVoicesResponse {
     hosted?: boolean;
 
     /**
-     * Language code.
+     * Language or locale code, e.g. `en`, `en-US`, `en-NZ`, `hi-IN`.
      */
     language?: string;
 
@@ -326,11 +336,6 @@ export namespace TextToSpeechListVoicesResponse {
      * The TTS provider.
      */
     provider?: string;
-
-    /**
-     * Voice identifier.
-     */
-    voice_id?: string;
   }
 }
 

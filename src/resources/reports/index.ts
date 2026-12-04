@@ -19,11 +19,4 @@ export {
   type MdrUsageReportFetchSyncParams,
   type MdrUsageReportsDefaultFlatPagination,
 } from './mdr-usage-reports';
-export {
-  Reports,
-  type ReportListMdrsResponse,
-  type ReportListWdrsResponse,
-  type ReportListMdrsParams,
-  type ReportListWdrsParams,
-  type ReportListWdrsResponsesDefaultFlatPagination,
-} from './reports';
+export { Reports } from './reports';

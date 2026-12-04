@@ -6,7 +6,6 @@ export {
   type AutoRespConfig,
   type AutoRespConfigCreate,
   type AutoRespConfigResponse,
-  type MessagingAutoRespConfigCreateSchema,
   type AutorespConfigListResponse,
   type AutorespConfigDeleteResponse,
   type AutorespConfigListParams,
@@ -17,7 +16,6 @@ export {
 } from './autoresp-configs';
 export {
   MessagingProfiles,
-  type MessagingMessagingProfile,
   type MessagingProfile,
   type MessagingProfileFeatures,
   type Mm7Metadata,
@@ -35,5 +33,5 @@ export {
   type MessagingProfileListShortCodesParams,
   type MessagingProfileListAlphanumericSenderIDsParams,
   type MessagingProfileRetrieveMetricsParams,
-  type MessagingMessagingProfilesDefaultFlatPagination,
+  type MessagingProfilesDefaultFlatPagination,
 } from './messaging-profiles';

@@ -4,7 +4,6 @@ import { APIResource } from '../../../core/resource';
 import * as ExternalVettingAPI from './external-vetting';
 import {
   ExternalVetting,
-  ExternalVetting10dlc,
   ExternalVettingImportsParams,
   ExternalVettingListParams,
   ExternalVettingListResponse,
@@ -55,10 +54,15 @@ export class Brand extends APIResource {
    * ```ts
    * const telnyxBrand =
    *   await client.messaging10dlc.brand.create({
+   *     city: 'New York',
    *     country: 'US',
    *     displayName: 'ABC Mobile',
    *     email: 'email',
    *     entityType: 'PRIVATE_PROFIT',
+   *     phone: '+12024567890',
+   *     postalCode: '10001',
+   *     state: 'NY',
+   *     street: '123',
    *     vertical: 'TECHNOLOGY',
    *   });
    * ```
@@ -130,34 +134,11 @@ export class Brand extends APIResource {
    * @example
    * ```ts
    * const telnyxBrand =
-   *   await client.messaging10dlc.brand.update('brandId', {
-   *     country: 'US',
-   *     displayName: 'ABC Mobile',
-   *     email: 'email',
-   *     entityType: 'PRIVATE_PROFIT',
-   *     vertical: 'TECHNOLOGY',
-   *   });
+   *   await client.messaging10dlc.brand.update('brandId');
    * ```
    */
   update(brandID: string, body: BrandUpdateParams, options?: RequestOptions): APIPromise<TelnyxBrand> {
     return this._client.put(path`/10dlc/brand/${brandID}`, { body, ...options });
-  }
-
-  /**
-   * Requests a new two-factor authentication email for the specified 10DLC brand.
-   * Complete verification through the link delivered to the brand contact before
-   * continuing registration.
-   *
-   * @example
-   * ```ts
-   * await client.messaging10dlc.brand.resend2faEmail('brandId');
-   * ```
-   */
-  resend2faEmail(brandID: string, options?: RequestOptions): APIPromise<void> {
-    return this._client.post(path`/10dlc/brand/${brandID}/2faEmail`, {
-      ...options,
-      headers: buildHeaders([{ Accept: '*/*' }, options?.headers]),
-    });
   }
 
   /**
@@ -814,6 +795,11 @@ export interface BrandListParams extends PerPagePaginationV2Params {
 
 export interface BrandCreateParams {
   /**
+   * City name
+   */
+  city: string;
+
+  /**
    * ISO2 2 characters country code. Example: US - United States
    */
   country: string;
@@ -834,6 +820,26 @@ export interface BrandCreateParams {
   entityType: EntityType;
 
   /**
+   * Valid phone number in e.164 international format.
+   */
+  phone: string;
+
+  /**
+   * Postal codes. Use 5 digit zipcode for United States
+   */
+  postalCode: string;
+
+  /**
+   * State. Must be 2 letters code for United States.
+   */
+  state: string;
+
+  /**
+   * Street number and name.
+   */
+  street: string;
+
+  /**
    * Vertical or industry segment of the brand or campaign.
    */
   vertical: Vertical;
@@ -845,11 +851,6 @@ export interface BrandCreateParams {
    * either omit this field or set it to `null`.
    */
   businessContactEmail?: string;
-
-  /**
-   * City name
-   */
-  city?: string;
 
   /**
    * (Required for Non-profit/private/public) Legal company name.
@@ -890,21 +891,6 @@ export interface BrandCreateParams {
   mock?: boolean;
 
   /**
-   * Valid phone number in e.164 international format.
-   */
-  phone?: string;
-
-  /**
-   * Postal codes. Use 5 digit zipcode for United States
-   */
-  postalCode?: string;
-
-  /**
-   * State. Must be 2 letters code for United States.
-   */
-  state?: string;
-
-  /**
    * (Required for public company) stock exchange.
    */
   stockExchange?: StockExchange;
@@ -913,11 +899,6 @@ export interface BrandCreateParams {
    * (Required for public company) stock symbol.
    */
   stockSymbol?: string;
-
-  /**
-   * Street number and name.
-   */
-  street?: string;
 
   /**
    * Webhook failover URL for brand status updates.
@@ -930,37 +911,12 @@ export interface BrandCreateParams {
   webhookURL?: string;
 
   /**
-   * Brand website URL.
+   * Brand website HTTP(S) URL.
    */
   website?: string;
 }
 
 export interface BrandUpdateParams {
-  /**
-   * ISO2 2 characters country code. Example: US - United States
-   */
-  country: string;
-
-  /**
-   * Display or marketing name of the brand.
-   */
-  displayName: string;
-
-  /**
-   * Valid email address of brand support contact.
-   */
-  email: string;
-
-  /**
-   * Entity type behind the brand. This is the form of business establishment.
-   */
-  entityType: EntityType;
-
-  /**
-   * Vertical or industry segment of the brand or campaign.
-   */
-  vertical: Vertical;
-
   /**
    * Alternate business identifier such as DUNS, LEI, or GIIN
    */
@@ -990,10 +946,30 @@ export interface BrandUpdateParams {
   companyName?: string;
 
   /**
+   * ISO2 2 characters country code. Example: US - United States
+   */
+  country?: string;
+
+  /**
+   * Display or marketing name of the brand.
+   */
+  displayName?: string;
+
+  /**
    * (Required for Non-profit) Government assigned corporate tax ID. EIN is 9-digits
    * in U.S.
    */
   ein?: string;
+
+  /**
+   * Valid email address of brand support contact.
+   */
+  email?: string;
+
+  /**
+   * Entity type behind the brand. This is the form of business establishment.
+   */
+  entityType?: EntityType;
 
   /**
    * First name of business contact.
@@ -1046,6 +1022,11 @@ export interface BrandUpdateParams {
    * Street number and name.
    */
   street?: string;
+
+  /**
+   * Vertical or industry segment of the brand or campaign.
+   */
+  vertical?: Vertical;
 
   /**
    * Webhook failover URL for brand status updates.
@@ -1118,7 +1099,6 @@ export declare namespace Brand {
   export {
     ExternalVettingResource as ExternalVettingResource,
     type ExternalVetting as ExternalVetting,
-    type ExternalVetting10dlc as ExternalVetting10dlc,
     type ExternalVettingListResponse as ExternalVettingListResponse,
     type ExternalVettingListParams as ExternalVettingListParams,
     type ExternalVettingOrderParams as ExternalVettingOrderParams,

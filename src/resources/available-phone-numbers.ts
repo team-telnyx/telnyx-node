@@ -90,10 +90,23 @@ export namespace AvailablePhoneNumberListParams {
     administrative_area?: string;
 
     /**
+     * When true, filters available warehouse inventory to numbers whose modified_on
+     * timestamp is at least 120 days old. Reserved or held numbers are not subject to
+     * this age condition; behavior for other inventory providers may differ.
+     */
+    aged_numbers?: boolean;
+
+    /**
      * Filter to determine if best effort results should be included. Only available in
      * USA/CANADA.
      */
     best_effort?: boolean;
+
+    /**
+     * Return consecutive blocks of available numbers. Determines the block size for
+     * consecutive number search.
+     */
+    consecutive?: number;
 
     /**
      * Filter phone numbers by country.
@@ -107,14 +120,34 @@ export namespace AvailablePhoneNumberListParams {
     exclude_held_numbers?: boolean;
 
     /**
+     * When true, excludes numbers previously owned by the account.
+     */
+    exclude_prev_owned_numbers?: boolean;
+
+    /**
      * Filter phone numbers with specific features.
      */
     features?: Array<
-      'sms' | 'mms' | 'voice' | 'fax' | 'emergency' | 'hd_voice' | 'international_sms' | 'local_calling'
+      | 'sms'
+      | 'mms'
+      | 'voice'
+      | 'fax'
+      | 'emergency'
+      | 'hd_voice'
+      | 'international_sms'
+      | 'local_calling'
+      | 'sms_in'
+      | 'sms_out'
     >;
 
     /**
-     * Limits the number of results.
+     * Filter to numbers that support international SMS.
+     */
+    international_sms_capable?: boolean;
+
+    /**
+     * Limits the number of results. Defaults to 50. Values above the normal limit of
+     * 500 are clamped; account-specific limits may differ.
      */
     limit?: number;
 
@@ -124,9 +157,15 @@ export namespace AvailablePhoneNumberListParams {
     locality?: string;
 
     /**
-     * Filter by the national destination code of the number.
+     * Filter by the national destination code (area code) of the number. Accepts a
+     * single value, a comma-separated list, or repeated parameters.
      */
-    national_destination_code?: string;
+    national_destination_code?: Array<string>;
+
+    /**
+     * When true, returns only numbers currently reserved for the account.
+     */
+    only_reserved_numbers?: boolean;
 
     /**
      * Filter phone numbers by pattern matching.
@@ -154,6 +193,12 @@ export namespace AvailablePhoneNumberListParams {
      * Filter to ensure only numbers that can be reserved are included in the results.
      */
     reservable?: boolean;
+
+    /**
+     * When true, filters for numbers eligible for a Telnyx bundle, not numbers already
+     * assigned to a bundle.
+     */
+    telnyx_bundle?: boolean;
   }
 
   export namespace Filter {

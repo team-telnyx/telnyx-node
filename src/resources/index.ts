@@ -75,6 +75,11 @@ export {
 } from './alphanumeric-sender-ids';
 export { ArtifactDownloads, type ArtifactDownloadRetrieveParams } from './artifact-downloads';
 export {
+  AudioWatermarkDetections,
+  type AudioWatermarkDetectionCreateResponse,
+  type AudioWatermarkDetectionCreateParams,
+} from './audio-watermark-detections';
+export {
   AuditEvents,
   type AuditEventListResponse,
   type AuditEventListParams,
@@ -123,12 +128,7 @@ export {
   type BotChallengeCreateParams,
 } from './bot-challenge';
 export { BotSessions, type BotSessionListResponse, type BotSessionListParams } from './bot-sessions';
-export {
-  BotSignup,
-  type SuccessResponse,
-  type BotSignupCreateParams,
-  type BotSignupResendMagicLinkParams,
-} from './bot-signup';
+export { BotSignup, type SuccessResponse, type BotSignupCreateParams } from './bot-signup';
 export {
   BrowserSessions,
   type Session,
@@ -434,7 +434,6 @@ export {
   type EmailDomainVerification,
   type EmailDomainRetrieveDNSRecordsResponse,
   type EmailDomainRetrieveHealthResponse,
-  type EmailDomainRotateDkimResponse,
   type EmailDomainListParams,
   type EmailDomainCreateParams,
   type EmailDomainDeleteParams,
@@ -597,11 +596,6 @@ export {
 } from './fqdns';
 export { GlobalIPAllowedPorts, type GlobalIPAllowedPortListResponse } from './global-ip-allowed-ports';
 export {
-  GlobalIPAssignmentHealth,
-  type GlobalIPAssignmentHealthRetrieveResponse,
-  type GlobalIPAssignmentHealthRetrieveParams,
-} from './global-ip-assignment-health';
-export {
   GlobalIPAssignments,
   type GlobalIPAssignment,
   type Record,
@@ -639,11 +633,6 @@ export {
   type GlobalIPLatencyRetrieveParams,
 } from './global-ip-latency';
 export { GlobalIPProtocols, type GlobalIPProtocolListResponse } from './global-ip-protocols';
-export {
-  GlobalIPUsage,
-  type GlobalIPUsageRetrieveResponse,
-  type GlobalIPUsageRetrieveParams,
-} from './global-ip-usage';
 export {
   GlobalIPs,
   type GlobalIP,
@@ -816,7 +805,6 @@ export {
   type MessageRetrieveResponse,
   type MessageCancelScheduledResponse,
   type MessageRetrieveGroupMessagesResponse,
-  type MessageScheduleResponse,
   type MessageSendResponse,
   type MessageSendGroupMmsResponse,
   type MessageSendLongCodeResponse,
@@ -829,7 +817,6 @@ export {
   type MessageSendNumberPoolParams,
   type MessageSendShortCodeParams,
   type MessageSendGroupMmsParams,
-  type MessageScheduleParams,
   type MessageSendWithAlphanumericSenderParams,
   type MessageWhatsappParams,
 } from './messages/messages';
@@ -879,7 +866,6 @@ export {
 } from './messaging-profile-metrics';
 export {
   MessagingProfiles,
-  type MessagingMessagingProfile,
   type MessagingProfile,
   type MessagingProfileFeatures,
   type Mm7Metadata,
@@ -897,7 +883,7 @@ export {
   type MessagingProfileListShortCodesParams,
   type MessagingProfileListAlphanumericSenderIDsParams,
   type MessagingProfileRetrieveMetricsParams,
-  type MessagingMessagingProfilesDefaultFlatPagination,
+  type MessagingProfilesDefaultFlatPagination,
 } from './messaging-profiles/messaging-profiles';
 export { MessagingTollfree } from './messaging-tollfree/messaging-tollfree';
 export {
@@ -985,11 +971,9 @@ export {
   type NotificationChannel,
   type NotificationChannelCreateResponse,
   type NotificationChannelRetrieveResponse,
-  type NotificationChannelUpdateResponse,
   type NotificationChannelDeleteResponse,
   type NotificationChannelListParams,
   type NotificationChannelCreateParams,
-  type NotificationChannelUpdateParams,
   type NotificationChannelsDefaultFlatPagination,
 } from './notification-channels';
 export {
@@ -1098,7 +1082,6 @@ export {
 export {
   OAuthClients,
   type OAuthClient,
-  type OAuthOAuthPaginationMeta,
   type PaginationMetaOAuth,
   type OAuthClientCreateResponse,
   type OAuthClientRetrieveResponse,
@@ -1305,14 +1288,7 @@ export {
   type RegulatoryRequirementRetrieveResponse,
   type RegulatoryRequirementRetrieveParams,
 } from './regulatory-requirements';
-export {
-  Reports,
-  type ReportListMdrsResponse,
-  type ReportListWdrsResponse,
-  type ReportListMdrsParams,
-  type ReportListWdrsParams,
-  type ReportListWdrsResponsesDefaultFlatPagination,
-} from './reports/reports';
+export { Reports } from './reports/reports';
 export { Reputation } from './reputation/reputation';
 export {
   RequirementGroups,
@@ -1460,7 +1436,6 @@ export {
   SiprecConnectors,
   type SiprecConnectorResponse,
   type SiprecConnectorCreateParams,
-  type SiprecConnectorUpdateParams,
 } from './siprec-connectors';
 export {
   SpeechToText,
@@ -1501,8 +1476,8 @@ export {
 } from './stt-integrations';
 export {
   SubNumberOrders,
-  type NumbersSubNumberOrder,
   type SubNumberOrder,
+  type SubNumberOrderPhoneNumber,
   type SubNumberOrderRegulatoryRequirement,
   type SubNumberOrderRetrieveResponse,
   type SubNumberOrderUpdateResponse,
@@ -1632,19 +1607,20 @@ export {
   UsageReports,
   type UsageReportListResponse,
   type UsageReportGetOptionsResponse,
+  type UsageReportRetrieveSummaryResponse,
   type UsageReportListParams,
   type UsageReportGetOptionsParams,
+  type UsageReportRetrieveSummaryParams,
   type UsageReportListResponsesDefaultFlatPagination,
 } from './usage-reports';
 export {
   UserAddresses,
   type UserAddress,
-  type UserAddressesUserAddress,
   type UserAddressCreateResponse,
   type UserAddressRetrieveResponse,
   type UserAddressListParams,
   type UserAddressCreateParams,
-  type UserAddressesUserAddressesDefaultFlatPagination,
+  type UserAddressesDefaultFlatPagination,
 } from './user-addresses';
 export {
   UserProfileResource,
@@ -1890,7 +1866,6 @@ export {
   type DeliveryUpdateWebhookEvent,
   type HostedNumberOrderEventWebhookEvent,
   type InboundMessageWebhookEvent,
-  type NumberOrderStatusUpdateWebhookEvent,
   type NumberReputationExternalVerificationStatusChangedWebhookEvent,
   type NumberReputationNumberFlaggedWebhookEvent,
   type NumberReputationNumberRemovedWebhookEvent,
@@ -1958,13 +1933,12 @@ export {
 export {
   WirelessBlocklists,
   type WirelessBlocklist,
-  type WirelessWirelessBlocklist,
   type WirelessBlocklistCreateResponse,
   type WirelessBlocklistRetrieveResponse,
   type WirelessBlocklistUpdateResponse,
   type WirelessBlocklistListParams,
   type WirelessBlocklistUpdateParams,
   type WirelessBlocklistCreateParams,
-  type WirelessWirelessBlocklistsDefaultFlatPagination,
+  type WirelessBlocklistsDefaultFlatPagination,
 } from './wireless-blocklists';
 export { X402 } from './x402/x402';

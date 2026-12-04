@@ -79,25 +79,6 @@ export class NotificationChannels extends APIResource {
   retrieve(id: string, options?: RequestOptions): APIPromise<NotificationChannelRetrieveResponse> {
     return this._client.get(path`/notification_channels/${id}`, options);
   }
-
-  /**
-   * Updates the specified notification channel and returns the updated channel.
-   *
-   * @example
-   * ```ts
-   * const notificationChannel =
-   *   await client.notificationChannels.update(
-   *     '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
-   *   );
-   * ```
-   */
-  update(
-    notificationChannelID: string,
-    body: NotificationChannelUpdateParams,
-    options?: RequestOptions,
-  ): APIPromise<NotificationChannelUpdateResponse> {
-    return this._client.patch(path`/notification_channels/${notificationChannelID}`, { body, ...options });
-  }
 }
 
 export type NotificationChannelsDefaultFlatPagination = DefaultFlatPagination<NotificationChannel>;
@@ -145,13 +126,6 @@ export interface NotificationChannelCreateResponse {
 }
 
 export interface NotificationChannelRetrieveResponse {
-  /**
-   * A Notification Channel
-   */
-  data?: NotificationChannel;
-}
-
-export interface NotificationChannelUpdateResponse {
   /**
    * A Notification Channel
    */
@@ -266,33 +240,14 @@ export interface NotificationChannelCreateParams {
   notification_profile_id?: string;
 }
 
-export interface NotificationChannelUpdateParams {
-  /**
-   * The destination associated with the channel type.
-   */
-  channel_destination?: string;
-
-  /**
-   * A Channel Type ID
-   */
-  channel_type_id?: 'sms' | 'voice' | 'email' | 'webhook';
-
-  /**
-   * A UUID reference to the associated Notification Profile.
-   */
-  notification_profile_id?: string;
-}
-
 export declare namespace NotificationChannels {
   export {
     type NotificationChannel as NotificationChannel,
     type NotificationChannelCreateResponse as NotificationChannelCreateResponse,
     type NotificationChannelRetrieveResponse as NotificationChannelRetrieveResponse,
-    type NotificationChannelUpdateResponse as NotificationChannelUpdateResponse,
     type NotificationChannelDeleteResponse as NotificationChannelDeleteResponse,
     type NotificationChannelsDefaultFlatPagination as NotificationChannelsDefaultFlatPagination,
     type NotificationChannelListParams as NotificationChannelListParams,
     type NotificationChannelCreateParams as NotificationChannelCreateParams,
-    type NotificationChannelUpdateParams as NotificationChannelUpdateParams,
   };
 }

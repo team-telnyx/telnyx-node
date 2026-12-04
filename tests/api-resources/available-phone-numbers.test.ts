@@ -28,13 +28,18 @@ describe('resource availablePhoneNumbers', () => {
         {
           filter: {
             administrative_area: 'administrative_area',
+            aged_numbers: true,
             best_effort: true,
+            consecutive: 3,
             country_code: 'country_code',
             exclude_held_numbers: true,
+            exclude_prev_owned_numbers: true,
             features: ['sms'],
+            international_sms_capable: true,
             limit: 0,
             locality: 'locality',
-            national_destination_code: 'national_destination_code',
+            national_destination_code: ['string'],
+            only_reserved_numbers: true,
             phone_number: {
               contains: 'contains',
               ends_with: 'ends_with',
@@ -44,6 +49,7 @@ describe('resource availablePhoneNumbers', () => {
             quickship: true,
             rate_center: 'rate_center',
             reservable: true,
+            telnyx_bundle: true,
           },
         },
         { path: '/_stainless_unknown_path' },
