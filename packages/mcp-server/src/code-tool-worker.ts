@@ -1096,6 +1096,7 @@ const fuse = new Fuse(
     'client.textToSpeech.stream',
     'client.usageReports.getOptions',
     'client.usageReports.list',
+    'client.usageReports.retrieveSummary',
     'client.userAddresses.create',
     'client.userAddresses.list',
     'client.userAddresses.retrieve',

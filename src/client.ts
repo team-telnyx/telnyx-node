@@ -1020,6 +1020,8 @@ import {
   UsageReportListParams,
   UsageReportListResponse,
   UsageReportListResponsesDefaultFlatPagination,
+  UsageReportRetrieveSummaryParams,
+  UsageReportRetrieveSummaryResponse,
   UsageReports,
 } from './resources/usage-reports';
 import {
@@ -5247,9 +5249,11 @@ export declare namespace Telnyx {
     UsageReports as UsageReports,
     type UsageReportListResponse as UsageReportListResponse,
     type UsageReportGetOptionsResponse as UsageReportGetOptionsResponse,
+    type UsageReportRetrieveSummaryResponse as UsageReportRetrieveSummaryResponse,
     type UsageReportListResponsesDefaultFlatPagination as UsageReportListResponsesDefaultFlatPagination,
     type UsageReportListParams as UsageReportListParams,
     type UsageReportGetOptionsParams as UsageReportGetOptionsParams,
+    type UsageReportRetrieveSummaryParams as UsageReportRetrieveSummaryParams,
   };
 
   export {

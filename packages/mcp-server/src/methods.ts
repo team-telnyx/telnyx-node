@@ -5922,6 +5922,12 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/usage_reports/options',
   },
   {
+    clientCallName: 'client.usageReports.retrieveSummary',
+    fullyQualifiedName: 'usageReports.retrieveSummary',
+    httpMethod: 'get',
+    httpPath: '/usage_reports/summary',
+  },
+  {
     clientCallName: 'client.userAddresses.list',
     fullyQualifiedName: 'userAddresses.list',
     httpMethod: 'get',

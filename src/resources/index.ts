@@ -1602,8 +1602,10 @@ export {
   UsageReports,
   type UsageReportListResponse,
   type UsageReportGetOptionsResponse,
+  type UsageReportRetrieveSummaryResponse,
   type UsageReportListParams,
   type UsageReportGetOptionsParams,
+  type UsageReportRetrieveSummaryParams,
   type UsageReportListResponsesDefaultFlatPagination,
 } from './usage-reports';
 export {

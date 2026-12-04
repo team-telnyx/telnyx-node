@@ -4685,11 +4685,13 @@ Types:
 
 - <code><a href="./src/resources/usage-reports.ts">UsageReportListResponse</a></code>
 - <code><a href="./src/resources/usage-reports.ts">UsageReportGetOptionsResponse</a></code>
+- <code><a href="./src/resources/usage-reports.ts">UsageReportRetrieveSummaryResponse</a></code>
 
 Methods:
 
 - <code title="get /usage_reports">client.usageReports.<a href="./src/resources/usage-reports.ts">list</a>({ ...params }) -> UsageReportListResponsesDefaultFlatPagination</code>
 - <code title="get /usage_reports/options">client.usageReports.<a href="./src/resources/usage-reports.ts">getOptions</a>({ ...params }) -> UsageReportGetOptionsResponse</code>
+- <code title="get /usage_reports/summary">client.usageReports.<a href="./src/resources/usage-reports.ts">retrieveSummary</a>({ ...params }) -> UsageReportRetrieveSummaryResponse</code>
 
 # UserAddresses
 

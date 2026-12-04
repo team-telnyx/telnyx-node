@@ -65,4 +65,32 @@ describe('resource usageReports', () => {
       ),
     ).rejects.toThrow(Telnyx.NotFoundError);
   });
+
+  // Mock server tests are disabled
+  test.skip('retrieveSummary', async () => {
+    const responsePromise = client.usageReports.retrieveSummary();
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  // Mock server tests are disabled
+  test.skip('retrieveSummary: request options and params are passed correctly', async () => {
+    // ensure the request options are being passed correctly by passing an invalid HTTP method in order to cause an error
+    await expect(
+      client.usageReports.retrieveSummary(
+        {
+          date_range: 'date_range',
+          end_date: 'end_date',
+          start_date: 'start_date',
+          authorization_bearer: 'authorization_bearer',
+        },
+        { path: '/_stainless_unknown_path' },
+      ),
+    ).rejects.toThrow(Telnyx.NotFoundError);
+  });
 });
