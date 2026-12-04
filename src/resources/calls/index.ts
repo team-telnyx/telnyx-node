@@ -36,6 +36,7 @@ export {
   type TranscriptionEngineCohereConfig,
   type TranscriptionEngineCommunityConfig,
   type TranscriptionEngineDeepgramConfig,
+  type TranscriptionEngineFishAudioConfig,
   type TranscriptionEngineGoogleConfig,
   type TranscriptionEngineHumainConfig,
   type TranscriptionEngineParakeetConfig,

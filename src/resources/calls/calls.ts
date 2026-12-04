@@ -121,6 +121,7 @@ import {
   TranscriptionEngineCohereConfig,
   TranscriptionEngineCommunityConfig,
   TranscriptionEngineDeepgramConfig,
+  TranscriptionEngineFishAudioConfig,
   TranscriptionEngineGoogleConfig,
   TranscriptionEngineHumainConfig,
   TranscriptionEngineParakeetConfig,
@@ -144,6 +145,8 @@ export class Calls extends APIResource {
    * Dial a number or SIP URI from a given connection. A successful response will
    * include a `call_leg_id` which can be used to correlate the command with
    * subsequent webhooks.
+   *
+   * Emergency calls are not supported.
    *
    * To place the call with an AI assistant from the start, include `assistant.id`
    * and any per-call overrides in the `assistant` object; Telnyx attempts to warm up
@@ -586,8 +589,8 @@ export interface ConversationRelayEmbeddedConfig {
    *   `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`,
    *   `Max`, `TTS2`.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
-   *   `VoiceId` is a Fish Voice-Library reference ID.
+   *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
+   *   `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -1146,7 +1149,7 @@ export interface CallDialParams {
    * unbridge. If not set, the default behavior is to hang up the leg. When
    * park_after_unbridge is set, link_to becomes required.
    */
-  park_after_unbridge?: string;
+  park_after_unbridge?: 'self';
 
   /**
    * The list of comma-separated codecs in a preferred order for the forked media to
@@ -1362,8 +1365,8 @@ export interface CallDialParams {
    * reached, the call will hangup and a `call.hangup` webhook with a `hangup_cause`
    * of `time_limit` will be sent. For example, by setting a time limit of 120
    * seconds, a Call Leg will be automatically terminated two minutes after being
-   * answered. The default time limit is 14400 seconds or 4 hours and this is also
-   * the maximum allowed call length.
+   * answered. The default time limit is 14,400 seconds (4 hours). The maximum
+   * allowed call length is 43,200 seconds (12 hours).
    */
   time_limit_secs?: number;
 
@@ -1731,6 +1734,7 @@ export declare namespace Calls {
     type TranscriptionEngineCohereConfig as TranscriptionEngineCohereConfig,
     type TranscriptionEngineCommunityConfig as TranscriptionEngineCommunityConfig,
     type TranscriptionEngineDeepgramConfig as TranscriptionEngineDeepgramConfig,
+    type TranscriptionEngineFishAudioConfig as TranscriptionEngineFishAudioConfig,
     type TranscriptionEngineGoogleConfig as TranscriptionEngineGoogleConfig,
     type TranscriptionEngineHumainConfig as TranscriptionEngineHumainConfig,
     type TranscriptionEngineParakeetConfig as TranscriptionEngineParakeetConfig,

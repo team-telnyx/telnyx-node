@@ -176,7 +176,8 @@ export interface OutboundVoiceProfile {
 
   /**
    * Specifies whether to enforce the daily_spend_limit on this outbound voice
-   * profile.
+   * profile. Supported emergency calls can still be placed after the daily spend
+   * limit has been reached.
    */
   daily_spend_limit_enabled?: boolean;
 
@@ -188,7 +189,7 @@ export interface OutboundVoiceProfile {
 
   /**
    * Maximum rate (price per minute) for a Destination to be allowed when making
-   * outbound calls.
+   * outbound calls. Supported emergency calls are exempt from this restriction.
    */
   max_destination_rate?: number;
 
@@ -221,7 +222,8 @@ export interface OutboundVoiceProfile {
 
   /**
    * The list of destinations you want to be able to call using this outbound voice
-   * profile formatted in alpha2.
+   * profile formatted in alpha2. Supported emergency calls are exempt from this
+   * restriction.
    */
   whitelisted_destinations?: Array<string>;
 }
@@ -379,7 +381,8 @@ export interface OutboundVoiceProfileCreateParams {
 
   /**
    * Specifies whether to enforce the daily_spend_limit on this outbound voice
-   * profile.
+   * profile. Supported emergency calls can still be placed after the daily spend
+   * limit has been reached.
    */
   daily_spend_limit_enabled?: boolean;
 
@@ -391,7 +394,7 @@ export interface OutboundVoiceProfileCreateParams {
 
   /**
    * Maximum rate (price per minute) for a Destination to be allowed when making
-   * outbound calls.
+   * outbound calls. Supported emergency calls are exempt from this restriction.
    */
   max_destination_rate?: number;
 
@@ -414,7 +417,8 @@ export interface OutboundVoiceProfileCreateParams {
 
   /**
    * The list of destinations you want to be able to call using this outbound voice
-   * profile formatted in alpha2.
+   * profile formatted in alpha2. Supported emergency calls are exempt from this
+   * restriction.
    */
   whitelisted_destinations?: Array<string>;
 }
@@ -478,7 +482,8 @@ export interface OutboundVoiceProfileUpdateParams {
 
   /**
    * Specifies whether to enforce the daily_spend_limit on this outbound voice
-   * profile.
+   * profile. Supported emergency calls can still be placed after the daily spend
+   * limit has been reached.
    */
   daily_spend_limit_enabled?: boolean;
 
@@ -490,7 +495,7 @@ export interface OutboundVoiceProfileUpdateParams {
 
   /**
    * Maximum rate (price per minute) for a Destination to be allowed when making
-   * outbound calls.
+   * outbound calls. Supported emergency calls are exempt from this restriction.
    */
   max_destination_rate?: number;
 
@@ -513,7 +518,8 @@ export interface OutboundVoiceProfileUpdateParams {
 
   /**
    * The list of destinations you want to be able to call using this outbound voice
-   * profile formatted in alpha2.
+   * profile formatted in alpha2. Supported emergency calls are exempt from this
+   * restriction.
    */
   whitelisted_destinations?: Array<string>;
 }
