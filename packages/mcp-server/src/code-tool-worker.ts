@@ -1643,6 +1643,7 @@ const fuse = new Fuse(
     'client.sttIntegrations.retrieve',
     'client.sttIntegrations.retrieveDiscoverable',
     'client.sttIntegrations.update',
+    'client.audioWatermarkDetections.create',
   ],
   { threshold: 1, shouldSort: true },
 );

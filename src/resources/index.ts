@@ -75,6 +75,11 @@ export {
 } from './alphanumeric-sender-ids';
 export { ArtifactDownloads, type ArtifactDownloadRetrieveParams } from './artifact-downloads';
 export {
+  AudioWatermarkDetections,
+  type AudioWatermarkDetectionCreateResponse,
+  type AudioWatermarkDetectionCreateParams,
+} from './audio-watermark-detections';
+export {
   AuditEvents,
   type AuditEventListResponse,
   type AuditEventListParams,

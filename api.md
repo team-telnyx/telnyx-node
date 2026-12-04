@@ -7083,3 +7083,13 @@ Methods:
 - <code title="put /stt_integrations/{id}">client.sttIntegrations.<a href="./src/resources/stt-integrations.ts">replace</a>(id, { ...params }) -> CommunitySttEngine</code>
 - <code title="post /stt_integrations/{id}/disable">client.sttIntegrations.<a href="./src/resources/stt-integrations.ts">disable</a>(id) -> CommunitySttEngine</code>
 - <code title="post /stt_integrations/{id}/enable">client.sttIntegrations.<a href="./src/resources/stt-integrations.ts">enable</a>(id) -> CommunitySttEngine</code>
+
+# AudioWatermarkDetections
+
+Types:
+
+- <code><a href="./src/resources/audio-watermark-detections.ts">AudioWatermarkDetectionCreateResponse</a></code>
+
+Methods:
+
+- <code title="post /audio_watermark_detections">client.audioWatermarkDetections.<a href="./src/resources/audio-watermark-detections.ts">create</a>({ ...params }) -> AudioWatermarkDetectionCreateResponse</code>

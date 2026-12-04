@@ -84,6 +84,11 @@ import {
 } from './resources/alphanumeric-sender-ids';
 import { ArtifactDownloadRetrieveParams, ArtifactDownloads } from './resources/artifact-downloads';
 import {
+  AudioWatermarkDetectionCreateParams,
+  AudioWatermarkDetectionCreateResponse,
+  AudioWatermarkDetections,
+} from './resources/audio-watermark-detections';
+import {
   AuditEventListParams,
   AuditEventListResponse,
   AuditEventListResponsesDefaultFlatPagination,
@@ -3504,6 +3509,10 @@ export class Telnyx {
    * Register and manage speech-to-text (STT) engines you publish, and find the public engines other organizations published, so an AI Assistant, TeXML, Call Control or a WebSocket session can transcribe with one, using your own key for it, instead of a Telnyx-integrated vendor.
    */
   sttIntegrations: API.SttIntegrations = new API.SttIntegrations(this);
+  /**
+   * Detect the Telnyx text-to-speech watermark in audio.
+   */
+  audioWatermarkDetections: API.AudioWatermarkDetections = new API.AudioWatermarkDetections(this);
 }
 
 Telnyx.BrowserSessions = BrowserSessions;
@@ -3710,6 +3719,7 @@ Telnyx.MeetingBot = MeetingBot;
 Telnyx.DNSServers = DNSServers;
 Telnyx.Iam = Iam;
 Telnyx.SttIntegrations = SttIntegrations;
+Telnyx.AudioWatermarkDetections = AudioWatermarkDetections;
 
 export declare namespace Telnyx {
   export type RequestOptions = Opts.RequestOptions;
@@ -5957,6 +5967,12 @@ export declare namespace Telnyx {
     type SttIntegrationRetrieveDiscoverableParams as SttIntegrationRetrieveDiscoverableParams,
     type SttIntegrationUpdateParams as SttIntegrationUpdateParams,
     type SttIntegrationReplaceParams as SttIntegrationReplaceParams,
+  };
+
+  export {
+    AudioWatermarkDetections as AudioWatermarkDetections,
+    type AudioWatermarkDetectionCreateResponse as AudioWatermarkDetectionCreateResponse,
+    type AudioWatermarkDetectionCreateParams as AudioWatermarkDetectionCreateParams,
   };
 
   export type APIError = API.APIError;

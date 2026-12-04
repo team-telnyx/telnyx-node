@@ -9203,6 +9203,12 @@ export const sdkMethods: SdkMethod[] = [
     httpMethod: 'post',
     httpPath: '/stt_integrations/{id}/enable',
   },
+  {
+    clientCallName: 'client.audioWatermarkDetections.create',
+    fullyQualifiedName: 'audioWatermarkDetections.create',
+    httpMethod: 'post',
+    httpPath: '/audio_watermark_detections',
+  },
 ];
 
 function allowedMethodsForCodeTool(options: McpOptions | undefined): SdkMethod[] | undefined {
