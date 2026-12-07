@@ -8,9 +8,10 @@ export {
   type MdrDetailReportResponse,
   type MessagingCreateResponse,
   type MessagingRetrieveResponse,
-  type MessagingListResponse,
   type MessagingDeleteResponse,
+  type MessagingListParams,
   type MessagingCreateParams,
+  type MdrDetailReportResponsesDefaultFlatPagination,
 } from './messaging';
 export {
   SpeechToText,
@@ -19,6 +20,7 @@ export {
   type SpeechToTextRetrieveResponse,
   type SpeechToTextListResponse,
   type SpeechToTextDeleteResponse,
+  type SpeechToTextListParams,
   type SpeechToTextCreateParams,
 } from './speech-to-text';
 export {
@@ -26,8 +28,9 @@ export {
   type CdrDetailedReqResponse,
   type VoiceCreateResponse,
   type VoiceRetrieveResponse,
-  type VoiceListResponse,
   type VoiceDeleteResponse,
   type VoiceRetrieveFieldsResponse,
+  type VoiceListParams,
   type VoiceCreateParams,
+  type CdrDetailedReqResponsesDefaultFlatPagination,
 } from './voice';

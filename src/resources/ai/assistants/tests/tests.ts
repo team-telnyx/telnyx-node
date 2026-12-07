@@ -61,7 +61,7 @@ export class Tests extends APIResource {
    * ```ts
    * const assistantTest =
    *   await client.ai.assistants.tests.create({
-   *     destination: '+15551234567',
+   *     destination: '550e8400-e29b-41d4-a716-446655440000',
    *     instructions:
    *       'Act as a frustrated customer who received a damaged product. Ask for a refund and escalate if not satisfied with the initial response.',
    *     name: 'Customer Support Bot Test',
@@ -238,8 +238,9 @@ export interface TestListParams extends DefaultFlatPaginationParams {
 
 export interface TestCreateParams {
   /**
-   * Body param: The target destination for the test conversation. Format depends on
-   * the channel: phone number for SMS/voice, webhook URL for web chat, etc.
+   * Body param: The target destination for the test conversation. Use the assistant
+   * ID for `web_chat` (the default channel), or an E.164 phone number for
+   * `phone_call`.
    */
   destination: string;
 

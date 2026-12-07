@@ -18,8 +18,11 @@ export class SpeechToText extends APIResource {
    *   await client.legacy.reporting.batchDetailRecords.speechToText.list();
    * ```
    */
-  list(options?: RequestOptions): APIPromise<SpeechToTextListResponse> {
-    return this._client.get('/legacy/reporting/batch_detail_records/speech_to_text', options);
+  list(
+    query: SpeechToTextListParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<SpeechToTextListResponse> {
+    return this._client.get('/legacy/reporting/batch_detail_records/speech_to_text', { query, ...options });
   }
 
   /**
@@ -109,6 +112,12 @@ export interface SpeechToTextDeleteResponse {
   data?: SttDetailReportResponse;
 }
 
+export interface SpeechToTextListParams {
+  'page[number]'?: number;
+
+  'page[size]'?: number;
+}
+
 export interface SpeechToTextCreateParams {
   /**
    * End date in ISO format with timezone (date range must be up to one month)
@@ -128,6 +137,7 @@ export declare namespace SpeechToText {
     type SpeechToTextRetrieveResponse as SpeechToTextRetrieveResponse,
     type SpeechToTextListResponse as SpeechToTextListResponse,
     type SpeechToTextDeleteResponse as SpeechToTextDeleteResponse,
+    type SpeechToTextListParams as SpeechToTextListParams,
     type SpeechToTextCreateParams as SpeechToTextCreateParams,
   };
 }
