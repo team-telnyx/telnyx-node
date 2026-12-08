@@ -84,6 +84,11 @@ import {
 } from './resources/alphanumeric-sender-ids';
 import { ArtifactDownloadRetrieveParams, ArtifactDownloads } from './resources/artifact-downloads';
 import {
+  AudioWatermarkDetectionCreateParams,
+  AudioWatermarkDetectionCreateResponse,
+  AudioWatermarkDetections,
+} from './resources/audio-watermark-detections';
+import {
   AuditEventListParams,
   AuditEventListResponse,
   AuditEventListResponsesDefaultFlatPagination,
@@ -132,12 +137,7 @@ import {
   BotChallengeCreateResponse,
 } from './resources/bot-challenge';
 import { BotSessionListParams, BotSessionListResponse, BotSessions } from './resources/bot-sessions';
-import {
-  BotSignup,
-  BotSignupCreateParams,
-  BotSignupResendMagicLinkParams,
-  SuccessResponse,
-} from './resources/bot-signup';
+import { BotSignup, BotSignupCreateParams, SuccessResponse } from './resources/bot-signup';
 import {
   BulkSimCardActionDetailed,
   BulkSimCardActionDetailedsDefaultFlatPagination,
@@ -373,11 +373,6 @@ import {
 } from './resources/fqdns';
 import { GlobalIPAllowedPortListResponse, GlobalIPAllowedPorts } from './resources/global-ip-allowed-ports';
 import {
-  GlobalIPAssignmentHealth,
-  GlobalIPAssignmentHealthRetrieveParams,
-  GlobalIPAssignmentHealthRetrieveResponse,
-} from './resources/global-ip-assignment-health';
-import {
   GlobalIPAssignment,
   GlobalIPAssignmentCreateParams,
   GlobalIPAssignmentCreateResponse,
@@ -415,11 +410,6 @@ import {
   GlobalIPLatencyRetrieveResponse,
 } from './resources/global-ip-latency';
 import { GlobalIPProtocolListResponse, GlobalIPProtocols } from './resources/global-ip-protocols';
-import {
-  GlobalIPUsage,
-  GlobalIPUsageRetrieveParams,
-  GlobalIPUsageRetrieveResponse,
-} from './resources/global-ip-usage';
 import {
   GlobalIP,
   GlobalIPCreateParams,
@@ -611,8 +601,6 @@ import {
   NotificationChannelDeleteResponse,
   NotificationChannelListParams,
   NotificationChannelRetrieveResponse,
-  NotificationChannelUpdateParams,
-  NotificationChannelUpdateResponse,
   NotificationChannels,
   NotificationChannelsDefaultFlatPagination,
 } from './resources/notification-channels';
@@ -719,7 +707,6 @@ import {
   OAuthClientUpdateResponse,
   OAuthClients,
   OAuthClientsDefaultFlatPagination,
-  OAuthOAuthPaginationMeta,
   PaginationMetaOAuth,
 } from './resources/oauth-clients';
 import {
@@ -925,7 +912,6 @@ import {
 import {
   SiprecConnectorCreateParams,
   SiprecConnectorResponse,
-  SiprecConnectorUpdateParams,
   SiprecConnectors,
 } from './resources/siprec-connectors';
 import {
@@ -956,11 +942,11 @@ import {
   UpdateCommunitySttEngineRequest,
 } from './resources/stt-integrations';
 import {
-  NumbersSubNumberOrder,
   SubNumberOrder,
   SubNumberOrderCancelResponse,
   SubNumberOrderListParams,
   SubNumberOrderListResponse,
+  SubNumberOrderPhoneNumber,
   SubNumberOrderRegulatoryRequirement,
   SubNumberOrderRetrieveParams,
   SubNumberOrderRetrieveResponse,
@@ -1039,6 +1025,8 @@ import {
   UsageReportListParams,
   UsageReportListResponse,
   UsageReportListResponsesDefaultFlatPagination,
+  UsageReportRetrieveSummaryParams,
+  UsageReportRetrieveSummaryResponse,
   UsageReports,
 } from './resources/usage-reports';
 import {
@@ -1048,8 +1036,7 @@ import {
   UserAddressListParams,
   UserAddressRetrieveResponse,
   UserAddresses,
-  UserAddressesUserAddress,
-  UserAddressesUserAddressesDefaultFlatPagination,
+  UserAddressesDefaultFlatPagination,
 } from './resources/user-addresses';
 import {
   UserProfile,
@@ -1261,7 +1248,6 @@ import {
   InboundSipHeader,
   MessagingInboundMessage,
   NumberOrderStatusUpdate,
-  NumberOrderStatusUpdateWebhookEvent,
   NumberReputationExternalVerificationStatusChangedWebhookEvent,
   NumberReputationNumberFlaggedWebhookEvent,
   NumberReputationNumberRemovedWebhookEvent,
@@ -1334,8 +1320,7 @@ import {
   WirelessBlocklistUpdateParams,
   WirelessBlocklistUpdateResponse,
   WirelessBlocklists,
-  WirelessWirelessBlocklist,
-  WirelessWirelessBlocklistsDefaultFlatPagination,
+  WirelessBlocklistsDefaultFlatPagination,
 } from './resources/wireless-blocklists';
 import { Actions, WirelessError } from './resources/actions/actions';
 import {
@@ -1500,7 +1485,6 @@ import {
   EmailDomainResponse,
   EmailDomainRetrieveDNSRecordsResponse,
   EmailDomainRetrieveHealthResponse,
-  EmailDomainRotateDkimResponse,
   EmailDomainStatus,
   EmailDomainType,
   EmailDomainUpdateParams,
@@ -1660,8 +1644,6 @@ import {
   MessageCancelScheduledResponse,
   MessageRetrieveGroupMessagesResponse,
   MessageRetrieveResponse,
-  MessageScheduleParams,
-  MessageScheduleResponse,
   MessageSendGroupMmsParams,
   MessageSendGroupMmsResponse,
   MessageSendLongCodeParams,
@@ -1709,8 +1691,6 @@ import {
   MessagingHostedNumberOrders,
 } from './resources/messaging-hosted-number-orders/messaging-hosted-number-orders';
 import {
-  MessagingMessagingProfile,
-  MessagingMessagingProfilesDefaultFlatPagination,
   MessagingProfile,
   MessagingProfileCreateParams,
   MessagingProfileCreateResponse,
@@ -1726,6 +1706,7 @@ import {
   MessagingProfileUpdateParams,
   MessagingProfileUpdateResponse,
   MessagingProfiles,
+  MessagingProfilesDefaultFlatPagination,
   Mm7Metadata,
   NumberPoolSettings,
   URLShortenerSettings,
@@ -1811,7 +1792,6 @@ import {
   PortingOrderRetrieveParams,
   PortingOrderRetrieveRequirementsParams,
   PortingOrderRetrieveRequirementsResponse,
-  PortingOrderRetrieveRequirementsResponsesDefaultFlatPagination,
   PortingOrderRetrieveResponse,
   PortingOrderRetrieveSubRequestResponse,
   PortingOrderType,
@@ -1854,14 +1834,7 @@ import {
   RecordingResponseDataDefaultFlatPagination,
   Recordings,
 } from './resources/recordings/recordings';
-import {
-  ReportListMdrsParams,
-  ReportListMdrsResponse,
-  ReportListWdrsParams,
-  ReportListWdrsResponse,
-  ReportListWdrsResponsesDefaultFlatPagination,
-  Reports,
-} from './resources/reports/reports';
+import { Reports } from './resources/reports/reports';
 import { Reputation } from './resources/reputation/reputation';
 import {
   Room,
@@ -3000,10 +2973,6 @@ export class Telnyx {
   /**
    * Global IPs
    */
-  globalIPAssignmentHealth: API.GlobalIPAssignmentHealth = new API.GlobalIPAssignmentHealth(this);
-  /**
-   * Global IPs
-   */
   globalIPAssignments: API.GlobalIPAssignments = new API.GlobalIPAssignments(this);
   /**
    * Global IPs
@@ -3025,10 +2994,6 @@ export class Telnyx {
    * Global IPs
    */
   globalIPProtocols: API.GlobalIPProtocols = new API.GlobalIPProtocols(this);
-  /**
-   * Global IPs
-   */
-  globalIPUsage: API.GlobalIPUsage = new API.GlobalIPUsage(this);
   /**
    * Global IPs
    */
@@ -3543,6 +3508,10 @@ export class Telnyx {
    * Register and manage speech-to-text (STT) engines you publish, and find the public engines other organizations published, so an AI Assistant, TeXML, Call Control or a WebSocket session can transcribe with one, using your own key for it, instead of a Telnyx-integrated vendor.
    */
   sttIntegrations: API.SttIntegrations = new API.SttIntegrations(this);
+  /**
+   * Detect the Telnyx text-to-speech watermark in audio.
+   */
+  audioWatermarkDetections: API.AudioWatermarkDetections = new API.AudioWatermarkDetections(this);
 }
 
 Telnyx.BrowserSessions = BrowserSessions;
@@ -3590,14 +3559,12 @@ Telnyx.Faxes = Faxes;
 Telnyx.FqdnConnections = FqdnConnections;
 Telnyx.Fqdns = Fqdns;
 Telnyx.GlobalIPAllowedPorts = GlobalIPAllowedPorts;
-Telnyx.GlobalIPAssignmentHealth = GlobalIPAssignmentHealth;
 Telnyx.GlobalIPAssignments = GlobalIPAssignments;
 Telnyx.GlobalIPAssignmentsUsage = GlobalIPAssignmentsUsage;
 Telnyx.GlobalIPHealthCheckTypes = GlobalIPHealthCheckTypes;
 Telnyx.GlobalIPHealthChecks = GlobalIPHealthChecks;
 Telnyx.GlobalIPLatency = GlobalIPLatency;
 Telnyx.GlobalIPProtocols = GlobalIPProtocols;
-Telnyx.GlobalIPUsage = GlobalIPUsage;
 Telnyx.GlobalIPs = GlobalIPs;
 Telnyx.InboundChannels = InboundChannels;
 Telnyx.IntegrationSecrets = IntegrationSecrets;
@@ -3751,6 +3718,7 @@ Telnyx.MeetingBot = MeetingBot;
 Telnyx.DNSServers = DNSServers;
 Telnyx.Iam = Iam;
 Telnyx.SttIntegrations = SttIntegrations;
+Telnyx.AudioWatermarkDetections = AudioWatermarkDetections;
 
 export declare namespace Telnyx {
   export type RequestOptions = Opts.RequestOptions;
@@ -3867,7 +3835,6 @@ export declare namespace Telnyx {
   export {
     OAuthClients as OAuthClients,
     type OAuthClient as OAuthClient,
-    type OAuthOAuthPaginationMeta as OAuthOAuthPaginationMeta,
     type PaginationMetaOAuth as PaginationMetaOAuth,
     type OAuthClientCreateResponse as OAuthClientCreateResponse,
     type OAuthClientRetrieveResponse as OAuthClientRetrieveResponse,
@@ -4018,7 +3985,6 @@ export declare namespace Telnyx {
     type DeliveryUpdateWebhookEvent as DeliveryUpdateWebhookEvent,
     type HostedNumberOrderEventWebhookEvent as HostedNumberOrderEventWebhookEvent,
     type InboundMessageWebhookEvent as InboundMessageWebhookEvent,
-    type NumberOrderStatusUpdateWebhookEvent as NumberOrderStatusUpdateWebhookEvent,
     type NumberReputationExternalVerificationStatusChangedWebhookEvent as NumberReputationExternalVerificationStatusChangedWebhookEvent,
     type NumberReputationNumberFlaggedWebhookEvent as NumberReputationNumberFlaggedWebhookEvent,
     type NumberReputationNumberRemovedWebhookEvent as NumberReputationNumberRemovedWebhookEvent,
@@ -4443,12 +4409,6 @@ export declare namespace Telnyx {
   };
 
   export {
-    GlobalIPAssignmentHealth as GlobalIPAssignmentHealth,
-    type GlobalIPAssignmentHealthRetrieveResponse as GlobalIPAssignmentHealthRetrieveResponse,
-    type GlobalIPAssignmentHealthRetrieveParams as GlobalIPAssignmentHealthRetrieveParams,
-  };
-
-  export {
     GlobalIPAssignments as GlobalIPAssignments,
     type GlobalIPAssignment as GlobalIPAssignment,
     type Record as Record,
@@ -4493,12 +4453,6 @@ export declare namespace Telnyx {
   export {
     GlobalIPProtocols as GlobalIPProtocols,
     type GlobalIPProtocolListResponse as GlobalIPProtocolListResponse,
-  };
-
-  export {
-    GlobalIPUsage as GlobalIPUsage,
-    type GlobalIPUsageRetrieveResponse as GlobalIPUsageRetrieveResponse,
-    type GlobalIPUsageRetrieveParams as GlobalIPUsageRetrieveParams,
   };
 
   export {
@@ -4634,7 +4588,6 @@ export declare namespace Telnyx {
     type MessageRetrieveResponse as MessageRetrieveResponse,
     type MessageCancelScheduledResponse as MessageCancelScheduledResponse,
     type MessageRetrieveGroupMessagesResponse as MessageRetrieveGroupMessagesResponse,
-    type MessageScheduleResponse as MessageScheduleResponse,
     type MessageSendResponse as MessageSendResponse,
     type MessageSendGroupMmsResponse as MessageSendGroupMmsResponse,
     type MessageSendLongCodeResponse as MessageSendLongCodeResponse,
@@ -4647,7 +4600,6 @@ export declare namespace Telnyx {
     type MessageSendNumberPoolParams as MessageSendNumberPoolParams,
     type MessageSendShortCodeParams as MessageSendShortCodeParams,
     type MessageSendGroupMmsParams as MessageSendGroupMmsParams,
-    type MessageScheduleParams as MessageScheduleParams,
     type MessageSendWithAlphanumericSenderParams as MessageSendWithAlphanumericSenderParams,
     type MessageWhatsappParams as MessageWhatsappParams,
   };
@@ -4696,7 +4648,6 @@ export declare namespace Telnyx {
 
   export {
     MessagingProfiles as MessagingProfiles,
-    type MessagingMessagingProfile as MessagingMessagingProfile,
     type MessagingProfile as MessagingProfile,
     type MessagingProfileFeatures as MessagingProfileFeatures,
     type Mm7Metadata as Mm7Metadata,
@@ -4707,7 +4658,7 @@ export declare namespace Telnyx {
     type MessagingProfileUpdateResponse as MessagingProfileUpdateResponse,
     type MessagingProfileDeleteResponse as MessagingProfileDeleteResponse,
     type MessagingProfileRetrieveMetricsResponse as MessagingProfileRetrieveMetricsResponse,
-    type MessagingMessagingProfilesDefaultFlatPagination as MessagingMessagingProfilesDefaultFlatPagination,
+    type MessagingProfilesDefaultFlatPagination as MessagingProfilesDefaultFlatPagination,
     type MessagingProfileListParams as MessagingProfileListParams,
     type MessagingProfileCreateParams as MessagingProfileCreateParams,
     type MessagingProfileUpdateParams as MessagingProfileUpdateParams,
@@ -4774,12 +4725,10 @@ export declare namespace Telnyx {
     type NotificationChannel as NotificationChannel,
     type NotificationChannelCreateResponse as NotificationChannelCreateResponse,
     type NotificationChannelRetrieveResponse as NotificationChannelRetrieveResponse,
-    type NotificationChannelUpdateResponse as NotificationChannelUpdateResponse,
     type NotificationChannelDeleteResponse as NotificationChannelDeleteResponse,
     type NotificationChannelsDefaultFlatPagination as NotificationChannelsDefaultFlatPagination,
     type NotificationChannelListParams as NotificationChannelListParams,
     type NotificationChannelCreateParams as NotificationChannelCreateParams,
-    type NotificationChannelUpdateParams as NotificationChannelUpdateParams,
   };
 
   export {
@@ -4968,7 +4917,6 @@ export declare namespace Telnyx {
     type PortingOrderRetrieveRequirementsResponse as PortingOrderRetrieveRequirementsResponse,
     type PortingOrderRetrieveSubRequestResponse as PortingOrderRetrieveSubRequestResponse,
     type PortingOrdersDefaultFlatPagination as PortingOrdersDefaultFlatPagination,
-    type PortingOrderRetrieveRequirementsResponsesDefaultFlatPagination as PortingOrderRetrieveRequirementsResponsesDefaultFlatPagination,
     type PortingOrderListParams as PortingOrderListParams,
     type PortingOrderCreateParams as PortingOrderCreateParams,
     type PortingOrderRetrieveParams as PortingOrderRetrieveParams,
@@ -5064,14 +5012,7 @@ export declare namespace Telnyx {
     type RegulatoryRequirementRetrieveParams as RegulatoryRequirementRetrieveParams,
   };
 
-  export {
-    Reports as Reports,
-    type ReportListMdrsResponse as ReportListMdrsResponse,
-    type ReportListWdrsResponse as ReportListWdrsResponse,
-    type ReportListWdrsResponsesDefaultFlatPagination as ReportListWdrsResponsesDefaultFlatPagination,
-    type ReportListMdrsParams as ReportListMdrsParams,
-    type ReportListWdrsParams as ReportListWdrsParams,
-  };
+  export { Reports as Reports };
 
   export {
     SpeechToText as SpeechToText,
@@ -5231,7 +5172,6 @@ export declare namespace Telnyx {
     SiprecConnectors as SiprecConnectors,
     type SiprecConnectorResponse as SiprecConnectorResponse,
     type SiprecConnectorCreateParams as SiprecConnectorCreateParams,
-    type SiprecConnectorUpdateParams as SiprecConnectorUpdateParams,
   };
 
   export {
@@ -5241,8 +5181,8 @@ export declare namespace Telnyx {
 
   export {
     SubNumberOrders as SubNumberOrders,
-    type NumbersSubNumberOrder as NumbersSubNumberOrder,
     type SubNumberOrder as SubNumberOrder,
+    type SubNumberOrderPhoneNumber as SubNumberOrderPhoneNumber,
     type SubNumberOrderRegulatoryRequirement as SubNumberOrderRegulatoryRequirement,
     type SubNumberOrderRetrieveResponse as SubNumberOrderRetrieveResponse,
     type SubNumberOrderUpdateResponse as SubNumberOrderUpdateResponse,
@@ -5317,18 +5257,19 @@ export declare namespace Telnyx {
     UsageReports as UsageReports,
     type UsageReportListResponse as UsageReportListResponse,
     type UsageReportGetOptionsResponse as UsageReportGetOptionsResponse,
+    type UsageReportRetrieveSummaryResponse as UsageReportRetrieveSummaryResponse,
     type UsageReportListResponsesDefaultFlatPagination as UsageReportListResponsesDefaultFlatPagination,
     type UsageReportListParams as UsageReportListParams,
     type UsageReportGetOptionsParams as UsageReportGetOptionsParams,
+    type UsageReportRetrieveSummaryParams as UsageReportRetrieveSummaryParams,
   };
 
   export {
     UserAddresses as UserAddresses,
     type UserAddress as UserAddress,
-    type UserAddressesUserAddress as UserAddressesUserAddress,
     type UserAddressCreateResponse as UserAddressCreateResponse,
     type UserAddressRetrieveResponse as UserAddressRetrieveResponse,
-    type UserAddressesUserAddressesDefaultFlatPagination as UserAddressesUserAddressesDefaultFlatPagination,
+    type UserAddressesDefaultFlatPagination as UserAddressesDefaultFlatPagination,
     type UserAddressListParams as UserAddressListParams,
     type UserAddressCreateParams as UserAddressCreateParams,
   };
@@ -5451,11 +5392,10 @@ export declare namespace Telnyx {
   export {
     WirelessBlocklists as WirelessBlocklists,
     type WirelessBlocklist as WirelessBlocklist,
-    type WirelessWirelessBlocklist as WirelessWirelessBlocklist,
     type WirelessBlocklistCreateResponse as WirelessBlocklistCreateResponse,
     type WirelessBlocklistRetrieveResponse as WirelessBlocklistRetrieveResponse,
     type WirelessBlocklistUpdateResponse as WirelessBlocklistUpdateResponse,
-    type WirelessWirelessBlocklistsDefaultFlatPagination as WirelessWirelessBlocklistsDefaultFlatPagination,
+    type WirelessBlocklistsDefaultFlatPagination as WirelessBlocklistsDefaultFlatPagination,
     type WirelessBlocklistListParams as WirelessBlocklistListParams,
     type WirelessBlocklistUpdateParams as WirelessBlocklistUpdateParams,
     type WirelessBlocklistCreateParams as WirelessBlocklistCreateParams,
@@ -5717,7 +5657,6 @@ export declare namespace Telnyx {
     type EmailDomainVerification as EmailDomainVerification,
     type EmailDomainRetrieveDNSRecordsResponse as EmailDomainRetrieveDNSRecordsResponse,
     type EmailDomainRetrieveHealthResponse as EmailDomainRetrieveHealthResponse,
-    type EmailDomainRotateDkimResponse as EmailDomainRotateDkimResponse,
     type EmailDomainsDefaultFlatPagination as EmailDomainsDefaultFlatPagination,
     type EmailDomainListParams as EmailDomainListParams,
     type EmailDomainCreateParams as EmailDomainCreateParams,
@@ -5864,7 +5803,6 @@ export declare namespace Telnyx {
     BotSignup as BotSignup,
     type SuccessResponse as SuccessResponse,
     type BotSignupCreateParams as BotSignupCreateParams,
-    type BotSignupResendMagicLinkParams as BotSignupResendMagicLinkParams,
   };
 
   export {
@@ -6029,6 +5967,12 @@ export declare namespace Telnyx {
     type SttIntegrationReplaceParams as SttIntegrationReplaceParams,
   };
 
+  export {
+    AudioWatermarkDetections as AudioWatermarkDetections,
+    type AudioWatermarkDetectionCreateResponse as AudioWatermarkDetectionCreateResponse,
+    type AudioWatermarkDetectionCreateParams as AudioWatermarkDetectionCreateParams,
+  };
+
   export type APIError = API.APIError;
   export type AvailablePhoneNumbersMetadata = API.AvailablePhoneNumbersMetadata;
   export type AzureVoiceSettings = API.AzureVoiceSettings;
@@ -6046,7 +5990,6 @@ export declare namespace Telnyx {
   export type DocReqsRequirementType = API.DocReqsRequirementType;
   export type Feature = API.Feature;
   export type HostedNumber = API.HostedNumber;
-  export type InboundMessagePayload = API.InboundMessagePayload;
   export type InworldVoiceSettings = API.InworldVoiceSettings;
   export type MessagingError = API.MessagingError;
   export type MessagingFeatureSet = API.MessagingFeatureSet;

@@ -42,3 +42,10 @@ export {
   type MessageListParams,
   type MessageListResponsesDefaultFlatPagination,
 } from './messages';
+export {
+  Quality,
+  type ConversationQuality,
+  type QualityGetResponse,
+  type QualityListParams,
+  type ConversationQualitiesDefaultFlatPagination,
+} from './quality';

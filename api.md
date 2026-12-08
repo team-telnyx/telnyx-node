@@ -19,7 +19,6 @@ Types:
 - <code><a href="./src/resources/shared.ts">DocReqsRequirementType</a></code>
 - <code><a href="./src/resources/shared.ts">Feature</a></code>
 - <code><a href="./src/resources/shared.ts">HostedNumber</a></code>
-- <code><a href="./src/resources/shared.ts">InboundMessagePayload</a></code>
 - <code><a href="./src/resources/shared.ts">InworldVoiceSettings</a></code>
 - <code><a href="./src/resources/shared.ts">MessagingError</a></code>
 - <code><a href="./src/resources/shared.ts">MessagingFeatureSet</a></code>
@@ -104,12 +103,11 @@ Types:
 - <code><a href="./src/resources/legacy/reporting/batch-detail-records/messaging.ts">MdrDetailReportResponse</a></code>
 - <code><a href="./src/resources/legacy/reporting/batch-detail-records/messaging.ts">MessagingCreateResponse</a></code>
 - <code><a href="./src/resources/legacy/reporting/batch-detail-records/messaging.ts">MessagingRetrieveResponse</a></code>
-- <code><a href="./src/resources/legacy/reporting/batch-detail-records/messaging.ts">MessagingListResponse</a></code>
 - <code><a href="./src/resources/legacy/reporting/batch-detail-records/messaging.ts">MessagingDeleteResponse</a></code>
 
 Methods:
 
-- <code title="get /legacy/reporting/batch_detail_records/messaging">client.legacy.reporting.batchDetailRecords.messaging.<a href="./src/resources/legacy/reporting/batch-detail-records/messaging.ts">list</a>() -> MessagingListResponse</code>
+- <code title="get /legacy/reporting/batch_detail_records/messaging">client.legacy.reporting.batchDetailRecords.messaging.<a href="./src/resources/legacy/reporting/batch-detail-records/messaging.ts">list</a>({ ...params }) -> MdrDetailReportResponsesDefaultFlatPagination</code>
 - <code title="post /legacy/reporting/batch_detail_records/messaging">client.legacy.reporting.batchDetailRecords.messaging.<a href="./src/resources/legacy/reporting/batch-detail-records/messaging.ts">create</a>({ ...params }) -> MessagingCreateResponse</code>
 - <code title="delete /legacy/reporting/batch_detail_records/messaging/{id}">client.legacy.reporting.batchDetailRecords.messaging.<a href="./src/resources/legacy/reporting/batch-detail-records/messaging.ts">delete</a>(id) -> MessagingDeleteResponse</code>
 - <code title="get /legacy/reporting/batch_detail_records/messaging/{id}">client.legacy.reporting.batchDetailRecords.messaging.<a href="./src/resources/legacy/reporting/batch-detail-records/messaging.ts">retrieve</a>(id) -> MessagingRetrieveResponse</code>
@@ -126,7 +124,7 @@ Types:
 
 Methods:
 
-- <code title="get /legacy/reporting/batch_detail_records/speech_to_text">client.legacy.reporting.batchDetailRecords.speechToText.<a href="./src/resources/legacy/reporting/batch-detail-records/speech-to-text.ts">list</a>() -> SpeechToTextListResponse</code>
+- <code title="get /legacy/reporting/batch_detail_records/speech_to_text">client.legacy.reporting.batchDetailRecords.speechToText.<a href="./src/resources/legacy/reporting/batch-detail-records/speech-to-text.ts">list</a>({ ...params }) -> SpeechToTextListResponse</code>
 - <code title="post /legacy/reporting/batch_detail_records/speech_to_text">client.legacy.reporting.batchDetailRecords.speechToText.<a href="./src/resources/legacy/reporting/batch-detail-records/speech-to-text.ts">create</a>({ ...params }) -> SpeechToTextCreateResponse</code>
 - <code title="delete /legacy/reporting/batch_detail_records/speech_to_text/{id}">client.legacy.reporting.batchDetailRecords.speechToText.<a href="./src/resources/legacy/reporting/batch-detail-records/speech-to-text.ts">delete</a>(id) -> SpeechToTextDeleteResponse</code>
 - <code title="get /legacy/reporting/batch_detail_records/speech_to_text/{id}">client.legacy.reporting.batchDetailRecords.speechToText.<a href="./src/resources/legacy/reporting/batch-detail-records/speech-to-text.ts">retrieve</a>(id) -> SpeechToTextRetrieveResponse</code>
@@ -138,13 +136,12 @@ Types:
 - <code><a href="./src/resources/legacy/reporting/batch-detail-records/voice.ts">CdrDetailedReqResponse</a></code>
 - <code><a href="./src/resources/legacy/reporting/batch-detail-records/voice.ts">VoiceCreateResponse</a></code>
 - <code><a href="./src/resources/legacy/reporting/batch-detail-records/voice.ts">VoiceRetrieveResponse</a></code>
-- <code><a href="./src/resources/legacy/reporting/batch-detail-records/voice.ts">VoiceListResponse</a></code>
 - <code><a href="./src/resources/legacy/reporting/batch-detail-records/voice.ts">VoiceDeleteResponse</a></code>
 - <code><a href="./src/resources/legacy/reporting/batch-detail-records/voice.ts">VoiceRetrieveFieldsResponse</a></code>
 
 Methods:
 
-- <code title="get /legacy/reporting/batch_detail_records/voice">client.legacy.reporting.batchDetailRecords.voice.<a href="./src/resources/legacy/reporting/batch-detail-records/voice.ts">list</a>() -> VoiceListResponse</code>
+- <code title="get /legacy/reporting/batch_detail_records/voice">client.legacy.reporting.batchDetailRecords.voice.<a href="./src/resources/legacy/reporting/batch-detail-records/voice.ts">list</a>({ ...params }) -> CdrDetailedReqResponsesDefaultFlatPagination</code>
 - <code title="post /legacy/reporting/batch_detail_records/voice">client.legacy.reporting.batchDetailRecords.voice.<a href="./src/resources/legacy/reporting/batch-detail-records/voice.ts">create</a>({ ...params }) -> VoiceCreateResponse</code>
 - <code title="get /legacy/reporting/batch_detail_records/voice/fields">client.legacy.reporting.batchDetailRecords.voice.<a href="./src/resources/legacy/reporting/batch-detail-records/voice.ts">retrieveFields</a>() -> VoiceRetrieveFieldsResponse</code>
 - <code title="delete /legacy/reporting/batch_detail_records/voice/{id}">client.legacy.reporting.batchDetailRecords.voice.<a href="./src/resources/legacy/reporting/batch-detail-records/voice.ts">delete</a>(id) -> VoiceDeleteResponse</code>
@@ -238,7 +235,6 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/oauth-clients.ts">OAuthClient</a></code>
-- <code><a href="./src/resources/oauth-clients.ts">OAuthOAuthPaginationMeta</a></code>
 - <code><a href="./src/resources/oauth-clients.ts">PaginationMetaOAuth</a></code>
 - <code><a href="./src/resources/oauth-clients.ts">OAuthClientCreateResponse</a></code>
 - <code><a href="./src/resources/oauth-clients.ts">OAuthClientRetrieveResponse</a></code>
@@ -250,7 +246,7 @@ Methods:
 - <code title="post /oauth_clients">client.oauthClients.<a href="./src/resources/oauth-clients.ts">create</a>({ ...params }) -> OAuthClientCreateResponse</code>
 - <code title="delete /oauth_clients/{id}">client.oauthClients.<a href="./src/resources/oauth-clients.ts">delete</a>(id) -> void</code>
 - <code title="get /oauth_clients/{id}">client.oauthClients.<a href="./src/resources/oauth-clients.ts">retrieve</a>(id) -> OAuthClientRetrieveResponse</code>
-- <code title="put /oauth_clients/{id}">client.oauthClients.<a href="./src/resources/oauth-clients.ts">update</a>(id, { ...params }) -> OAuthClientUpdateResponse</code>
+- <code title="patch /oauth_clients/{id}">client.oauthClients.<a href="./src/resources/oauth-clients.ts">update</a>(id, { ...params }) -> OAuthClientUpdateResponse</code>
 
 # OAuthGrants
 
@@ -399,7 +395,6 @@ Types:
 - <code><a href="./src/resources/webhooks.ts">DeliveryUpdateWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">HostedNumberOrderEventWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">InboundMessageWebhookEvent</a></code>
-- <code><a href="./src/resources/webhooks.ts">NumberOrderStatusUpdateWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationExternalVerificationStatusChangedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationNumberFlaggedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationNumberRemovedWebhookEvent</a></code>
@@ -478,7 +473,6 @@ Types:
 - <code><a href="./src/resources/webhooks.ts">DeliveryUpdateWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">HostedNumberOrderEventWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">InboundMessageWebhookEvent</a></code>
-- <code><a href="./src/resources/webhooks.ts">NumberOrderStatusUpdateWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationExternalVerificationStatusChangedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationNumberFlaggedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">NumberReputationNumberRemovedWebhookEvent</a></code>
@@ -1015,6 +1009,18 @@ Methods:
 
 - <code title="get /ai/conversations/conversation-insights/aggregates">client.ai.conversations.conversationInsights.<a href="./src/resources/ai/conversations/conversation-insights.ts">retrieveAggregates</a>({ ...params }) -> ConversationInsightRetrieveAggregatesResponse</code>
 
+### Quality
+
+Types:
+
+- <code><a href="./src/resources/ai/conversations/quality.ts">ConversationQuality</a></code>
+- <code><a href="./src/resources/ai/conversations/quality.ts">QualityGetResponse</a></code>
+
+Methods:
+
+- <code title="get /ai/conversations/quality">client.ai.conversations.quality.<a href="./src/resources/ai/conversations/quality.ts">list</a>({ ...params }) -> ConversationQualitiesDefaultFlatPagination</code>
+- <code title="get /ai/conversations/{conversation_id}/quality">client.ai.conversations.quality.<a href="./src/resources/ai/conversations/quality.ts">get</a>(conversationID) -> QualityGetResponse</code>
+
 ## Embeddings
 
 Types:
@@ -1339,7 +1345,6 @@ Types:
 - <code><a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">ProfileListResponse</a></code>
 - <code><a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">ProfileDeleteResponse</a></code>
 - <code><a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">ProfileIngestResponse</a></code>
-- <code><a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">ProfilePreviewResponse</a></code>
 - <code><a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">ProfileRecallResponse</a></code>
 - <code><a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">ProfileRememberResponse</a></code>
 - <code><a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">ProfileRetrieveSummaryResponse</a></code>
@@ -1352,7 +1357,6 @@ Methods:
 - <code title="post /ai/memory/namespaces/{namespace}/profiles/{profile_id}/recall">client.ai.memory.namespaces.profiles.<a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">recall</a>(profileID, { ...params }) -> ProfileRecallResponse</code>
 - <code title="post /ai/memory/namespaces/{namespace}/profiles/{profile_id}/remember">client.ai.memory.namespaces.profiles.<a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">remember</a>(profileID, { ...params }) -> ProfileRememberResponse</code>
 - <code title="get /ai/memory/namespaces/{namespace}/profiles/{profile_id}/summary">client.ai.memory.namespaces.profiles.<a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">retrieveSummary</a>(profileID, { ...params }) -> ProfileRetrieveSummaryResponse</code>
-- <code title="post /ai/memory/namespaces/{namespace}/profiles/{profile_id}/summary/preview">client.ai.memory.namespaces.profiles.<a href="./src/resources/ai/memory/namespaces/profiles/profiles.ts">preview</a>(profileID, { ...params }) -> ProfilePreviewResponse</code>
 
 ##### Memories
 
@@ -1807,6 +1811,7 @@ Types:
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineCohereConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineCommunityConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineDeepgramConfig</a></code>
+- <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineFishAudioConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineGoogleConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineHumainConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineParakeetConfig</a></code>
@@ -2410,16 +2415,6 @@ Methods:
 
 - <code title="get /global_ip_allowed_ports">client.globalIPAllowedPorts.<a href="./src/resources/global-ip-allowed-ports.ts">list</a>() -> GlobalIPAllowedPortListResponse</code>
 
-# GlobalIPAssignmentHealth
-
-Types:
-
-- <code><a href="./src/resources/global-ip-assignment-health.ts">GlobalIPAssignmentHealthRetrieveResponse</a></code>
-
-Methods:
-
-- <code title="get /global_ip_assignment_health">client.globalIPAssignmentHealth.<a href="./src/resources/global-ip-assignment-health.ts">retrieve</a>({ ...params }) -> GlobalIPAssignmentHealthRetrieveResponse</code>
-
 # GlobalIPAssignments
 
 Types:
@@ -2447,7 +2442,7 @@ Types:
 
 Methods:
 
-- <code title="get /global_ip_assignments_usage">client.globalIPAssignmentsUsage.<a href="./src/resources/global-ip-assignments-usage.ts">retrieve</a>({ ...params }) -> GlobalIPAssignmentsUsageRetrieveResponse</code>
+- <code title="get /global_ip_assignments/usage">client.globalIPAssignmentsUsage.<a href="./src/resources/global-ip-assignments-usage.ts">retrieve</a>({ ...params }) -> GlobalIPAssignmentsUsageRetrieveResponse</code>
 
 # GlobalIPHealthCheckTypes
 
@@ -2494,16 +2489,6 @@ Types:
 Methods:
 
 - <code title="get /global_ip_protocols">client.globalIPProtocols.<a href="./src/resources/global-ip-protocols.ts">list</a>() -> GlobalIPProtocolListResponse</code>
-
-# GlobalIPUsage
-
-Types:
-
-- <code><a href="./src/resources/global-ip-usage.ts">GlobalIPUsageRetrieveResponse</a></code>
-
-Methods:
-
-- <code title="get /global_ip_usage">client.globalIPUsage.<a href="./src/resources/global-ip-usage.ts">retrieve</a>({ ...params }) -> GlobalIPUsageRetrieveResponse</code>
 
 # GlobalIPs
 
@@ -2706,7 +2691,6 @@ Types:
 - <code><a href="./src/resources/messages/messages.ts">MessageRetrieveResponse</a></code>
 - <code><a href="./src/resources/messages/messages.ts">MessageCancelScheduledResponse</a></code>
 - <code><a href="./src/resources/messages/messages.ts">MessageRetrieveGroupMessagesResponse</a></code>
-- <code><a href="./src/resources/messages/messages.ts">MessageScheduleResponse</a></code>
 - <code><a href="./src/resources/messages/messages.ts">MessageSendResponse</a></code>
 - <code><a href="./src/resources/messages/messages.ts">MessageSendGroupMmsResponse</a></code>
 - <code><a href="./src/resources/messages/messages.ts">MessageSendLongCodeResponse</a></code>
@@ -2722,7 +2706,6 @@ Methods:
 - <code title="post /messages/number_pool">client.messages.<a href="./src/resources/messages/messages.ts">sendNumberPool</a>({ ...params }) -> MessageSendNumberPoolResponse</code>
 - <code title="post /messages/short_code">client.messages.<a href="./src/resources/messages/messages.ts">sendShortCode</a>({ ...params }) -> MessageSendShortCodeResponse</code>
 - <code title="post /messages/group_mms">client.messages.<a href="./src/resources/messages/messages.ts">sendGroupMms</a>({ ...params }) -> MessageSendGroupMmsResponse</code>
-- <code title="post /messages/schedule">client.messages.<a href="./src/resources/messages/messages.ts">schedule</a>({ ...params }) -> MessageScheduleResponse</code>
 - <code title="delete /messages/{id}">client.messages.<a href="./src/resources/messages/messages.ts">cancelScheduled</a>(id) -> MessageCancelScheduledResponse</code>
 - <code title="get /messages/{id}">client.messages.<a href="./src/resources/messages/messages.ts">retrieve</a>(id) -> MessageRetrieveResponse</code>
 - <code title="post /messages/alphanumeric_sender_id">client.messages.<a href="./src/resources/messages/messages.ts">sendWithAlphanumericSender</a>({ ...params }) -> MessageSendWithAlphanumericSenderResponse</code>
@@ -2840,7 +2823,6 @@ Methods:
 
 Types:
 
-- <code><a href="./src/resources/messaging-profiles/messaging-profiles.ts">MessagingMessagingProfile</a></code>
 - <code><a href="./src/resources/messaging-profiles/messaging-profiles.ts">MessagingProfile</a></code>
 - <code><a href="./src/resources/messaging-profiles/messaging-profiles.ts">MessagingProfileFeatures</a></code>
 - <code><a href="./src/resources/messaging-profiles/messaging-profiles.ts">Mm7Metadata</a></code>
@@ -2854,7 +2836,7 @@ Types:
 
 Methods:
 
-- <code title="get /messaging_profiles">client.messagingProfiles.<a href="./src/resources/messaging-profiles/messaging-profiles.ts">list</a>({ ...params }) -> MessagingMessagingProfilesDefaultFlatPagination</code>
+- <code title="get /messaging_profiles">client.messagingProfiles.<a href="./src/resources/messaging-profiles/messaging-profiles.ts">list</a>({ ...params }) -> MessagingProfilesDefaultFlatPagination</code>
 - <code title="post /messaging_profiles">client.messagingProfiles.<a href="./src/resources/messaging-profiles/messaging-profiles.ts">create</a>({ ...params }) -> MessagingProfileCreateResponse</code>
 - <code title="delete /messaging_profiles/{id}">client.messagingProfiles.<a href="./src/resources/messaging-profiles/messaging-profiles.ts">delete</a>(messagingProfileID) -> MessagingProfileDeleteResponse</code>
 - <code title="get /messaging_profiles/{id}">client.messagingProfiles.<a href="./src/resources/messaging-profiles/messaging-profiles.ts">retrieve</a>(messagingProfileID) -> MessagingProfileRetrieveResponse</code>
@@ -2871,7 +2853,6 @@ Types:
 - <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">AutoRespConfig</a></code>
 - <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">AutoRespConfigCreate</a></code>
 - <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">AutoRespConfigResponse</a></code>
-- <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">MessagingAutoRespConfigCreateSchema</a></code>
 - <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">AutorespConfigListResponse</a></code>
 - <code><a href="./src/resources/messaging-profiles/autoresp-configs.ts">AutorespConfigDeleteResponse</a></code>
 
@@ -2901,9 +2882,6 @@ Methods:
 
 Types:
 
-- <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">MessagingTollFreeVerificationEntityType</a></code>
-- <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">MessagingTollFreeVerificationTfVerificationRequest</a></code>
-- <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">MessagingTollFreeVerificationVerificationRequestEgress</a></code>
 - <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">TfPhoneNumber</a></code>
 - <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">TfVerificationRequest</a></code>
 - <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">TfVerificationStatus</a></code>
@@ -2913,17 +2891,14 @@ Types:
 - <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">VerificationRequestEgress</a></code>
 - <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">VerificationRequestStatus</a></code>
 - <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">Volume</a></code>
-- <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">RequestRetrieveResponse</a></code>
-- <code><a href="./src/resources/messaging-tollfree/verification/requests.ts">RequestRetrieveStatusHistoryResponse</a></code>
 
 Methods:
 
 - <code title="get /messaging_tollfree/verification/requests">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">list</a>({ ...params }) -> VerificationRequestStatusesDefaultPaginationForMessagingTollfree</code>
-- <code title="post /messaging_tollfree/verification/requests">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">create</a>({ ...params }) -> MessagingTollFreeVerificationVerificationRequestEgress</code>
+- <code title="post /messaging_tollfree/verification/requests">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">create</a>({ ...params }) -> VerificationRequestEgress</code>
 - <code title="delete /messaging_tollfree/verification/requests/{id}">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">delete</a>(id) -> void</code>
-- <code title="get /messaging_tollfree/verification/requests/{id}">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">retrieve</a>(id) -> RequestRetrieveResponse</code>
-- <code title="patch /messaging_tollfree/verification/requests/{id}">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">update</a>(id, { ...params }) -> MessagingTollFreeVerificationVerificationRequestEgress</code>
-- <code title="get /messaging_tollfree/verification/requests/{id}/status_history">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">retrieveStatusHistory</a>(id, { ...params }) -> RequestRetrieveStatusHistoryResponse</code>
+- <code title="get /messaging_tollfree/verification/requests/{id}">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">retrieve</a>(id) -> VerificationRequestStatus</code>
+- <code title="patch /messaging_tollfree/verification/requests/{id}">client.messagingTollfree.verification.requests.<a href="./src/resources/messaging-tollfree/verification/requests.ts">update</a>(id, { ...params }) -> VerificationRequestEgress</code>
 
 # MessagingURLDomains
 
@@ -3015,7 +2990,6 @@ Types:
 - <code><a href="./src/resources/notification-channels.ts">NotificationChannel</a></code>
 - <code><a href="./src/resources/notification-channels.ts">NotificationChannelCreateResponse</a></code>
 - <code><a href="./src/resources/notification-channels.ts">NotificationChannelRetrieveResponse</a></code>
-- <code><a href="./src/resources/notification-channels.ts">NotificationChannelUpdateResponse</a></code>
 - <code><a href="./src/resources/notification-channels.ts">NotificationChannelDeleteResponse</a></code>
 
 Methods:
@@ -3024,7 +2998,6 @@ Methods:
 - <code title="post /notification_channels">client.notificationChannels.<a href="./src/resources/notification-channels.ts">create</a>({ ...params }) -> NotificationChannelCreateResponse</code>
 - <code title="delete /notification_channels/{id}">client.notificationChannels.<a href="./src/resources/notification-channels.ts">delete</a>(id) -> NotificationChannelDeleteResponse</code>
 - <code title="get /notification_channels/{id}">client.notificationChannels.<a href="./src/resources/notification-channels.ts">retrieve</a>(id) -> NotificationChannelRetrieveResponse</code>
-- <code title="patch /notification_channels/{id}">client.notificationChannels.<a href="./src/resources/notification-channels.ts">update</a>(notificationChannelID, { ...params }) -> NotificationChannelUpdateResponse</code>
 
 # NotificationEventConditions
 
@@ -3501,7 +3474,7 @@ Methods:
 - <code title="patch /porting_orders/{id}">client.portingOrders.<a href="./src/resources/porting-orders/porting-orders.ts">update</a>(id, { ...params }) -> PortingOrderUpdateResponse</code>
 - <code title="get /porting_orders/{id}/allowed_foc_windows">client.portingOrders.<a href="./src/resources/porting-orders/porting-orders.ts">retrieveAllowedFocWindows</a>(id) -> PortingOrderRetrieveAllowedFocWindowsResponse</code>
 - <code title="get /porting_orders/{id}/loa_template">client.portingOrders.<a href="./src/resources/porting-orders/porting-orders.ts">retrieveLoaTemplate</a>(id, { ...params }) -> Response</code>
-- <code title="get /porting_orders/{id}/requirements">client.portingOrders.<a href="./src/resources/porting-orders/porting-orders.ts">retrieveRequirements</a>(id, { ...params }) -> PortingOrderRetrieveRequirementsResponsesDefaultFlatPagination</code>
+- <code title="get /porting_orders/{id}/requirements">client.portingOrders.<a href="./src/resources/porting-orders/porting-orders.ts">retrieveRequirements</a>(id, { ...params }) -> PortingOrderRetrieveRequirementsResponse</code>
 - <code title="get /porting_orders/{id}/sub_request">client.portingOrders.<a href="./src/resources/porting-orders/porting-orders.ts">retrieveSubRequest</a>(id) -> PortingOrderRetrieveSubRequestResponse</code>
 
 ## PhoneNumberConfigurations
@@ -3918,16 +3891,6 @@ Methods:
 
 # Reports
 
-Types:
-
-- <code><a href="./src/resources/reports/reports.ts">ReportListMdrsResponse</a></code>
-- <code><a href="./src/resources/reports/reports.ts">ReportListWdrsResponse</a></code>
-
-Methods:
-
-- <code title="get /reports/mdrs">client.reports.<a href="./src/resources/reports/reports.ts">listMdrs</a>({ ...params }) -> ReportListMdrsResponse</code>
-- <code title="get /reports/wdrs">client.reports.<a href="./src/resources/reports/reports.ts">listWdrs</a>({ ...params }) -> ReportListWdrsResponsesDefaultFlatPagination</code>
-
 ## CdrUsageReports
 
 Types:
@@ -4250,7 +4213,6 @@ Types:
 
 - <code><a href="./src/resources/sim-cards/actions.ts">BulkSimCardAction</a></code>
 - <code><a href="./src/resources/sim-cards/actions.ts">SimCardAction</a></code>
-- <code><a href="./src/resources/sim-cards/actions.ts">WirelessSimCardAction</a></code>
 - <code><a href="./src/resources/sim-cards/actions.ts">ActionRetrieveResponse</a></code>
 - <code><a href="./src/resources/sim-cards/actions.ts">ActionBulkDisableVoiceResponse</a></code>
 - <code><a href="./src/resources/sim-cards/actions.ts">ActionBulkEnableVoiceResponse</a></code>
@@ -4266,7 +4228,7 @@ Types:
 
 Methods:
 
-- <code title="get /sim_card_actions">client.simCards.actions.<a href="./src/resources/sim-cards/actions.ts">list</a>({ ...params }) -> WirelessSimCardActionsDefaultFlatPagination</code>
+- <code title="get /sim_card_actions">client.simCards.actions.<a href="./src/resources/sim-cards/actions.ts">list</a>({ ...params }) -> SimCardActionsDefaultFlatPagination</code>
 - <code title="get /sim_card_actions/{id}">client.simCards.actions.<a href="./src/resources/sim-cards/actions.ts">retrieve</a>(id) -> ActionRetrieveResponse</code>
 - <code title="post /sim_cards/actions/bulk_set_public_ips">client.simCards.actions.<a href="./src/resources/sim-cards/actions.ts">bulkSetPublicIPs</a>({ ...params }) -> ActionBulkSetPublicIPsResponse</code>
 - <code title="post /sim_cards/actions/validate_registration_codes">client.simCards.actions.<a href="./src/resources/sim-cards/actions.ts">validateRegistrationCodes</a>({ ...params }) -> ActionValidateRegistrationCodesResponse</code>
@@ -4291,7 +4253,6 @@ Methods:
 - <code title="post /siprec_connectors">client.siprecConnectors.<a href="./src/resources/siprec-connectors.ts">create</a>({ ...params }) -> SiprecConnectorResponse</code>
 - <code title="delete /siprec_connectors/{connector_name}">client.siprecConnectors.<a href="./src/resources/siprec-connectors.ts">delete</a>(connectorName) -> void</code>
 - <code title="get /siprec_connectors/{connector_name}">client.siprecConnectors.<a href="./src/resources/siprec-connectors.ts">retrieve</a>(connectorName) -> SiprecConnectorResponse</code>
-- <code title="put /siprec_connectors/{connector_name}">client.siprecConnectors.<a href="./src/resources/siprec-connectors.ts">update</a>(connectorName, { ...params }) -> SiprecConnectorResponse</code>
 
 # Storage
 
@@ -4464,8 +4425,8 @@ Methods:
 
 Types:
 
-- <code><a href="./src/resources/sub-number-orders.ts">NumbersSubNumberOrder</a></code>
 - <code><a href="./src/resources/sub-number-orders.ts">SubNumberOrder</a></code>
+- <code><a href="./src/resources/sub-number-orders.ts">SubNumberOrderPhoneNumber</a></code>
 - <code><a href="./src/resources/sub-number-orders.ts">SubNumberOrderRegulatoryRequirement</a></code>
 - <code><a href="./src/resources/sub-number-orders.ts">SubNumberOrderRetrieveResponse</a></code>
 - <code><a href="./src/resources/sub-number-orders.ts">SubNumberOrderUpdateResponse</a></code>
@@ -4722,24 +4683,25 @@ Types:
 
 - <code><a href="./src/resources/usage-reports.ts">UsageReportListResponse</a></code>
 - <code><a href="./src/resources/usage-reports.ts">UsageReportGetOptionsResponse</a></code>
+- <code><a href="./src/resources/usage-reports.ts">UsageReportRetrieveSummaryResponse</a></code>
 
 Methods:
 
 - <code title="get /usage_reports">client.usageReports.<a href="./src/resources/usage-reports.ts">list</a>({ ...params }) -> UsageReportListResponsesDefaultFlatPagination</code>
 - <code title="get /usage_reports/options">client.usageReports.<a href="./src/resources/usage-reports.ts">getOptions</a>({ ...params }) -> UsageReportGetOptionsResponse</code>
+- <code title="get /usage_reports/summary">client.usageReports.<a href="./src/resources/usage-reports.ts">retrieveSummary</a>({ ...params }) -> UsageReportRetrieveSummaryResponse</code>
 
 # UserAddresses
 
 Types:
 
 - <code><a href="./src/resources/user-addresses.ts">UserAddress</a></code>
-- <code><a href="./src/resources/user-addresses.ts">UserAddressesUserAddress</a></code>
 - <code><a href="./src/resources/user-addresses.ts">UserAddressCreateResponse</a></code>
 - <code><a href="./src/resources/user-addresses.ts">UserAddressRetrieveResponse</a></code>
 
 Methods:
 
-- <code title="get /user_addresses">client.userAddresses.<a href="./src/resources/user-addresses.ts">list</a>({ ...params }) -> UserAddressesUserAddressesDefaultFlatPagination</code>
+- <code title="get /user_addresses">client.userAddresses.<a href="./src/resources/user-addresses.ts">list</a>({ ...params }) -> UserAddressesDefaultFlatPagination</code>
 - <code title="post /user_addresses">client.userAddresses.<a href="./src/resources/user-addresses.ts">create</a>({ ...params }) -> UserAddressCreateResponse</code>
 - <code title="get /user_addresses/{id}">client.userAddresses.<a href="./src/resources/user-addresses.ts">retrieve</a>(id) -> UserAddressRetrieveResponse</code>
 
@@ -4964,14 +4926,13 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/wireless-blocklists.ts">WirelessBlocklist</a></code>
-- <code><a href="./src/resources/wireless-blocklists.ts">WirelessWirelessBlocklist</a></code>
 - <code><a href="./src/resources/wireless-blocklists.ts">WirelessBlocklistCreateResponse</a></code>
 - <code><a href="./src/resources/wireless-blocklists.ts">WirelessBlocklistRetrieveResponse</a></code>
 - <code><a href="./src/resources/wireless-blocklists.ts">WirelessBlocklistUpdateResponse</a></code>
 
 Methods:
 
-- <code title="get /wireless_blocklists">client.wirelessBlocklists.<a href="./src/resources/wireless-blocklists.ts">list</a>({ ...params }) -> WirelessWirelessBlocklistsDefaultFlatPagination</code>
+- <code title="get /wireless_blocklists">client.wirelessBlocklists.<a href="./src/resources/wireless-blocklists.ts">list</a>({ ...params }) -> WirelessBlocklistsDefaultFlatPagination</code>
 - <code title="patch /wireless_blocklists/{id}">client.wirelessBlocklists.<a href="./src/resources/wireless-blocklists.ts">update</a>(id, { ...params }) -> WirelessBlocklistUpdateResponse</code>
 - <code title="post /wireless_blocklists">client.wirelessBlocklists.<a href="./src/resources/wireless-blocklists.ts">create</a>({ ...params }) -> WirelessBlocklistCreateResponse</code>
 - <code title="delete /wireless_blocklists/{id}">client.wirelessBlocklists.<a href="./src/resources/wireless-blocklists.ts">delete</a>(id) -> void</code>
@@ -5082,7 +5043,6 @@ Methods:
 - <code title="delete /10dlc/brand/{brandId}">client.messaging10dlc.brand.<a href="./src/resources/messaging-10dlc/brand/brand.ts">delete</a>(brandID) -> void</code>
 - <code title="get /10dlc/brand/{brandId}">client.messaging10dlc.brand.<a href="./src/resources/messaging-10dlc/brand/brand.ts">retrieve</a>(brandID) -> BrandRetrieveResponse</code>
 - <code title="put /10dlc/brand/{brandId}">client.messaging10dlc.brand.<a href="./src/resources/messaging-10dlc/brand/brand.ts">update</a>(brandID, { ...params }) -> TelnyxBrand</code>
-- <code title="post /10dlc/brand/{brandId}/2faEmail">client.messaging10dlc.brand.<a href="./src/resources/messaging-10dlc/brand/brand.ts">resend2faEmail</a>(brandID) -> void</code>
 - <code title="put /10dlc/brand/{brandId}/revet">client.messaging10dlc.brand.<a href="./src/resources/messaging-10dlc/brand/brand.ts">revet</a>(brandID) -> TelnyxBrand</code>
 - <code title="get /10dlc/brand/{brandId}/smsOtp">client.messaging10dlc.brand.<a href="./src/resources/messaging-10dlc/brand/brand.ts">retrieveSMSOtpStatus</a>(brandID) -> BrandSMSOtpStatus</code>
 - <code title="post /10dlc/brand/{brandId}/smsOtp">client.messaging10dlc.brand.<a href="./src/resources/messaging-10dlc/brand/brand.ts">triggerSMSOtp</a>(brandID, { ...params }) -> BrandTriggerSMSOtpResponse</code>
@@ -5094,14 +5054,13 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">ExternalVetting</a></code>
-- <code><a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">ExternalVetting10dlc</a></code>
 - <code><a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">ExternalVettingListResponse</a></code>
 
 Methods:
 
 - <code title="get /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">list</a>(brandID, { ...params }) -> ExternalVettingListResponse</code>
-- <code title="post /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">order</a>(brandID, { ...params }) -> ExternalVetting10dlc</code>
-- <code title="put /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">imports</a>(brandID, { ...params }) -> ExternalVetting10dlc</code>
+- <code title="post /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">order</a>(brandID, { ...params }) -> ExternalVetting</code>
+- <code title="put /10dlc/brand/{brandId}/externalVetting">client.messaging10dlc.brand.externalVetting.<a href="./src/resources/messaging-10dlc/brand/external-vetting.ts">imports</a>(brandID, { ...params }) -> ExternalVetting</code>
 
 ## Campaign
 
@@ -5483,9 +5442,9 @@ Types:
 
 Methods:
 
-- <code title="delete /v2/whatsapp_message_templates/{id}">client.whatsappMessageTemplates.<a href="./src/resources/whatsapp-message-templates.ts">delete</a>(id) -> void</code>
-- <code title="get /v2/whatsapp_message_templates/{id}">client.whatsappMessageTemplates.<a href="./src/resources/whatsapp-message-templates.ts">retrieve</a>(id) -> WhatsappMessageTemplateRetrieveResponse</code>
-- <code title="patch /v2/whatsapp_message_templates/{id}">client.whatsappMessageTemplates.<a href="./src/resources/whatsapp-message-templates.ts">update</a>(id, { ...params }) -> WhatsappMessageTemplateUpdateResponse</code>
+- <code title="delete /whatsapp/message_templates/{id}">client.whatsappMessageTemplates.<a href="./src/resources/whatsapp-message-templates.ts">delete</a>(id) -> void</code>
+- <code title="get /whatsapp/message_templates/{id}">client.whatsappMessageTemplates.<a href="./src/resources/whatsapp-message-templates.ts">retrieve</a>(id) -> WhatsappMessageTemplateRetrieveResponse</code>
+- <code title="patch /whatsapp/message_templates/{id}">client.whatsappMessageTemplates.<a href="./src/resources/whatsapp-message-templates.ts">update</a>(id, { ...params }) -> WhatsappMessageTemplateUpdateResponse</code>
 
 # X402
 
@@ -5966,7 +5925,6 @@ Types:
 - <code><a href="./src/resources/email-domains/email-domains.ts">EmailDomainVerification</a></code>
 - <code><a href="./src/resources/email-domains/email-domains.ts">EmailDomainRetrieveDNSRecordsResponse</a></code>
 - <code><a href="./src/resources/email-domains/email-domains.ts">EmailDomainRetrieveHealthResponse</a></code>
-- <code><a href="./src/resources/email-domains/email-domains.ts">EmailDomainRotateDkimResponse</a></code>
 
 Methods:
 
@@ -5978,7 +5936,6 @@ Methods:
 - <code title="get /email_domains/{id}">client.emailDomains.<a href="./src/resources/email-domains/email-domains.ts">retrieve</a>(id) -> EmailDomainResponse</code>
 - <code title="patch /email_domains/{id}">client.emailDomains.<a href="./src/resources/email-domains/email-domains.ts">update</a>(id, { ...params }) -> EmailDomainResponse</code>
 - <code title="get /email_domains/{id}/health">client.emailDomains.<a href="./src/resources/email-domains/email-domains.ts">retrieveHealth</a>(id) -> EmailDomainRetrieveHealthResponse</code>
-- <code title="post /email_domains/{domain_id}/rotate_dkim">client.emailDomains.<a href="./src/resources/email-domains/email-domains.ts">rotateDkim</a>(domainID) -> EmailDomainRotateDkimResponse</code>
 
 ## Webhooks
 
@@ -6445,7 +6402,6 @@ Types:
 Methods:
 
 - <code title="post /bot_signup">client.botSignup.<a href="./src/resources/bot-signup.ts">create</a>({ ...params }) -> SuccessResponse</code>
-- <code title="post /bot_signup/resend_magic_link">client.botSignup.<a href="./src/resources/bot-signup.ts">resendMagicLink</a>({ ...params }) -> SuccessResponse</code>
 
 # MachinePayments
 
@@ -7125,3 +7081,13 @@ Methods:
 - <code title="put /stt_integrations/{id}">client.sttIntegrations.<a href="./src/resources/stt-integrations.ts">replace</a>(id, { ...params }) -> CommunitySttEngine</code>
 - <code title="post /stt_integrations/{id}/disable">client.sttIntegrations.<a href="./src/resources/stt-integrations.ts">disable</a>(id) -> CommunitySttEngine</code>
 - <code title="post /stt_integrations/{id}/enable">client.sttIntegrations.<a href="./src/resources/stt-integrations.ts">enable</a>(id) -> CommunitySttEngine</code>
+
+# AudioWatermarkDetections
+
+Types:
+
+- <code><a href="./src/resources/audio-watermark-detections.ts">AudioWatermarkDetectionCreateResponse</a></code>
+
+Methods:
+
+- <code title="post /audio_watermark_detections">client.audioWatermarkDetections.<a href="./src/resources/audio-watermark-detections.ts">create</a>({ ...params }) -> AudioWatermarkDetectionCreateResponse</code>

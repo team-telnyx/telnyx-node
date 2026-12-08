@@ -279,6 +279,11 @@ export interface MobilePhoneNumberUpdateParams {
 
   customer_reference?: string | null;
 
+  /**
+   * Enable or disable HD voice for the phone number.
+   */
+  hd_voice_enabled?: boolean;
+
   inbound?: MobilePhoneNumberUpdateParams.Inbound;
 
   inbound_call_screening?: 'disabled' | 'reject_calls' | 'flag_calls';

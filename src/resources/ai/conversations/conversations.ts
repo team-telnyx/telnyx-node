@@ -24,6 +24,14 @@ import {
   MessageListResponsesDefaultFlatPagination,
   Messages,
 } from './messages';
+import * as QualityAPI from './quality';
+import {
+  ConversationQualitiesDefaultFlatPagination,
+  ConversationQuality,
+  Quality,
+  QualityGetResponse,
+  QualityListParams,
+} from './quality';
 import * as InsightGroupsAPI from './insight-groups/insight-groups';
 import {
   InsightGroupInsightGroupsParams,
@@ -49,6 +57,7 @@ export class Conversations extends APIResource {
   messages: MessagesAPI.Messages = new MessagesAPI.Messages(this._client);
   conversationInsights: ConversationInsightsAPI.ConversationInsights =
     new ConversationInsightsAPI.ConversationInsights(this._client);
+  quality: QualityAPI.Quality = new QualityAPI.Quality(this._client);
 
   /**
    * Retrieve a list of all AI conversations configured by the user. Supports
@@ -483,6 +492,7 @@ Conversations.InsightGroups = InsightGroups;
 Conversations.Insights = Insights;
 Conversations.Messages = Messages;
 Conversations.ConversationInsights = ConversationInsights;
+Conversations.Quality = Quality;
 
 export declare namespace Conversations {
   export {
@@ -529,5 +539,13 @@ export declare namespace Conversations {
     ConversationInsights as ConversationInsights,
     type ConversationInsightRetrieveAggregatesResponse as ConversationInsightRetrieveAggregatesResponse,
     type ConversationInsightRetrieveAggregatesParams as ConversationInsightRetrieveAggregatesParams,
+  };
+
+  export {
+    Quality as Quality,
+    type ConversationQuality as ConversationQuality,
+    type QualityGetResponse as QualityGetResponse,
+    type ConversationQualitiesDefaultFlatPagination as ConversationQualitiesDefaultFlatPagination,
+    type QualityListParams as QualityListParams,
   };
 }

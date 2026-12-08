@@ -24,7 +24,7 @@ export class Actions extends APIResource {
 }
 
 export interface ActionRegenerateSecretResponse {
-  data?: MessagingProfilesAPI.MessagingMessagingProfile;
+  data?: MessagingProfilesAPI.MessagingProfile;
 }
 
 export declare namespace Actions {

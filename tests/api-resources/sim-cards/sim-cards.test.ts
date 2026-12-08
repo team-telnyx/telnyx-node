@@ -27,6 +27,7 @@ describe('resource simCards', () => {
       client.simCards.list(
         {
           filter: {
+            enterprise: 'true',
             iccid: '89310410106543789301',
             msisdn: '+13109976224',
             status: ['enabled'],

@@ -1,7 +1,6 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../../../core/resource';
-import * as RequestsAPI from './requests';
 import { APIPromise } from '../../../core/api-promise';
 import {
   DefaultPaginationForMessagingTollfree,
@@ -48,7 +47,7 @@ export class Requests extends APIResource {
    *
    * @example
    * ```ts
-   * const messagingTollFreeVerificationVerificationRequestEgress =
+   * const verificationRequestEgress =
    *   await client.messagingTollfree.verification.requests.create({
    *     additionalInformation: 'additionalInformation',
    *     businessAddr1: '600 Congress Avenue',
@@ -76,10 +75,7 @@ export class Requests extends APIResource {
    *   });
    * ```
    */
-  create(
-    body: RequestCreateParams,
-    options?: RequestOptions,
-  ): APIPromise<MessagingTollFreeVerificationVerificationRequestEgress> {
+  create(body: RequestCreateParams, options?: RequestOptions): APIPromise<VerificationRequestEgress> {
     return this._client.post('/messaging_tollfree/verification/requests', { body, ...options });
   }
 
@@ -111,13 +107,13 @@ export class Requests extends APIResource {
    *
    * @example
    * ```ts
-   * const request =
+   * const verificationRequestStatus =
    *   await client.messagingTollfree.verification.requests.retrieve(
    *     '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
    *   );
    * ```
    */
-  retrieve(id: string, options?: RequestOptions): APIPromise<RequestRetrieveResponse> {
+  retrieve(id: string, options?: RequestOptions): APIPromise<VerificationRequestStatus> {
     return this._client.get(path`/messaging_tollfree/verification/requests/${id}`, options);
   }
 
@@ -127,7 +123,7 @@ export class Requests extends APIResource {
    *
    * @example
    * ```ts
-   * const messagingTollFreeVerificationVerificationRequestEgress =
+   * const verificationRequestEgress =
    *   await client.messagingTollfree.verification.requests.update(
    *     '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
    *     {
@@ -162,324 +158,13 @@ export class Requests extends APIResource {
     id: string,
     body: RequestUpdateParams,
     options?: RequestOptions,
-  ): APIPromise<MessagingTollFreeVerificationVerificationRequestEgress> {
+  ): APIPromise<VerificationRequestEgress> {
     return this._client.patch(path`/messaging_tollfree/verification/requests/${id}`, { body, ...options });
-  }
-
-  /**
-   * Get the history of status changes for a verification request.
-   *
-   * Returns a paginated list of historical status changes including the reason for
-   * each change and when it occurred.
-   *
-   * @example
-   * ```ts
-   * const response =
-   *   await client.messagingTollfree.verification.requests.retrieveStatusHistory(
-   *     '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
-   *     { 'page[number]': 1, 'page[size]': 1 },
-   *   );
-   * ```
-   */
-  retrieveStatusHistory(
-    id: string,
-    query: RequestRetrieveStatusHistoryParams,
-    options?: RequestOptions,
-  ): APIPromise<RequestRetrieveStatusHistoryResponse> {
-    return this._client.get(path`/messaging_tollfree/verification/requests/${id}/status_history`, {
-      query,
-      ...options,
-    });
   }
 }
 
 export type VerificationRequestStatusesDefaultPaginationForMessagingTollfree =
   DefaultPaginationForMessagingTollfree<VerificationRequestStatus>;
-
-/**
- * Business entity classification
- */
-export type MessagingTollFreeVerificationEntityType =
-  | 'SOLE_PROPRIETOR'
-  | 'PRIVATE_PROFIT'
-  | 'PUBLIC_PROFIT'
-  | 'NON_PROFIT'
-  | 'GOVERNMENT';
-
-/**
- * The body of a tollfree verification request
- */
-export interface MessagingTollFreeVerificationTfVerificationRequest {
-  /**
-   * Any additional information
-   */
-  additionalInformation: string;
-
-  /**
-   * Line 1 of the business address
-   */
-  businessAddr1: string;
-
-  /**
-   * The city of the business address; the first letter should be capitalized
-   */
-  businessCity: string;
-
-  /**
-   * The email address of the business contact
-   */
-  businessContactEmail: string;
-
-  /**
-   * First name of the business contact; there are no specific requirements on
-   * formatting
-   */
-  businessContactFirstName: string;
-
-  /**
-   * Last name of the business contact; there are no specific requirements on
-   * formatting
-   */
-  businessContactLastName: string;
-
-  /**
-   * The phone number of the business contact in E.164 format
-   */
-  businessContactPhone: string;
-
-  /**
-   * Name of the business; there are no specific formatting requirements
-   */
-  businessName: string;
-
-  /**
-   * The full name of the state (not the 2 letter code) of the business address; the
-   * first letter should be capitalized
-   */
-  businessState: string;
-
-  /**
-   * The ZIP code of the business address
-   */
-  businessZip: string;
-
-  /**
-   * A URL, including the scheme, pointing to the corporate website
-   */
-  corporateWebsite: string;
-
-  /**
-   * Message Volume Enums
-   */
-  messageVolume: Volume;
-
-  /**
-   * Human-readable description of how end users will opt into receiving messages
-   * from the given phone numbers
-   */
-  optInWorkflow: string;
-
-  /**
-   * Images showing the opt-in workflow
-   */
-  optInWorkflowImageURLs: Array<URL>;
-
-  /**
-   * The phone numbers to request the verification of
-   */
-  phoneNumbers: Array<TfPhoneNumber>;
-
-  /**
-   * An example of a message that will be sent from the given phone numbers
-   */
-  productionMessageContent: string;
-
-  /**
-   * Tollfree usecase categories
-   */
-  useCase: UseCaseCategories;
-
-  /**
-   * Human-readable summary of the desired use-case
-   */
-  useCaseSummary: string;
-
-  /**
-   * Indicates if messaging content requires age gating (e.g., 18+). Defaults to
-   * false if not provided.
-   */
-  ageGatedContent?: boolean;
-
-  /**
-   * Line 2 of the business address
-   */
-  businessAddr2?: string;
-
-  /**
-   * ISO 3166-1 alpha-2 country code of the issuing business authority. Must be
-   * exactly 2 letters. Automatically converted to uppercase. Required from
-   * January 2026.
-   */
-  businessRegistrationCountry?: string | null;
-
-  /**
-   * Official business registration number (e.g., Employer Identification Number
-   * (EIN) in the U.S.). Required from January 2026.
-   */
-  businessRegistrationNumber?: string | null;
-
-  /**
-   * Type of business registration being provided. Required from January 2026.
-   */
-  businessRegistrationType?: string | null;
-
-  /**
-   * Campaign Verify Authorization Token required for Political use case submissions
-   * starting February 17, 2026. This token is validated by Zipwhip and must be
-   * provided for all Political use case verifications after the deadline.
-   */
-  campaignVerifyAuthorizationToken?: string | null;
-
-  /**
-   * Doing Business As (DBA) name if different from legal name
-   */
-  doingBusinessAs?: string | null;
-
-  /**
-   * Business entity classification
-   */
-  entityType?: MessagingTollFreeVerificationEntityType | null;
-
-  /**
-   * The message returned when users text 'HELP'
-   */
-  helpMessageResponse?: string | null;
-
-  /**
-   * ISV name
-   */
-  isvReseller?: string | null;
-
-  /**
-   * Message sent to users confirming their opt-in to receive messages
-   */
-  optInConfirmationResponse?: string | null;
-
-  /**
-   * Keywords used to collect and process consumer opt-ins
-   */
-  optInKeywords?: string | null;
-
-  /**
-   * URL pointing to the business's privacy policy. Plain string, no URL format
-   * validation.
-   */
-  privacyPolicyURL?: string | null;
-
-  /**
-   * URL pointing to the business's terms and conditions. Plain string, no URL format
-   * validation.
-   */
-  termsAndConditionURL?: string | null;
-
-  /**
-   * URL that should receive webhooks relating to this verification request
-   */
-  webhookUrl?: string;
-}
-
-/**
- * A verification request as it comes out of the database
- */
-export interface MessagingTollFreeVerificationVerificationRequestEgress {
-  id: string;
-
-  additionalInformation: string;
-
-  businessAddr1: string;
-
-  businessCity: string;
-
-  businessContactEmail: string;
-
-  businessContactFirstName: string;
-
-  businessContactLastName: string;
-
-  businessContactPhone: string;
-
-  businessName: string;
-
-  businessState: string;
-
-  businessZip: string;
-
-  corporateWebsite: string;
-
-  /**
-   * Message Volume Enums
-   */
-  messageVolume: Volume;
-
-  optInWorkflow: string;
-
-  optInWorkflowImageURLs: Array<URL>;
-
-  phoneNumbers: Array<TfPhoneNumber>;
-
-  productionMessageContent: string;
-
-  /**
-   * Tollfree usecase categories
-   */
-  useCase: UseCaseCategories;
-
-  useCaseSummary: string;
-
-  verificationRequestId: string;
-
-  ageGatedContent?: boolean;
-
-  businessAddr2?: string;
-
-  businessRegistrationCountry?: string;
-
-  businessRegistrationNumber?: string;
-
-  businessRegistrationType?: string;
-
-  /**
-   * Campaign Verify Authorization Token required for Political use case submissions
-   * starting February 17, 2026
-   */
-  campaignVerifyAuthorizationToken?: string | null;
-
-  doingBusinessAs?: string;
-
-  /**
-   * Business entity classification
-   */
-  entityType?: MessagingTollFreeVerificationEntityType;
-
-  helpMessageResponse?: string;
-
-  isvReseller?: string;
-
-  optInConfirmationResponse?: string;
-
-  optInKeywords?: string;
-
-  privacyPolicyURL?: string;
-
-  termsAndConditionURL?: string;
-
-  /**
-   * Tollfree verification status
-   */
-  verificationStatus?: TfVerificationStatus;
-
-  webhookUrl?: string;
-}
 
 /**
  * A phone number
@@ -741,7 +426,9 @@ export type UseCaseCategories =
   | 'Voting Reminders'
   | 'Waitlist Alerts'
   | 'Webinar Reminders'
-  | 'Workshop Alerts';
+  | 'Workshop Alerts'
+  | 'Employee Alerts'
+  | 'Notifications';
 
 /**
  * A verification request as it comes out of the database
@@ -949,140 +636,6 @@ export type Volume =
   | '5,000,000'
   | '10,000,000+';
 
-/**
- * A verification request and its status, suitable for returning to users
- */
-export interface RequestRetrieveResponse {
-  id: string;
-
-  additionalInformation: string;
-
-  businessAddr1: string;
-
-  businessCity: string;
-
-  businessContactEmail: string;
-
-  businessContactFirstName: string;
-
-  businessContactLastName: string;
-
-  businessContactPhone: string;
-
-  businessName: string;
-
-  businessState: string;
-
-  businessZip: string;
-
-  corporateWebsite: string;
-
-  /**
-   * Message Volume Enums
-   */
-  messageVolume: Volume;
-
-  optInWorkflow: string;
-
-  optInWorkflowImageURLs: Array<URL>;
-
-  phoneNumbers: Array<TfPhoneNumber>;
-
-  productionMessageContent: string;
-
-  /**
-   * Tollfree usecase categories
-   */
-  useCase: UseCaseCategories;
-
-  useCaseSummary: string;
-
-  /**
-   * Tollfree verification status
-   */
-  verificationStatus: TfVerificationStatus;
-
-  ageGatedContent?: boolean;
-
-  businessAddr2?: string;
-
-  businessRegistrationCountry?: string;
-
-  businessRegistrationNumber?: string;
-
-  businessRegistrationType?: string;
-
-  /**
-   * Campaign Verify Authorization Token required for Political use case submissions
-   * starting February 17, 2026
-   */
-  campaignVerifyAuthorizationToken?: string | null;
-
-  createdAt?: string;
-
-  doingBusinessAs?: string;
-
-  /**
-   * Business entity classification
-   */
-  entityType?: MessagingTollFreeVerificationEntityType;
-
-  helpMessageResponse?: string;
-
-  isvReseller?: string;
-
-  optInConfirmationResponse?: string;
-
-  optInKeywords?: string;
-
-  privacyPolicyURL?: string;
-
-  reason?: string;
-
-  termsAndConditionURL?: string;
-
-  updatedAt?: string;
-
-  webhookUrl?: string;
-}
-
-/**
- * A paginated response
- */
-export interface RequestRetrieveStatusHistoryResponse {
-  /**
-   * The records yielded by this request
-   */
-  records: Array<RequestRetrieveStatusHistoryResponse.Record>;
-
-  /**
-   * The total amount of records for these query parameters
-   */
-  total_records: number;
-}
-
-export namespace RequestRetrieveStatusHistoryResponse {
-  /**
-   * A single entry in the verification request status history
-   */
-  export interface Record {
-    /**
-     * The timestamp at which this status change occurred
-     */
-    updatedAt: string;
-
-    /**
-     * Tollfree verification status
-     */
-    verificationStatus: RequestsAPI.TfVerificationStatus;
-
-    /**
-     * An explanation of why this request has its current status.
-     */
-    reason?: string | null;
-  }
-}
-
 export interface RequestListParams extends DefaultPaginationForMessagingTollfreeParams {
   /**
    * Filter verification requests by business name
@@ -1249,7 +802,7 @@ export interface RequestCreateParams {
   /**
    * Business entity classification
    */
-  entityType?: MessagingTollFreeVerificationEntityType | null;
+  entityType?: TollFreeVerificationEntityType | null;
 
   /**
    * The message returned when users text 'HELP'
@@ -1428,7 +981,7 @@ export interface RequestUpdateParams {
   /**
    * Business entity classification
    */
-  entityType?: MessagingTollFreeVerificationEntityType | null;
+  entityType?: TollFreeVerificationEntityType | null;
 
   /**
    * The message returned when users text 'HELP'
@@ -1468,23 +1021,8 @@ export interface RequestUpdateParams {
   webhookUrl?: string;
 }
 
-export interface RequestRetrieveStatusHistoryParams {
-  /**
-   * Page number to retrieve (1-based).
-   */
-  'page[number]': number;
-
-  /**
-   * Number of items to return per page.
-   */
-  'page[size]': number;
-}
-
 export declare namespace Requests {
   export {
-    type MessagingTollFreeVerificationEntityType as MessagingTollFreeVerificationEntityType,
-    type MessagingTollFreeVerificationTfVerificationRequest as MessagingTollFreeVerificationTfVerificationRequest,
-    type MessagingTollFreeVerificationVerificationRequestEgress as MessagingTollFreeVerificationVerificationRequestEgress,
     type TfPhoneNumber as TfPhoneNumber,
     type TfVerificationRequest as TfVerificationRequest,
     type TfVerificationStatus as TfVerificationStatus,
@@ -1494,12 +1032,9 @@ export declare namespace Requests {
     type VerificationRequestEgress as VerificationRequestEgress,
     type VerificationRequestStatus as VerificationRequestStatus,
     type Volume as Volume,
-    type RequestRetrieveResponse as RequestRetrieveResponse,
-    type RequestRetrieveStatusHistoryResponse as RequestRetrieveStatusHistoryResponse,
     type VerificationRequestStatusesDefaultPaginationForMessagingTollfree as VerificationRequestStatusesDefaultPaginationForMessagingTollfree,
     type RequestListParams as RequestListParams,
     type RequestCreateParams as RequestCreateParams,
     type RequestUpdateParams as RequestUpdateParams,
-    type RequestRetrieveStatusHistoryParams as RequestRetrieveStatusHistoryParams,
   };
 }

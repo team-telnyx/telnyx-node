@@ -3,6 +3,11 @@
 import { APIResource } from '../../../../core/resource';
 import * as BatchDetailRecordsAPI from './batch-detail-records';
 import { APIPromise } from '../../../../core/api-promise';
+import {
+  DefaultFlatPagination,
+  type DefaultFlatPaginationParams,
+  PagePromise,
+} from '../../../../core/pagination';
 import { RequestOptions } from '../../../../internal/request-options';
 import { path } from '../../../../internal/utils/path';
 
@@ -15,12 +20,21 @@ export class Messaging extends APIResource {
    *
    * @example
    * ```ts
-   * const messagings =
-   *   await client.legacy.reporting.batchDetailRecords.messaging.list();
+   * // Automatically fetches more pages as needed.
+   * for await (const mdrDetailReportResponse of client.legacy.reporting.batchDetailRecords.messaging.list()) {
+   *   // ...
+   * }
    * ```
    */
-  list(options?: RequestOptions): APIPromise<MessagingListResponse> {
-    return this._client.get('/legacy/reporting/batch_detail_records/messaging', options);
+  list(
+    query: MessagingListParams | null | undefined = {},
+    options?: RequestOptions,
+  ): PagePromise<MdrDetailReportResponsesDefaultFlatPagination, MdrDetailReportResponse> {
+    return this._client.getAPIList(
+      '/legacy/reporting/batch_detail_records/messaging',
+      DefaultFlatPagination<MdrDetailReportResponse>,
+      { query, ...options },
+    );
   }
 
   /**
@@ -71,6 +85,8 @@ export class Messaging extends APIResource {
     return this._client.get(path`/legacy/reporting/batch_detail_records/messaging/${id}`, options);
   }
 }
+
+export type MdrDetailReportResponsesDefaultFlatPagination = DefaultFlatPagination<MdrDetailReportResponse>;
 
 export interface BatchCsvPaginationMeta {
   page_number: number;
@@ -136,15 +152,11 @@ export interface MessagingRetrieveResponse {
   data?: MdrDetailReportResponse;
 }
 
-export interface MessagingListResponse {
-  data?: Array<MdrDetailReportResponse>;
-
-  meta?: BatchCsvPaginationMeta705dfa7312;
-}
-
 export interface MessagingDeleteResponse {
   data?: MdrDetailReportResponse;
 }
+
+export interface MessagingListParams extends DefaultFlatPaginationParams {}
 
 export interface MessagingCreateParams {
   /**
@@ -217,8 +229,9 @@ export declare namespace Messaging {
     type MdrDetailReportResponse as MdrDetailReportResponse,
     type MessagingCreateResponse as MessagingCreateResponse,
     type MessagingRetrieveResponse as MessagingRetrieveResponse,
-    type MessagingListResponse as MessagingListResponse,
     type MessagingDeleteResponse as MessagingDeleteResponse,
+    type MdrDetailReportResponsesDefaultFlatPagination as MdrDetailReportResponsesDefaultFlatPagination,
+    type MessagingListParams as MessagingListParams,
     type MessagingCreateParams as MessagingCreateParams,
   };
 }

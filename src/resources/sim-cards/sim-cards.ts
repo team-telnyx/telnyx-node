@@ -27,8 +27,7 @@ import {
   Actions,
   BulkSimCardAction,
   SimCardAction,
-  WirelessSimCardAction,
-  WirelessSimCardActionsDefaultFlatPagination,
+  SimCardActionsDefaultFlatPagination,
 } from './actions';
 import { APIPromise } from '../../core/api-promise';
 import { DefaultFlatPagination, type DefaultFlatPaginationParams, PagePromise } from '../../core/pagination';
@@ -662,6 +661,12 @@ export namespace SimCardListParams {
    */
   export interface Filter {
     /**
+     * When true, returns only SIM cards on the enterprise organization EID whitelist.
+     * When false or omitted, applies no enterprise filtering.
+     */
+    enterprise?: 'true' | 'false';
+
+    /**
      * A search string to partially match for the SIM card's ICCID.
      */
     iccid?: string;
@@ -775,7 +780,6 @@ export declare namespace SimCards {
     Actions as Actions,
     type BulkSimCardAction as BulkSimCardAction,
     type SimCardAction as SimCardAction,
-    type WirelessSimCardAction as WirelessSimCardAction,
     type ActionRetrieveResponse as ActionRetrieveResponse,
     type ActionBulkDisableVoiceResponse as ActionBulkDisableVoiceResponse,
     type ActionBulkEnableVoiceResponse as ActionBulkEnableVoiceResponse,
@@ -788,7 +792,7 @@ export declare namespace SimCards {
     type ActionSetPublicIPResponse as ActionSetPublicIPResponse,
     type ActionSetStandbyResponse as ActionSetStandbyResponse,
     type ActionValidateRegistrationCodesResponse as ActionValidateRegistrationCodesResponse,
-    type WirelessSimCardActionsDefaultFlatPagination as WirelessSimCardActionsDefaultFlatPagination,
+    type SimCardActionsDefaultFlatPagination as SimCardActionsDefaultFlatPagination,
     type ActionListParams as ActionListParams,
     type ActionBulkSetPublicIPsParams as ActionBulkSetPublicIPsParams,
     type ActionValidateRegistrationCodesParams as ActionValidateRegistrationCodesParams,

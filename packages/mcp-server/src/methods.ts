@@ -277,7 +277,7 @@ export const sdkMethods: SdkMethod[] = [
   {
     clientCallName: 'client.oauthClients.update',
     fullyQualifiedName: 'oauthClients.update',
-    httpMethod: 'put',
+    httpMethod: 'patch',
     httpPath: '/oauth_clients/{id}',
   },
   {
@@ -955,6 +955,18 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/ai/conversations/conversation-insights/aggregates',
   },
   {
+    clientCallName: 'client.ai.conversations.quality.list',
+    fullyQualifiedName: 'ai.conversations.quality.list',
+    httpMethod: 'get',
+    httpPath: '/ai/conversations/quality',
+  },
+  {
+    clientCallName: 'client.ai.conversations.quality.get',
+    fullyQualifiedName: 'ai.conversations.quality.get',
+    httpMethod: 'get',
+    httpPath: '/ai/conversations/{conversation_id}/quality',
+  },
+  {
     clientCallName: 'client.ai.embeddings.list',
     fullyQualifiedName: 'ai.embeddings.list',
     httpMethod: 'get',
@@ -1445,12 +1457,6 @@ export const sdkMethods: SdkMethod[] = [
     fullyQualifiedName: 'ai.memory.namespaces.profiles.retrieveSummary',
     httpMethod: 'get',
     httpPath: '/ai/memory/namespaces/{namespace}/profiles/{profile_id}/summary',
-  },
-  {
-    clientCallName: 'client.ai.memory.namespaces.profiles.preview',
-    fullyQualifiedName: 'ai.memory.namespaces.profiles.preview',
-    httpMethod: 'post',
-    httpPath: '/ai/memory/namespaces/{namespace}/profiles/{profile_id}/summary/preview',
   },
   {
     clientCallName: 'client.ai.memory.namespaces.profiles.memories.list',
@@ -2977,12 +2983,6 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/global_ip_allowed_ports',
   },
   {
-    clientCallName: 'client.globalIPAssignmentHealth.retrieve',
-    fullyQualifiedName: 'globalIPAssignmentHealth.retrieve',
-    httpMethod: 'get',
-    httpPath: '/global_ip_assignment_health',
-  },
-  {
     clientCallName: 'client.globalIPAssignments.list',
     fullyQualifiedName: 'globalIPAssignments.list',
     httpMethod: 'get',
@@ -3016,7 +3016,7 @@ export const sdkMethods: SdkMethod[] = [
     clientCallName: 'client.globalIPAssignmentsUsage.retrieve',
     fullyQualifiedName: 'globalIPAssignmentsUsage.retrieve',
     httpMethod: 'get',
-    httpPath: '/global_ip_assignments_usage',
+    httpPath: '/global_ip_assignments/usage',
   },
   {
     clientCallName: 'client.globalIPHealthCheckTypes.list',
@@ -3059,12 +3059,6 @@ export const sdkMethods: SdkMethod[] = [
     fullyQualifiedName: 'globalIPProtocols.list',
     httpMethod: 'get',
     httpPath: '/global_ip_protocols',
-  },
-  {
-    clientCallName: 'client.globalIPUsage.retrieve',
-    fullyQualifiedName: 'globalIPUsage.retrieve',
-    httpMethod: 'get',
-    httpPath: '/global_ip_usage',
   },
   {
     clientCallName: 'client.globalIPs.list',
@@ -3335,12 +3329,6 @@ export const sdkMethods: SdkMethod[] = [
     fullyQualifiedName: 'messages.sendGroupMms',
     httpMethod: 'post',
     httpPath: '/messages/group_mms',
-  },
-  {
-    clientCallName: 'client.messages.schedule',
-    fullyQualifiedName: 'messages.schedule',
-    httpMethod: 'post',
-    httpPath: '/messages/schedule',
   },
   {
     clientCallName: 'client.messages.cancelScheduled',
@@ -3631,12 +3619,6 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/messaging_tollfree/verification/requests/{id}',
   },
   {
-    clientCallName: 'client.messagingTollfree.verification.requests.retrieveStatusHistory',
-    fullyQualifiedName: 'messagingTollfree.verification.requests.retrieveStatusHistory',
-    httpMethod: 'get',
-    httpPath: '/messaging_tollfree/verification/requests/{id}/status_history',
-  },
-  {
     clientCallName: 'client.messagingURLDomains.list',
     fullyQualifiedName: 'messagingURLDomains.list',
     httpMethod: 'get',
@@ -3754,12 +3736,6 @@ export const sdkMethods: SdkMethod[] = [
     clientCallName: 'client.notificationChannels.retrieve',
     fullyQualifiedName: 'notificationChannels.retrieve',
     httpMethod: 'get',
-    httpPath: '/notification_channels/{id}',
-  },
-  {
-    clientCallName: 'client.notificationChannels.update',
-    fullyQualifiedName: 'notificationChannels.update',
-    httpMethod: 'patch',
     httpPath: '/notification_channels/{id}',
   },
   {
@@ -4831,18 +4807,6 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/regulatory_requirements',
   },
   {
-    clientCallName: 'client.reports.listMdrs',
-    fullyQualifiedName: 'reports.listMdrs',
-    httpMethod: 'get',
-    httpPath: '/reports/mdrs',
-  },
-  {
-    clientCallName: 'client.reports.listWdrs',
-    fullyQualifiedName: 'reports.listWdrs',
-    httpMethod: 'get',
-    httpPath: '/reports/wdrs',
-  },
-  {
     clientCallName: 'client.reports.cdrUsageReports.fetchSync',
     fullyQualifiedName: 'reports.cdrUsageReports.fetchSync',
     httpMethod: 'get',
@@ -5387,12 +5351,6 @@ export const sdkMethods: SdkMethod[] = [
     clientCallName: 'client.siprecConnectors.retrieve',
     fullyQualifiedName: 'siprecConnectors.retrieve',
     httpMethod: 'get',
-    httpPath: '/siprec_connectors/{connector_name}',
-  },
-  {
-    clientCallName: 'client.siprecConnectors.update',
-    fullyQualifiedName: 'siprecConnectors.update',
-    httpMethod: 'put',
     httpPath: '/siprec_connectors/{connector_name}',
   },
   {
@@ -5964,6 +5922,12 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/usage_reports/options',
   },
   {
+    clientCallName: 'client.usageReports.retrieveSummary',
+    fullyQualifiedName: 'usageReports.retrieveSummary',
+    httpMethod: 'get',
+    httpPath: '/usage_reports/summary',
+  },
+  {
     clientCallName: 'client.userAddresses.list',
     fullyQualifiedName: 'userAddresses.list',
     httpMethod: 'get',
@@ -6418,12 +6382,6 @@ export const sdkMethods: SdkMethod[] = [
     fullyQualifiedName: 'messaging10dlc.brand.update',
     httpMethod: 'put',
     httpPath: '/10dlc/brand/{brandId}',
-  },
-  {
-    clientCallName: 'client.messaging10dlc.brand.resend2faEmail',
-    fullyQualifiedName: 'messaging10dlc.brand.resend2faEmail',
-    httpMethod: 'post',
-    httpPath: '/10dlc/brand/{brandId}/2faEmail',
   },
   {
     clientCallName: 'client.messaging10dlc.brand.revet',
@@ -6915,19 +6873,19 @@ export const sdkMethods: SdkMethod[] = [
     clientCallName: 'client.whatsappMessageTemplates.delete',
     fullyQualifiedName: 'whatsappMessageTemplates.delete',
     httpMethod: 'delete',
-    httpPath: '/v2/whatsapp_message_templates/{id}',
+    httpPath: '/whatsapp/message_templates/{id}',
   },
   {
     clientCallName: 'client.whatsappMessageTemplates.retrieve',
     fullyQualifiedName: 'whatsappMessageTemplates.retrieve',
     httpMethod: 'get',
-    httpPath: '/v2/whatsapp_message_templates/{id}',
+    httpPath: '/whatsapp/message_templates/{id}',
   },
   {
     clientCallName: 'client.whatsappMessageTemplates.update',
     fullyQualifiedName: 'whatsappMessageTemplates.update',
     httpMethod: 'patch',
-    httpPath: '/v2/whatsapp_message_templates/{id}',
+    httpPath: '/whatsapp/message_templates/{id}',
   },
   {
     clientCallName: 'client.x402.creditAccount.settle',
@@ -7638,12 +7596,6 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/email_domains/{id}/health',
   },
   {
-    clientCallName: 'client.emailDomains.rotateDkim',
-    fullyQualifiedName: 'emailDomains.rotateDkim',
-    httpMethod: 'post',
-    httpPath: '/email_domains/{domain_id}/rotate_dkim',
-  },
-  {
     clientCallName: 'client.emailDomains.webhooks.list',
     fullyQualifiedName: 'emailDomains.webhooks.list',
     httpMethod: 'get',
@@ -8260,12 +8212,6 @@ export const sdkMethods: SdkMethod[] = [
     fullyQualifiedName: 'botSignup.create',
     httpMethod: 'post',
     httpPath: '/bot_signup',
-  },
-  {
-    clientCallName: 'client.botSignup.resendMagicLink',
-    fullyQualifiedName: 'botSignup.resendMagicLink',
-    httpMethod: 'post',
-    httpPath: '/bot_signup/resend_magic_link',
   },
   {
     clientCallName: 'client.machinePayments.accountCredit',
@@ -9256,6 +9202,12 @@ export const sdkMethods: SdkMethod[] = [
     fullyQualifiedName: 'sttIntegrations.enable',
     httpMethod: 'post',
     httpPath: '/stt_integrations/{id}/enable',
+  },
+  {
+    clientCallName: 'client.audioWatermarkDetections.create',
+    fullyQualifiedName: 'audioWatermarkDetections.create',
+    httpMethod: 'post',
+    httpPath: '/audio_watermark_detections',
   },
 ];
 
