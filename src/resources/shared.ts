@@ -739,6 +739,7 @@ export interface PortingOrderStatus {
     | 'submitted'
     | 'exception'
     | 'foc-date-confirmed'
+    | 'activation-in-progress'
     | 'ported'
     | 'cancelled'
     | 'cancel-pending';
@@ -833,7 +834,7 @@ export namespace PortingOrderStatus {
       /**
        * The document to (re)upload, when applicable
        */
-      required_document: 'loa' | 'invoice' | 'null' | null;
+      required_document: 'loa' | 'invoice' | null;
 
       /**
        * Whether resubmission or polling alone can unblock the order
@@ -926,7 +927,7 @@ export namespace PortingOrdersExceptionType {
     /**
      * The document to (re)upload, when applicable
      */
-    required_document: 'loa' | 'invoice' | 'null' | null;
+    required_document: 'loa' | 'invoice' | null;
 
     /**
      * Whether resubmission or polling alone can unblock the order

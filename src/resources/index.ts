@@ -1196,7 +1196,6 @@ export {
   type PortingOrderRetrieveRequirementsParams,
   type PortingOrdersActivationJobsDefaultFlatPagination,
   type PortingOrdersDefaultFlatPagination,
-  type PortingOrderRetrieveRequirementsResponsesDefaultFlatPagination,
 } from './porting-orders/porting-orders';
 export {
   PortingPhoneNumbers,

@@ -303,27 +303,18 @@ export class PortingOrders extends APIResource {
    *
    * @example
    * ```ts
-   * // Automatically fetches more pages as needed.
-   * for await (const portingOrderRetrieveRequirementsResponse of client.portingOrders.retrieveRequirements(
-   *   '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
-   * )) {
-   *   // ...
-   * }
+   * const response =
+   *   await client.portingOrders.retrieveRequirements(
+   *     '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+   *   );
    * ```
    */
   retrieveRequirements(
     id: string,
     query: PortingOrderRetrieveRequirementsParams | null | undefined = {},
     options?: RequestOptions,
-  ): PagePromise<
-    PortingOrderRetrieveRequirementsResponsesDefaultFlatPagination,
-    PortingOrderRetrieveRequirementsResponse
-  > {
-    return this._client.getAPIList(
-      path`/porting_orders/${id}/requirements`,
-      DefaultFlatPagination<PortingOrderRetrieveRequirementsResponse>,
-      { query, ...options },
-    );
+  ): APIPromise<PortingOrderRetrieveRequirementsResponse> {
+    return this._client.get(path`/porting_orders/${id}/requirements`, { query, ...options });
   }
 
   /**
@@ -346,9 +337,6 @@ export class PortingOrders extends APIResource {
 }
 
 export type PortingOrdersDefaultFlatPagination = DefaultFlatPagination<PortingOrder>;
-
-export type PortingOrderRetrieveRequirementsResponsesDefaultFlatPagination =
-  DefaultFlatPagination<PortingOrderRetrieveRequirementsResponse>;
 
 export type PortingOrdersActivationJobsDefaultFlatPagination =
   DefaultFlatPagination<PortingOrdersActivationJob>;
@@ -678,17 +666,42 @@ export interface PortingOrderRequirement {
   /**
    * Type of value expected on field_value field
    */
-  field_type?: 'document';
+  field_type?: 'document' | 'textual' | 'action';
 
   /**
-   * identifies the document that satisfies this requirement
+   * Satisfying value for this requirement: the associated document's ID for document
+   * requirements, the caller-provided text (for example an account number) for
+   * textual requirements, or null for action requirements. Null, empty, or
+   * whitespace-only while the requirement is missing.
    */
-  field_value?: string;
+  field_value?: string | null;
+
+  /**
+   * True when a required requirement is still in requirement-info-pending status
+   * with no usable field value (null, empty, or whitespace-only). Bypassed
+   * requirements (required: false) are never missing.
+   */
+  missing?: boolean;
 
   /**
    * Identifies the type of the resource.
    */
   record_type?: string;
+
+  /**
+   * Whether the requirement must be satisfied before the porting order can be
+   * submitted.
+   */
+  required?: boolean;
+
+  /**
+   * Status of the requirement
+   */
+  requirement_status?:
+    | 'requirement-info-pending'
+    | 'requirement-info-under-review'
+    | 'requirement-info-exception'
+    | 'approved';
 
   /**
    * Identifies the requirement type that meets this requirement
@@ -836,66 +849,104 @@ export interface PortingOrderRetrieveExceptionTypesResponse {
 }
 
 export interface PortingOrderRetrieveRequirementsResponse {
-  /**
-   * Type of value expected on field_value field
-   */
-  field_type?: 'document' | 'textual';
+  data?: Array<PortingOrderRetrieveRequirementsResponse.Data>;
 
-  /**
-   * Identifies the document that satisfies this requirement
-   */
-  field_value?: string;
-
-  /**
-   * Identifies the type of the resource.
-   */
-  record_type?: string;
-
-  /**
-   * Status of the requirement
-   */
-  requirement_status?: string;
-
-  /**
-   * Identifies the requirement type that meets this requirement
-   */
-  requirement_type?: PortingOrderRetrieveRequirementsResponse.RequirementType;
+  meta?: PortingOrderRetrieveRequirementsResponse.Meta;
 }
 
 export namespace PortingOrderRetrieveRequirementsResponse {
-  /**
-   * Identifies the requirement type that meets this requirement
-   */
-  export interface RequirementType {
+  export interface Data {
     /**
-     * Identifies the requirement type
+     * Type of value expected on field_value field
      */
-    id?: string;
+    field_type?: 'document' | 'textual' | 'action';
 
     /**
-     * The acceptance criteria for the requirement type
+     * Satisfying value for this requirement: the associated document's ID for document
+     * requirements, the caller-provided text (for example an account number) for
+     * textual requirements, or null for action requirements. Null, empty, or
+     * whitespace-only while the requirement is missing.
      */
-    acceptance_criteria?: { [key: string]: unknown };
+    field_value?: string | null;
 
     /**
-     * A description of the requirement type
+     * True when a required requirement is still in requirement-info-pending status
+     * with no usable field value (null, empty, or whitespace-only). Bypassed
+     * requirements (required: false) are never missing.
      */
-    description?: string;
+    missing?: boolean;
 
     /**
-     * An example of the requirement type
+     * Identifies the type of the resource.
      */
-    example?: string;
+    record_type?: string;
 
     /**
-     * The name of the requirement type
+     * Whether the requirement must be satisfied before the porting order can be
+     * submitted.
      */
-    name?: string;
+    required?: boolean;
 
     /**
-     * The type of the requirement type
+     * Status of the requirement
      */
-    type?: string;
+    requirement_status?:
+      | 'requirement-info-pending'
+      | 'requirement-info-under-review'
+      | 'requirement-info-exception'
+      | 'approved';
+
+    /**
+     * Identifies the requirement type that meets this requirement
+     */
+    requirement_type?: Data.RequirementType;
+  }
+
+  export namespace Data {
+    /**
+     * Identifies the requirement type that meets this requirement
+     */
+    export interface RequirementType {
+      /**
+       * Identifies the requirement type
+       */
+      id?: string;
+
+      /**
+       * The acceptance criteria for the requirement type
+       */
+      acceptance_criteria?: { [key: string]: unknown };
+
+      /**
+       * A description of the requirement type
+       */
+      description?: string;
+
+      /**
+       * An example of the requirement type
+       */
+      example?: string;
+
+      /**
+       * The name of the requirement type
+       */
+      name?: string;
+
+      /**
+       * The type of the requirement type
+       */
+      type?: string;
+    }
+  }
+
+  export interface Meta extends AuthenticationProvidersAPI.PaginationMeta {
+    /**
+     * Requirement type IDs from the full (unpaginated) requirement list for this
+     * porting order that are currently missing a value: required requirements still in
+     * requirement-info-pending status with no usable field value (null, empty, or
+     * whitespace-only). Bypassed requirements (required: false) are never included.
+     */
+    missing_requirement_type_ids?: Array<string>;
   }
 }
 
@@ -1185,7 +1236,11 @@ export interface PortingOrderRetrieveLoaTemplateParams {
   loa_configuration_id?: string;
 }
 
-export interface PortingOrderRetrieveRequirementsParams extends DefaultFlatPaginationParams {}
+export interface PortingOrderRetrieveRequirementsParams {
+  'page[number]'?: number;
+
+  'page[size]'?: number;
+}
 
 PortingOrders.PhoneNumberConfigurations = PhoneNumberConfigurations;
 PortingOrders.Actions = Actions;
@@ -1221,7 +1276,6 @@ export declare namespace PortingOrders {
     type PortingOrderRetrieveRequirementsResponse as PortingOrderRetrieveRequirementsResponse,
     type PortingOrderRetrieveSubRequestResponse as PortingOrderRetrieveSubRequestResponse,
     type PortingOrdersDefaultFlatPagination as PortingOrdersDefaultFlatPagination,
-    type PortingOrderRetrieveRequirementsResponsesDefaultFlatPagination as PortingOrderRetrieveRequirementsResponsesDefaultFlatPagination,
     type PortingOrderListParams as PortingOrderListParams,
     type PortingOrderCreateParams as PortingOrderCreateParams,
     type PortingOrderRetrieveParams as PortingOrderRetrieveParams,
