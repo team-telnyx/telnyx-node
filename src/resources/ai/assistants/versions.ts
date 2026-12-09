@@ -137,7 +137,13 @@ export interface UpdateAssistant {
    * Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
    * an organization-owned custom avatar returned by the Avatars API. Discover the
    * available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
-   * follow meta.total_pages to load every page.
+   * follow meta.total_pages to load every page. Set exactly one non-null background
+   * selector: `background_id` for a preset, or `background_color` for a solid color.
+   * Omit the unused selector or set it to null. Both set, neither set, or an invalid
+   * color returns HTTP 400. Saved configurations return only the selected background
+   * field. The selected background is composited behind the avatar across the full
+   * video frame before video encoding; it applies when a new avatar session starts.
+   * Updating the saved configuration does not change an active session.
    */
   avatar_settings?: AssistantsAPI.AvatarSettingsRequest | null;
 
@@ -372,7 +378,14 @@ export interface VersionUpdateParams {
    * Body param: Configuration for the Telnyx open-source avatar provider. Use a
    * stock avatar or an organization-owned custom avatar returned by the Avatars API.
    * Discover the available stock catalog with GET /v2/ai/avatars and
-   * filter[avatar_type]=stock; follow meta.total_pages to load every page.
+   * filter[avatar_type]=stock; follow meta.total_pages to load every page. Set
+   * exactly one non-null background selector: `background_id` for a preset, or
+   * `background_color` for a solid color. Omit the unused selector or set it to
+   * null. Both set, neither set, or an invalid color returns HTTP 400. Saved
+   * configurations return only the selected background field. The selected
+   * background is composited behind the avatar across the full video frame before
+   * video encoding; it applies when a new avatar session starts. Updating the saved
+   * configuration does not change an active session.
    */
   avatar_settings?: AssistantsAPI.AvatarSettingsRequest | null;
 

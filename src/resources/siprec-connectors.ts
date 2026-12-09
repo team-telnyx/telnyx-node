@@ -54,27 +54,6 @@ export class SiprecConnectors extends APIResource {
   retrieve(connectorName: string, options?: RequestOptions): APIPromise<SiprecConnectorResponse> {
     return this._client.get(path`/siprec_connectors/${connectorName}`, options);
   }
-
-  /**
-   * Updates a stored SIPREC connector configuration.
-   *
-   * @example
-   * ```ts
-   * const siprecConnectorResponse =
-   *   await client.siprecConnectors.update('connector_name', {
-   *     host: 'siprec.telnyx.com',
-   *     name: 'my-siprec-connector',
-   *     port: 5060,
-   *   });
-   * ```
-   */
-  update(
-    connectorName: string,
-    body: SiprecConnectorUpdateParams,
-    options?: RequestOptions,
-  ): APIPromise<SiprecConnectorResponse> {
-    return this._client.put(path`/siprec_connectors/${connectorName}`, { body, ...options });
-  }
 }
 
 export interface SiprecConnectorResponse {
@@ -139,32 +118,9 @@ export interface SiprecConnectorCreateParams {
   app_subdomain?: string;
 }
 
-export interface SiprecConnectorUpdateParams {
-  /**
-   * Hostname/IPv4 address of the SIPREC SRS.
-   */
-  host: string;
-
-  /**
-   * Name for the SIPREC connector resource.
-   */
-  name: string;
-
-  /**
-   * Port for the SIPREC SRS.
-   */
-  port: number;
-
-  /**
-   * Subdomain to route the call when using Telnyx SRS (optional for non-Telnyx SRS).
-   */
-  app_subdomain?: string;
-}
-
 export declare namespace SiprecConnectors {
   export {
     type SiprecConnectorResponse as SiprecConnectorResponse,
     type SiprecConnectorCreateParams as SiprecConnectorCreateParams,
-    type SiprecConnectorUpdateParams as SiprecConnectorUpdateParams,
   };
 }

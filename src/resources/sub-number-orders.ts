@@ -1,8 +1,10 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../core/resource';
+import * as SubNumberOrdersAPI from './sub-number-orders';
 import * as AuthenticationProvidersAPI from './authentication-providers';
 import * as NumberOrderPhoneNumbersAPI from './number-order-phone-numbers';
+import * as Shared from './shared';
 import { APIPromise } from '../core/api-promise';
 import { RequestOptions } from '../internal/request-options';
 import { path } from '../internal/utils/path';
@@ -101,7 +103,7 @@ export class SubNumberOrders extends APIResource {
   }
 }
 
-export interface NumbersSubNumberOrder {
+export interface SubNumberOrder {
   id?: string;
 
   country_code?: string;
@@ -130,7 +132,7 @@ export interface NumbersSubNumberOrder {
    * regulatory requirement statuses. Only present when
    * filter[include_phone_numbers]=true is used.
    */
-  phone_numbers?: Array<NumbersSubNumberOrder.PhoneNumber>;
+  phone_numbers?: Array<SubNumberOrderPhoneNumber>;
 
   /**
    * The count of phone numbers in the number order.
@@ -159,103 +161,26 @@ export interface NumbersSubNumberOrder {
   user_id?: string;
 }
 
-export namespace NumbersSubNumberOrder {
-  export interface PhoneNumber {
-    id?: string;
-
-    bundle_id?: string | null;
-
-    country_code?: string;
-
-    phone_number?: string;
-
-    phone_number_type?: string;
-
-    record_type?: string;
-
-    regulatory_requirements?: Array<PhoneNumber.RegulatoryRequirement>;
-
-    requirements_met?: boolean;
-
-    requirements_status?: string;
-
-    status?: string;
-  }
-
-  export namespace PhoneNumber {
-    export interface RegulatoryRequirement {
-      field_type?: 'textual' | 'datetime' | 'address' | 'document';
-
-      /**
-       * The value of the requirement, this could be an id to a resource or a string
-       * value.
-       */
-      field_value?: string;
-
-      record_type?: string;
-
-      /**
-       * Unique id for a requirement.
-       */
-      requirement_id?: string;
-
-      /**
-       * The status of the regulatory requirement for this phone number.
-       */
-      status?: 'approved' | 'declined' | 'awaiting-value' | 'pending-approval';
-    }
-  }
-}
-
-export interface SubNumberOrder {
+export interface SubNumberOrderPhoneNumber {
   id?: string;
+
+  bundle_id?: string | null;
 
   country_code?: string;
 
-  /**
-   * An ISO 8901 datetime string denoting when the number order was created.
-   */
-  created_at?: string;
+  phone_number?: string;
 
-  /**
-   * A customer reference string for customer look ups.
-   */
-  customer_reference?: string;
-
-  /**
-   * True if the sub number order is a block sub number order
-   */
-  is_block_sub_number_order?: boolean;
-
-  order_request_id?: string;
-
-  phone_number_type?: 'local' | 'toll_free' | 'mobile' | 'national' | 'shared_cost' | 'landline';
-
-  /**
-   * The count of phone numbers in the number order.
-   */
-  phone_numbers_count?: number;
+  phone_number_type?: string;
 
   record_type?: string;
 
-  regulatory_requirements?: Array<SubNumberOrderRegulatoryRequirement>;
+  regulatory_requirements?: Array<Shared.SubNumberOrderRegulatoryRequirementWithValue>;
 
-  /**
-   * True if all requirements are met for every phone number, false otherwise.
-   */
   requirements_met?: boolean;
 
-  /**
-   * The status of the order.
-   */
-  status?: 'pending' | 'success' | 'failure';
+  requirements_status?: string;
 
-  /**
-   * An ISO 8901 datetime string for when the number order was updated.
-   */
-  updated_at?: string;
-
-  user_id?: string;
+  status?: string;
 }
 
 export interface SubNumberOrderRegulatoryRequirement {
@@ -270,21 +195,21 @@ export interface SubNumberOrderRegulatoryRequirement {
 }
 
 export interface SubNumberOrderRetrieveResponse {
-  data?: NumbersSubNumberOrder;
+  data?: SubNumberOrder;
 }
 
 export interface SubNumberOrderUpdateResponse {
-  data?: NumbersSubNumberOrder;
+  data?: SubNumberOrder;
 }
 
 export interface SubNumberOrderListResponse {
-  data?: Array<NumbersSubNumberOrder>;
+  data?: Array<SubNumberOrder>;
 
   meta?: AuthenticationProvidersAPI.PaginationMeta;
 }
 
 export interface SubNumberOrderCancelResponse {
-  data?: NumbersSubNumberOrder;
+  data?: SubNumberOrder;
 }
 
 export interface SubNumberOrderUpdateRequirementGroupResponse {
@@ -307,7 +232,7 @@ export namespace SubNumberOrderUpdateRequirementGroupResponse {
 
     phone_number_type?: string;
 
-    phone_numbers?: Array<Data.PhoneNumber>;
+    phone_numbers?: Array<SubNumberOrdersAPI.SubNumberOrderPhoneNumber>;
 
     phone_numbers_count?: number;
 
@@ -323,40 +248,6 @@ export namespace SubNumberOrderUpdateRequirementGroupResponse {
   }
 
   export namespace Data {
-    export interface PhoneNumber {
-      id?: string;
-
-      bundle_id?: string | null;
-
-      country_code?: string;
-
-      phone_number?: string;
-
-      phone_number_type?: string;
-
-      record_type?: string;
-
-      regulatory_requirements?: Array<PhoneNumber.RegulatoryRequirement>;
-
-      requirements_met?: boolean;
-
-      requirements_status?: string;
-
-      status?: string;
-    }
-
-    export namespace PhoneNumber {
-      export interface RegulatoryRequirement {
-        field_type?: string;
-
-        field_value?: string;
-
-        requirement_id?: string;
-
-        status?: string;
-      }
-    }
-
     export interface RegulatoryRequirement {
       field_type?: string;
 
@@ -450,8 +341,8 @@ export interface SubNumberOrderUpdateParams {
 
 export declare namespace SubNumberOrders {
   export {
-    type NumbersSubNumberOrder as NumbersSubNumberOrder,
     type SubNumberOrder as SubNumberOrder,
+    type SubNumberOrderPhoneNumber as SubNumberOrderPhoneNumber,
     type SubNumberOrderRegulatoryRequirement as SubNumberOrderRegulatoryRequirement,
     type SubNumberOrderRetrieveResponse as SubNumberOrderRetrieveResponse,
     type SubNumberOrderUpdateResponse as SubNumberOrderUpdateResponse,

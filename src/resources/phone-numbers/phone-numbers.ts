@@ -156,6 +156,15 @@ export class PhoneNumbers extends APIResource {
    * Returns the detailed configuration and current state of the phone number
    * identified by `id`.
    *
+   * ### Get this number's emergency address
+   *
+   * If `emergency_address_id` is set, use it with
+   * `GET /v2/addresses/{emergency_address_id}` to retrieve the address. The response
+   * also includes `emergency_enabled` and `emergency_status`.
+   *
+   * See
+   * [Retrieve an address](https://developers.telnyx.com/api-reference/addresses/retrieve-an-address).
+   *
    * @example
    * ```ts
    * const phoneNumber = await client.phoneNumbers.retrieve(
@@ -975,7 +984,7 @@ export interface PhoneNumberListParams extends DefaultFlatPaginationParams {
    * Specifies the sort order for results. If not given, results are sorted by
    * created_at in descending order.
    */
-  sort?: 'purchased_at' | 'phone_number' | 'connection_name' | 'usage_payment_method';
+  sort?: 'purchased_at' | 'phone_number' | 'connection_name' | 'usage_payment_method' | 'tags' | '-tags';
 }
 
 export namespace PhoneNumberListParams {
@@ -989,11 +998,21 @@ export namespace PhoneNumberListParams {
    */
   export interface Filter {
     /**
+     * This parameter has no effect. It does not include deleted or ported-out numbers.
+     */
+    all_numbers?: 'true' | 'false';
+
+    /**
      * Filter by the billing_group_id associated with phone numbers. To filter to only
      * phone numbers that have no billing group associated them, set the value of this
      * filter to the string 'null'.
      */
     billing_group_id?: string;
+
+    /**
+     * Filter by the bundle the phone number is assigned to.
+     */
+    bundle_id?: string;
 
     /**
      * Filter by connection_id.
@@ -1019,9 +1038,70 @@ export namespace PhoneNumberListParams {
     emergency_address_id?: string;
 
     /**
+     * Filter by emergency status using a scalar value (filter[emergency_status]) or
+     * nested equality (filter[emergency_status][eq]).
+     */
+    emergency_status?:
+      | 'disabled'
+      | 'provisioning'
+      | 'active'
+      | 'deprovisioning'
+      | 'provisioning-failed'
+      | Filter.Operators;
+
+    /**
+     * If "true", return only numbers assigned to a bundle. If "false", only numbers
+     * without a bundle.
+     */
+    has_bundle?: 'true' | 'false';
+
+    /**
+     * If "true", return only numbers with inbound call interception configured. If
+     * "false", only numbers without.
+     */
+    'inbound.call_interception_enabled'?: 'true' | 'false';
+
+    /**
+     * Filter by the ID of the inbound interception application.
+     */
+    'inbound.interception_app_id'?: string;
+
+    /**
+     * Filter by the name of the inbound interception application.
+     */
+    'inbound.interception_app_name'?: string;
+
+    /**
+     * If "true", return only numbers with mobile voice enabled.
+     */
+    mobile_voice_enabled?: 'true' | 'false';
+
+    /**
+     * If "true", return only numbers with no connection set or a connection that only
+     * forwards. Cannot be used with connection filters.
+     */
+    no_connection_or_forward_only?: 'true' | 'false';
+
+    /**
      * Filter phone numbers by phone number type.
      */
     number_type?: Filter.NumberType;
+
+    /**
+     * If "true", return only numbers with outbound call interception configured. If
+     * "false", only numbers without.
+     */
+    'outbound.call_interception_enabled'?: 'true' | 'false';
+
+    /**
+     * Filter by the ID of the outbound interception application.
+     */
+    'outbound.interception_app_id'?: string;
+
+    /**
+     * Filter by the name of the outbound interception application.
+     */
+    'outbound.interception_app_name'?: string;
 
     /**
      * Filter by phone number. Requires at least three digits. Non-numerical characters
@@ -1047,12 +1127,21 @@ export namespace PhoneNumberListParams {
       | 'port-failed'
       | 'emergency-only'
       | 'ported-out'
-      | 'port-out-pending';
+      | 'port-out-pending'
+      | 'requirement-info-pending'
+      | 'requirement-info-under-review'
+      | 'requirement-info-exception'
+      | 'provision-pending';
 
     /**
      * Filter by phone number tags.
      */
     tag?: string;
+
+    /**
+     * If present, filter to numbers that are ("true") or are not ("false") toll-free.
+     */
+    toll_free?: 'true' | 'false';
 
     /**
      * Filter by voice connection name pattern matching.
@@ -1065,13 +1154,17 @@ export namespace PhoneNumberListParams {
     'voice.usage_payment_method'?: 'pay-per-minute' | 'channel';
 
     /**
-     * When set to 'true', filters for phone numbers that do not have any tags applied.
-     * All other values are ignored.
+     * When true, returns numbers with no tags. When false, no tag filtering is
+     * applied.
      */
     without_tags?: 'true' | 'false';
   }
 
   export namespace Filter {
+    export interface Operators {
+      eq?: 'disabled' | 'provisioning' | 'active' | 'deprovisioning' | 'provisioning-failed';
+    }
+
     /**
      * Filter phone numbers by phone number type.
      */
@@ -1134,7 +1227,7 @@ export interface PhoneNumberSlimListParams extends DefaultFlatPaginationParams {
    * Specifies the sort order for results. If not given, results are sorted by
    * created_at in descending order.
    */
-  sort?: 'purchased_at' | 'phone_number' | 'connection_name' | 'usage_payment_method';
+  sort?: 'purchased_at' | 'phone_number' | 'connection_name' | 'usage_payment_method' | 'tags' | '-tags';
 }
 
 export namespace PhoneNumberSlimListParams {
@@ -1148,11 +1241,21 @@ export namespace PhoneNumberSlimListParams {
    */
   export interface Filter {
     /**
+     * This parameter has no effect. It does not include deleted or ported-out numbers.
+     */
+    all_numbers?: 'true' | 'false';
+
+    /**
      * Filter by the billing_group_id associated with phone numbers. To filter to only
      * phone numbers that have no billing group associated them, set the value of this
      * filter to the string 'null'.
      */
     billing_group_id?: string;
+
+    /**
+     * Filter by the bundle the phone number is assigned to.
+     */
+    bundle_id?: string;
 
     /**
      * Filter by connection_id.
@@ -1178,9 +1281,70 @@ export namespace PhoneNumberSlimListParams {
     emergency_address_id?: string;
 
     /**
+     * Filter by emergency status using a scalar value (filter[emergency_status]) or
+     * nested equality (filter[emergency_status][eq]).
+     */
+    emergency_status?:
+      | 'disabled'
+      | 'provisioning'
+      | 'active'
+      | 'deprovisioning'
+      | 'provisioning-failed'
+      | Filter.Operators;
+
+    /**
+     * If "true", return only numbers assigned to a bundle. If "false", only numbers
+     * without a bundle.
+     */
+    has_bundle?: 'true' | 'false';
+
+    /**
+     * If "true", return only numbers with inbound call interception configured. If
+     * "false", only numbers without.
+     */
+    'inbound.call_interception_enabled'?: 'true' | 'false';
+
+    /**
+     * Filter by the ID of the inbound interception application.
+     */
+    'inbound.interception_app_id'?: string;
+
+    /**
+     * Filter by the name of the inbound interception application.
+     */
+    'inbound.interception_app_name'?: string;
+
+    /**
+     * If "true", return only numbers with mobile voice enabled.
+     */
+    mobile_voice_enabled?: 'true' | 'false';
+
+    /**
+     * If "true", return only numbers with no connection set or a connection that only
+     * forwards. Cannot be used with connection filters.
+     */
+    no_connection_or_forward_only?: 'true' | 'false';
+
+    /**
      * Filter phone numbers by phone number type.
      */
     number_type?: Filter.NumberType;
+
+    /**
+     * If "true", return only numbers with outbound call interception configured. If
+     * "false", only numbers without.
+     */
+    'outbound.call_interception_enabled'?: 'true' | 'false';
+
+    /**
+     * Filter by the ID of the outbound interception application.
+     */
+    'outbound.interception_app_id'?: string;
+
+    /**
+     * Filter by the name of the outbound interception application.
+     */
+    'outbound.interception_app_name'?: string;
 
     /**
      * Filter by phone number. Requires at least three digits. Non-numerical characters
@@ -1200,13 +1364,17 @@ export namespace PhoneNumberSlimListParams {
     status?:
       | 'purchase-pending'
       | 'purchase-failed'
-      | 'port_pending'
+      | 'port-pending'
       | 'active'
       | 'deleted'
       | 'port-failed'
       | 'emergency-only'
       | 'ported-out'
-      | 'port-out-pending';
+      | 'port-out-pending'
+      | 'requirement-info-pending'
+      | 'requirement-info-under-review'
+      | 'requirement-info-exception'
+      | 'provision-pending';
 
     /**
      * Filter by phone number tags. (This requires the include_tags param)
@@ -1223,9 +1391,19 @@ export namespace PhoneNumberSlimListParams {
      * Filter by usage_payment_method.
      */
     'voice.usage_payment_method'?: 'pay-per-minute' | 'channel';
+
+    /**
+     * When true, returns numbers with no tags. When false, no tag filtering is
+     * applied.
+     */
+    without_tags?: string;
   }
 
   export namespace Filter {
+    export interface Operators {
+      eq?: 'disabled' | 'provisioning' | 'active' | 'deprovisioning' | 'provisioning-failed';
+    }
+
     /**
      * Filter phone numbers by phone number type.
      */
@@ -1269,11 +1447,6 @@ export namespace PhoneNumberSlimListParams {
 
 export interface PhoneNumberUpdateParams {
   /**
-   * Identifies the address associated with the phone number.
-   */
-  address_id?: string;
-
-  /**
    * Identifies the billing group associated with the phone number.
    */
   billing_group_id?: string;
@@ -1289,6 +1462,12 @@ export interface PhoneNumberUpdateParams {
   customer_reference?: string;
 
   /**
+   * Enables deletion lock for the phone number. The lock can be disabled by setting
+   * this field to false through PATCH /phone_numbers/{id}.
+   */
+  deletion_lock_enabled?: boolean;
+
+  /**
    * If someone attempts to port your phone number away from Telnyx and your phone
    * number has an external PIN set, we will attempt to verify that you provided the
    * correct external PIN to the winning carrier. Note that not all carriers
@@ -1300,6 +1479,11 @@ export interface PhoneNumberUpdateParams {
    * Indicates whether HD voice is enabled for this number.
    */
   hd_voice_enabled?: boolean;
+
+  /**
+   * Direction in which noise suppression is applied, or disabled.
+   */
+  noise_suppression?: 'inbound' | 'outbound' | 'both' | 'disabled';
 
   /**
    * A list of user-assigned tags to help organize phone numbers.

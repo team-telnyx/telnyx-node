@@ -124,9 +124,48 @@ export interface PortingAdditionalDocument {
   record_type?: string;
 
   /**
+   * Human-readable detail matching reject_reason; null unless validation_status is
+   * rejected.
+   */
+  reject_details?: string | null;
+
+  /**
+   * Structured reason the document was rejected; null unless validation_status is
+   * rejected. other is used only for documents too large for automated processing
+   * (upload a smaller file or contact support).
+   */
+  reject_reason?:
+    | 'blank_or_unreadable'
+    | 'unsupported_format'
+    | 'corrupted_file'
+    | 'data_mismatch'
+    | 'download_failed'
+    | 'other'
+    | null;
+
+  /**
    * ISO 8601 formatted date indicating when the resource was updated.
    */
   updated_at?: string;
+
+  /**
+   * Document validation outcome. pending: the document passed sync checks and awaits
+   * a possible async AI verdict, or sync validation failed open on a newly inserted
+   * row (transient download error or unexpected exception — sync checks not known to
+   * have passed). An async verdict is possible only when the porting order is not in
+   * draft status, the document_validation_worker feature flag is enabled, the
+   * document type is invoice or csr, the row is not a re-upload conflict, and
+   * enqueue succeeded — otherwise the row keeps its sync verdict (pending stays
+   * pending; rejected stays rejected). Sync validation produces only pending or
+   * rejected; validated and validated_with_warnings are produced exclusively by the
+   * async validator. rejected is the document's most recent validation outcome — fix
+   * per reject_details and re-upload under a NEW document_id (re-posting the same
+   * porting_order_id + document_id + document_type is a conflict: the stored verdict
+   * is preserved and no new validation is enqueued) — and is not guaranteed
+   * permanent: a later successful async pass can overwrite it. Transient async
+   * download failures preserve the stored verdict.
+   */
+  validation_status?: 'pending' | 'validated' | 'validated_with_warnings' | 'rejected' | null;
 }
 
 export interface AdditionalDocumentCreateResponse {

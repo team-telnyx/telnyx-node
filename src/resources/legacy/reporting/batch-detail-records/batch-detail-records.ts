@@ -6,11 +6,12 @@ import {
   BatchCsvPaginationMeta,
   BatchCsvPaginationMeta705dfa7312,
   MdrDetailReportResponse,
+  MdrDetailReportResponsesDefaultFlatPagination,
   Messaging,
   MessagingCreateParams,
   MessagingCreateResponse,
   MessagingDeleteResponse,
-  MessagingListResponse,
+  MessagingListParams,
   MessagingRetrieveResponse,
 } from './messaging';
 import * as SpeechToTextAPI from './speech-to-text';
@@ -19,6 +20,7 @@ import {
   SpeechToTextCreateParams,
   SpeechToTextCreateResponse,
   SpeechToTextDeleteResponse,
+  SpeechToTextListParams,
   SpeechToTextListResponse,
   SpeechToTextRetrieveResponse,
   SttDetailReportResponse,
@@ -26,11 +28,12 @@ import {
 import * as VoiceAPI from './voice';
 import {
   CdrDetailedReqResponse,
+  CdrDetailedReqResponsesDefaultFlatPagination,
   Voice,
   VoiceCreateParams,
   VoiceCreateResponse,
   VoiceDeleteResponse,
-  VoiceListResponse,
+  VoiceListParams,
   VoiceRetrieveFieldsResponse,
   VoiceRetrieveResponse,
 } from './voice';
@@ -96,8 +99,9 @@ export declare namespace BatchDetailRecords {
     type MdrDetailReportResponse as MdrDetailReportResponse,
     type MessagingCreateResponse as MessagingCreateResponse,
     type MessagingRetrieveResponse as MessagingRetrieveResponse,
-    type MessagingListResponse as MessagingListResponse,
     type MessagingDeleteResponse as MessagingDeleteResponse,
+    type MdrDetailReportResponsesDefaultFlatPagination as MdrDetailReportResponsesDefaultFlatPagination,
+    type MessagingListParams as MessagingListParams,
     type MessagingCreateParams as MessagingCreateParams,
   };
 
@@ -108,6 +112,7 @@ export declare namespace BatchDetailRecords {
     type SpeechToTextRetrieveResponse as SpeechToTextRetrieveResponse,
     type SpeechToTextListResponse as SpeechToTextListResponse,
     type SpeechToTextDeleteResponse as SpeechToTextDeleteResponse,
+    type SpeechToTextListParams as SpeechToTextListParams,
     type SpeechToTextCreateParams as SpeechToTextCreateParams,
   };
 
@@ -116,9 +121,10 @@ export declare namespace BatchDetailRecords {
     type CdrDetailedReqResponse as CdrDetailedReqResponse,
     type VoiceCreateResponse as VoiceCreateResponse,
     type VoiceRetrieveResponse as VoiceRetrieveResponse,
-    type VoiceListResponse as VoiceListResponse,
     type VoiceDeleteResponse as VoiceDeleteResponse,
     type VoiceRetrieveFieldsResponse as VoiceRetrieveFieldsResponse,
+    type CdrDetailedReqResponsesDefaultFlatPagination as CdrDetailedReqResponsesDefaultFlatPagination,
+    type VoiceListParams as VoiceListParams,
     type VoiceCreateParams as VoiceCreateParams,
   };
 }

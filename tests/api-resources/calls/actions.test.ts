@@ -45,10 +45,8 @@ describe('resource actions', () => {
   });
 
   // Mock server tests are disabled
-  test.skip('bridge: only required params', async () => {
-    const responsePromise = client.calls.actions.bridge('call_control_id', {
-      call_control_id_to_bridge_with: 'v3:MdI91X4lWFEs7IgbBEOT9M4AigoY08M0WWZFISt1Yw2axZ_IiE4pqg',
-    });
+  test.skip('bridge', async () => {
+    const responsePromise = client.calls.actions.bridge('call_control_id', {});
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
     const response = await responsePromise;
@@ -56,33 +54,6 @@ describe('resource actions', () => {
     const dataAndResponse = await responsePromise.withResponse();
     expect(dataAndResponse.data).toBe(response);
     expect(dataAndResponse.response).toBe(rawResponse);
-  });
-
-  // Mock server tests are disabled
-  test.skip('bridge: required and optional params', async () => {
-    const response = await client.calls.actions.bridge('call_control_id', {
-      call_control_id_to_bridge_with: 'v3:MdI91X4lWFEs7IgbBEOT9M4AigoY08M0WWZFISt1Yw2axZ_IiE4pqg',
-      client_state: 'aGF2ZSBhIG5pY2UgZGF5ID1d',
-      command_id: '891510ac-f3e4-11e8-af5b-de00688a4901',
-      hold_after_unbridge: true,
-      mute_dtmf: 'opposite',
-      park_after_unbridge: 'self',
-      play_ringtone: true,
-      prevent_double_bridge: true,
-      queue: 'support',
-      record: 'record-from-answer',
-      record_channels: 'single',
-      record_custom_file_name: 'my_recording_file_name',
-      record_format: 'wav',
-      record_max_length: 1000,
-      record_redaction: ['pci', 'pii'],
-      record_timeout_secs: 100,
-      record_track: 'outbound',
-      record_trim: 'trim-silence',
-      ringtone: 'pl',
-      video_room_context: 'Alice',
-      video_room_id: '0ccc7b54-4df3-4bca-a65a-3da1ecc777f0',
-    });
   });
 
   // Mock server tests are disabled
@@ -230,8 +201,10 @@ describe('resource actions', () => {
         { content: "Hello, what's your name?", role: 'assistant' },
         { content: "Hello, I'm John.", role: 'user' },
       ],
+      pronunciation_dict_id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
       send_message_history_updates: true,
       send_partial_results: true,
+      timeout_millis: 10000,
       transcription: {
         api_key_ref: 'api_key_ref',
         language: 'language',
@@ -394,7 +367,7 @@ describe('resource actions', () => {
       timeout_secs: 0,
       transcription: true,
       transcription_engine: 'B',
-      transcription_language: 'en',
+      transcription_language: 'en-US',
       transcription_max_speaker_count: 4,
       transcription_min_speaker_count: 4,
       transcription_profanity_filter: true,
@@ -724,7 +697,6 @@ describe('resource actions', () => {
       record_timeout_secs: 100,
       record_track: 'outbound',
       record_trim: 'trim-silence',
-      route_to_mobile: true,
       send_digits_on_answer: 'wwww200',
       sip_auth_password: 'password',
       sip_auth_username: 'username',

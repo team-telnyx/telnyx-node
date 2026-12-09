@@ -226,27 +226,4 @@ describe('resource requests', () => {
       },
     );
   });
-
-  // Mock server tests are disabled
-  test.skip('retrieveStatusHistory: only required params', async () => {
-    const responsePromise = client.messagingTollfree.verification.requests.retrieveStatusHistory(
-      '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
-      { 'page[number]': 1, 'page[size]': 1 },
-    );
-    const rawResponse = await responsePromise.asResponse();
-    expect(rawResponse).toBeInstanceOf(Response);
-    const response = await responsePromise;
-    expect(response).not.toBeInstanceOf(Response);
-    const dataAndResponse = await responsePromise.withResponse();
-    expect(dataAndResponse.data).toBe(response);
-    expect(dataAndResponse.response).toBe(rawResponse);
-  });
-
-  // Mock server tests are disabled
-  test.skip('retrieveStatusHistory: required and optional params', async () => {
-    const response = await client.messagingTollfree.verification.requests.retrieveStatusHistory(
-      '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
-      { 'page[number]': 1, 'page[size]': 1 },
-    );
-  });
 });

@@ -102,9 +102,10 @@ describe('resource versions', () => {
       ],
       avatar_settings: {
         avatar_id: 'elena',
-        background_id: 'office',
         model: 'foxtrot-1',
         provider: 'telnyx',
+        background_color: '#1F1F1F',
+        background_id: 'office',
       },
       conversation_flow: {
         nodes: [

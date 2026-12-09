@@ -15,7 +15,7 @@ export class GlobalIPAssignmentsUsage extends APIResource {
     query: GlobalIPAssignmentsUsageRetrieveParams | null | undefined = {},
     options?: RequestOptions,
   ): APIPromise<GlobalIPAssignmentsUsageRetrieveResponse> {
-    return this._client.get('/global_ip_assignments_usage', { query, ...options });
+    return this._client.get('/global_ip_assignments/usage', { query, ...options });
   }
 }
 

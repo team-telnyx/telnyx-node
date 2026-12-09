@@ -129,6 +129,12 @@ export interface MessagingUpdateParams {
    * Tags to set on this phone number.
    */
   tags?: Array<string>;
+
+  /**
+   * If true, one can send test messages from this number to the verified phone
+   * number.
+   */
+  test_mode?: boolean;
 }
 
 export declare namespace Messaging {

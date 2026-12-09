@@ -2,8 +2,12 @@
 
 import { APIResource } from '../../../../core/resource';
 import * as BatchDetailRecordsAPI from './batch-detail-records';
-import * as MessagingAPI from './messaging';
 import { APIPromise } from '../../../../core/api-promise';
+import {
+  DefaultFlatPagination,
+  type DefaultFlatPaginationParams,
+  PagePromise,
+} from '../../../../core/pagination';
 import { RequestOptions } from '../../../../internal/request-options';
 import { path } from '../../../../internal/utils/path';
 
@@ -16,12 +20,21 @@ export class Voice extends APIResource {
    *
    * @example
    * ```ts
-   * const voices =
-   *   await client.legacy.reporting.batchDetailRecords.voice.list();
+   * // Automatically fetches more pages as needed.
+   * for await (const cdrDetailedReqResponse of client.legacy.reporting.batchDetailRecords.voice.list()) {
+   *   // ...
+   * }
    * ```
    */
-  list(options?: RequestOptions): APIPromise<VoiceListResponse> {
-    return this._client.get('/legacy/reporting/batch_detail_records/voice', options);
+  list(
+    query: VoiceListParams | null | undefined = {},
+    options?: RequestOptions,
+  ): PagePromise<CdrDetailedReqResponsesDefaultFlatPagination, CdrDetailedReqResponse> {
+    return this._client.getAPIList(
+      '/legacy/reporting/batch_detail_records/voice',
+      DefaultFlatPagination<CdrDetailedReqResponse>,
+      { query, ...options },
+    );
   }
 
   /**
@@ -85,6 +98,8 @@ export class Voice extends APIResource {
     return this._client.get(path`/legacy/reporting/batch_detail_records/voice/${id}`, options);
   }
 }
+
+export type CdrDetailedReqResponsesDefaultFlatPagination = DefaultFlatPagination<CdrDetailedReqResponse>;
 
 /**
  * Response object for CDR detailed report
@@ -188,12 +203,6 @@ export interface VoiceRetrieveResponse {
   data?: CdrDetailedReqResponse;
 }
 
-export interface VoiceListResponse {
-  data?: Array<CdrDetailedReqResponse>;
-
-  meta?: MessagingAPI.BatchCsvPaginationMeta705dfa7312;
-}
-
 export interface VoiceDeleteResponse {
   /**
    * Response object for CDR detailed report
@@ -225,6 +234,8 @@ export interface VoiceRetrieveFieldsResponse {
    */
   'Telephony Data'?: Array<string>;
 }
+
+export interface VoiceListParams extends DefaultFlatPaginationParams {}
 
 export interface VoiceCreateParams {
   /**
@@ -299,9 +310,10 @@ export declare namespace Voice {
     type CdrDetailedReqResponse as CdrDetailedReqResponse,
     type VoiceCreateResponse as VoiceCreateResponse,
     type VoiceRetrieveResponse as VoiceRetrieveResponse,
-    type VoiceListResponse as VoiceListResponse,
     type VoiceDeleteResponse as VoiceDeleteResponse,
     type VoiceRetrieveFieldsResponse as VoiceRetrieveFieldsResponse,
+    type CdrDetailedReqResponsesDefaultFlatPagination as CdrDetailedReqResponsesDefaultFlatPagination,
+    type VoiceListParams as VoiceListParams,
     type VoiceCreateParams as VoiceCreateParams,
   };
 }

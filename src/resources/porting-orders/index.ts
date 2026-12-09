@@ -109,7 +109,6 @@ export {
   type PortingOrderRetrieveRequirementsParams,
   type PortingOrdersActivationJobsDefaultFlatPagination,
   type PortingOrdersDefaultFlatPagination,
-  type PortingOrderRetrieveRequirementsResponsesDefaultFlatPagination,
 } from './porting-orders';
 export {
   VerificationCodes,

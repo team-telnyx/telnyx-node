@@ -16,7 +16,7 @@ export class WhatsappMessageTemplates extends APIResource {
    * Deletes the specified WhatsApp message template.
    */
   delete(id: string, options?: RequestOptions): APIPromise<void> {
-    return this._client.delete(path`/v2/whatsapp_message_templates/${id}`, {
+    return this._client.delete(path`/whatsapp/message_templates/${id}`, {
       ...options,
       headers: buildHeaders([{ Accept: '*/*' }, options?.headers]),
     });
@@ -27,7 +27,7 @@ export class WhatsappMessageTemplates extends APIResource {
    * specified WhatsApp message template.
    */
   retrieve(id: string, options?: RequestOptions): APIPromise<WhatsappMessageTemplateRetrieveResponse> {
-    return this._client.get(path`/v2/whatsapp_message_templates/${id}`, options);
+    return this._client.get(path`/whatsapp/message_templates/${id}`, options);
   }
 
   /**
@@ -38,7 +38,7 @@ export class WhatsappMessageTemplates extends APIResource {
     body: WhatsappMessageTemplateUpdateParams,
     options?: RequestOptions,
   ): APIPromise<WhatsappMessageTemplateUpdateResponse> {
-    return this._client.patch(path`/v2/whatsapp_message_templates/${id}`, { body, ...options });
+    return this._client.patch(path`/whatsapp/message_templates/${id}`, { body, ...options });
   }
 }
 
