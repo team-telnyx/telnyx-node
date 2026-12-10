@@ -1811,6 +1811,7 @@ export {
   type CallConversationCreatedWebhookEvent,
   type CallConversationEndedWebhookEvent,
   type CallConversationInsightsGeneratedWebhookEvent,
+  type CallConversationMessagesAddedWebhookEvent,
   type CallConversationStartFailedWebhookEvent,
   type CallCostWebhookEvent,
   type CallDeepfakeDetectionErrorWebhookEvent,

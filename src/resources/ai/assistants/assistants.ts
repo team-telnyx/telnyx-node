@@ -2220,7 +2220,14 @@ export interface FlowNode {
   /**
    * Per-node voice override (response form).
    */
-  voice_settings?: InferenceEmbeddingVoiceSettings;
+  voice_settings?: FlowNode.VoiceSettings;
+}
+
+export namespace FlowNode {
+  /**
+   * Per-node voice override (response form).
+   */
+  export interface VoiceSettings extends AssistantsAPI.InferenceEmbeddingVoiceSettings {}
 }
 
 /**
@@ -2318,9 +2325,21 @@ export interface FlowNodeReq {
 
   /**
    * Per-node voice override. Only fields set here override the assistant-level voice
-   * settings; unset fields cascade.
+   * settings; unset fields cascade. `language_voices` is not accepted here:
+   * per-language voice switching applies to the whole conversation and can only be
+   * set on the assistant's `voice_settings`.
    */
-  voice_settings?: InferenceEmbeddingVoiceSettings;
+  voice_settings?: FlowNodeReq.VoiceSettings;
+}
+
+export namespace FlowNodeReq {
+  /**
+   * Per-node voice override. Only fields set here override the assistant-level voice
+   * settings; unset fields cascade. `language_voices` is not accepted here:
+   * per-language voice switching applies to the whole conversation and can only be
+   * set on the assistant's `voice_settings`.
+   */
+  export interface VoiceSettings extends AssistantsAPI.InferenceEmbeddingVoiceSettings {}
 }
 
 export interface HangupTool {
@@ -2668,16 +2687,29 @@ export interface InferenceEmbeddingVoiceSettings {
   expressive_mode?: boolean;
 
   /**
-   * Two-letter ISO 639-1 code of the language the voice speaks, for example `es`.
-   * Only applicable to Soniox voices, which speak every language of their model.
-   * When unset, the voice speaks English.
+   * Two-letter ISO 639-1 code of the language the voice synthesizes, for example
+   * `es`. Applies to Soniox and AssemblyAI voices, which speak every language of
+   * their model (AssemblyAI voices speak `en`, `es`, `de`, `fr`, `it`, `pt`). When
+   * unset, the voice synthesizes English.
    */
   language?: string | null;
 
   /**
-   * Enhances recognition for specific languages and dialects during MiniMax TTS
-   * synthesis. Default is null (no boost). Set to 'auto' for automatic language
-   * detection. Only applicable when using MiniMax voices.
+   * Language hint for speech synthesis. Default is null (no hint). Set to `auto` for
+   * automatic language detection. Used by Telnyx Ultra (`Telnyx.Ultra.*`), Telnyx
+   * Qwen3TTS (`Telnyx.Qwen3TTS.*`) and MiniMax (`Minimax.*`) voices. The accepted
+   * values depend on the voice, and a value the voice does not support is rejected
+   * with a `400`. Telnyx Ultra accepts every listed value except `Afrikaans`,
+   * `Catalan`, `Chinese,Yue`, `Filipino`, `Nynorsk`, `Persian` and `Slovenian`;
+   * `Georgian`, `Kannada`, `Malayalam` and `Tagalog` are accepted only for Telnyx
+   * Ultra. Telnyx Qwen3TTS accepts `auto`, `Chinese`, `English`, `French`, `German`,
+   * `Italian`, `Japanese`, `Korean`, `Portuguese`, `Russian` and `Spanish`. MiniMax
+   * accepts every listed value except `Bengali`, `Georgian`, `Gujarati`, `Kannada`,
+   * `Malayalam`, `Marathi`, `Māori`, `Punjabi`, `Tagalog` and `Telugu`. For any
+   * other voice, the API accepts every listed value except the four that are Telnyx
+   * Ultra only; whether the hint has an effect depends on the voice provider.
+   * Supports dynamic variable templates like `{{caller_language}}`, resolved from
+   * the assistant's dynamic variables at fetch time.
    */
   language_boost?:
     | 'auto'
@@ -2721,7 +2753,36 @@ export interface InferenceEmbeddingVoiceSettings {
     | 'Nynorsk'
     | 'Tamil'
     | 'Afrikaans'
-    | null;
+    | 'Bengali'
+    | 'Georgian'
+    | 'Gujarati'
+    | 'Kannada'
+    | 'Malayalam'
+    | 'Marathi'
+    | 'Māori'
+    | 'Punjabi'
+    | 'Tagalog'
+    | 'Telugu'
+    | null
+    | (string & {});
+
+  /**
+   * Per-language voice settings for AI Assistants: when the caller's language is
+   * detected, the assistant switches to the matching entry for the rest of the call.
+   * Each entry is a voice settings object plus the two-letter ISO 639-1 `language`
+   * it applies to; fields the entry leaves unset are inherited from these voice
+   * settings, and a detected language with no entry keeps these voice settings. Set
+   * `language_voices` only on the assistant's `voice_settings`, not on a
+   * conversation-flow node. Voice switching runs only while the transcription
+   * language is `auto`, `auto_beta`, or `multi`, and only detections at or above the
+   * runtime confidence gate (default 0.7) switch the voice. Entries cannot use
+   * OpenAI Live, PersonaPlex, NemotronLabs VoiceChat, or Grok voices, and the same
+   * restriction applies to the assistant's own voice: setting `language_voices` is
+   * rejected when the assistant's voice is one of these. An entry's `language` must
+   * be a language its voice speaks, and for Soniox and AssemblyAI voices it is also
+   * the synthesis language. At most 10 entries.
+   */
+  language_voices?: Array<InferenceEmbeddingVoiceSettings.LanguageVoice> | null;
 
   /**
    * Determines how closely the AI should adhere to the original voice when
@@ -2816,6 +2877,143 @@ export namespace InferenceEmbeddingVoiceSettings {
      * The audio will loop during the call.
      */
     value: string;
+  }
+
+  /**
+   * Voice settings the assistant switches to when the caller's language is detected.
+   * Fields left unset are inherited from the parent voice_settings.
+   */
+  export interface LanguageVoice {
+    /**
+     * Two-letter ISO 639-1 code of the detected language this entry applies to (e.g.
+     * `es`). Also the synthesis language for Soniox and AssemblyAI voices.
+     */
+    language: string;
+
+    /**
+     * Voice to speak with, in the same format as voice_settings.voice. Cannot use
+     * OpenAI Live, PersonaPlex, NemotronLabs VoiceChat, or Grok voices.
+     */
+    voice: string;
+
+    /**
+     * The `identifier` for an integration secret that refers to this entry's voice
+     * provider API key, when the entry uses a different provider key than the parent
+     * voice settings. Blank or null inherits the parent key.
+     */
+    api_key_ref?: string | null;
+
+    /**
+     * Expressive Mode for the entry's voice, as in voice_settings.expressive_mode.
+     * Only supported for Telnyx Ultra and xAI voices.
+     */
+    expressive_mode?: boolean | null;
+
+    /**
+     * Language boost for the entry's voice. The accepted values depend on the entry's
+     * voice (the common set below is the superset; the API rejects a value the entry's
+     * voice does not accept). Set to `auto` for automatic language detection. Dynamic
+     * variable templates are only supported on the assistant-level
+     * `voice_settings.language_boost`, not on an entry.
+     */
+    language_boost?:
+      | 'auto'
+      | 'Afrikaans'
+      | 'Arabic'
+      | 'Bengali'
+      | 'Bulgarian'
+      | 'Catalan'
+      | 'Chinese'
+      | 'Chinese,Yue'
+      | 'Croatian'
+      | 'Czech'
+      | 'Danish'
+      | 'Dutch'
+      | 'English'
+      | 'Filipino'
+      | 'Finnish'
+      | 'French'
+      | 'Georgian'
+      | 'German'
+      | 'Greek'
+      | 'Gujarati'
+      | 'Hebrew'
+      | 'Hindi'
+      | 'Hungarian'
+      | 'Indonesian'
+      | 'Italian'
+      | 'Japanese'
+      | 'Kannada'
+      | 'Korean'
+      | 'Malay'
+      | 'Malayalam'
+      | 'Marathi'
+      | 'Māori'
+      | 'Norwegian'
+      | 'Nynorsk'
+      | 'Persian'
+      | 'Polish'
+      | 'Portuguese'
+      | 'Punjabi'
+      | 'Romanian'
+      | 'Russian'
+      | 'Slovak'
+      | 'Slovenian'
+      | 'Spanish'
+      | 'Swedish'
+      | 'Tagalog'
+      | 'Tamil'
+      | 'Telugu'
+      | 'Thai'
+      | 'Turkish'
+      | 'Ukrainian'
+      | 'Vietnamese'
+      | null;
+
+    /**
+     * ElevenLabs data residency stack that this entry's `api_key_ref` belongs to:
+     * `global` or a two-letter region code (e.g. `eu`). Requires the entry's own
+     * `api_key_ref`.
+     */
+    region?: 'global' | null | (string & {});
+
+    /**
+     * Repetition penalty for the entry's voice; values must be at least 1.0 and at
+     * most 2.0.
+     */
+    repetition_penalty?: number | null;
+
+    /**
+     * Similarity boost for the entry's voice, as in voice_settings.similarity_boost.
+     */
+    similarity_boost?: number | null;
+
+    /**
+     * Style exaggeration for the entry's voice, as in voice_settings.style.
+     */
+    style?: number | null;
+
+    /**
+     * Stability of the entry's voice, as in voice_settings.temperature.
+     */
+    temperature?: number | null;
+
+    /**
+     * Top-p sampling for the entry's voice; values must be greater than 0 and at most
+     * 1.0.
+     */
+    top_p?: number | null;
+
+    /**
+     * Speaker boost for the entry's voice, as in voice_settings.use_speaker_boost.
+     */
+    use_speaker_boost?: boolean | null;
+
+    /**
+     * The speed of the voice; unset entries inherit the parent voice_speed. Values
+     * must be greater than 0 and at most 2.0.
+     */
+    voice_speed?: number | null;
   }
 
   export interface ToolCallAudioPredefinedMedia {
@@ -3544,6 +3742,19 @@ export interface TelephonySettings {
   recording_settings?: TelephonySettings.RecordingSettings;
 
   /**
+   * Whether the assistant sends a
+   * [`call.conversation.messages_added`](/api-reference/callbacks/call-conversation-messages-added)
+   * webhook carrying only the messages added since the previous one, once per
+   * conversation turn. A lighter alternative to `send_message_history_updates`,
+   * which sends the full history each time. On TeXML the event is delivered as a
+   * callback with `CallStatus=conversation_messages_added` to the
+   * `conversationMessagesCallback` URL of `<AIAssistant>`, otherwise to the call's
+   * `StatusCallback` and every `StatusCallbacks` URL. Only sent when the assistant's
+   * data retention is enabled: the messages are reported as they are stored.
+   */
+  send_conversation_message_events?: boolean;
+
+  /**
    * Whether the assistant sends a `call.ai_gather.message_history_updated` webhook
    * with the full message history every time the conversation history changes. Leave
    * unset to inherit the `send_message_history_updates` value from the
@@ -3551,7 +3762,10 @@ export interface TelephonySettings {
    * Setting it here is authoritative: `true` turns the webhooks on even when the
    * start command did not request them, and `false` turns them off even when it did.
    * Messages exchanged during a private warm transfer acceptance phase are never
-   * included.
+   * included. On TeXML the update is delivered as a callback with
+   * `CallStatus=message_history_updated` and the history in `MessageHistory`, to the
+   * `conversationMessagesCallback` URL of `<AIAssistant>`, otherwise to the call's
+   * `StatusCallback` and every `StatusCallbacks` URL.
    */
   send_message_history_updates?: boolean;
 
@@ -4237,7 +4451,10 @@ export interface TranscriptionSettingsConfig {
 
   /**
    * Available only for deepgram/flux. Maximum milliseconds of silence before forcing
-   * an end of turn, regardless of confidence.
+   * an end of turn, regardless of confidence. Telnyx passes this value to Deepgram
+   * Flux, which applies it only after it has detected the start of a turn: it caps
+   * the silence that follows speech inside that turn. It does not bound silence when
+   * no turn was detected, for example when the caller has not spoken.
    */
   eot_timeout_ms?: number;
 

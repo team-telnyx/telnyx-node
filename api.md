@@ -341,6 +341,7 @@ Types:
 - <code><a href="./src/resources/webhooks.ts">CallConversationCreatedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallConversationEndedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallConversationInsightsGeneratedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks.ts">CallConversationMessagesAddedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallConversationStartFailedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallCostWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallDeepfakeDetectionErrorWebhookEvent</a></code>
@@ -419,6 +420,7 @@ Types:
 - <code><a href="./src/resources/webhooks.ts">CallConversationCreatedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallConversationEndedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallConversationInsightsGeneratedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks.ts">CallConversationMessagesAddedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallConversationStartFailedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallCostWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallDeepfakeDetectionErrorWebhookEvent</a></code>
