@@ -22,6 +22,12 @@ export class Actions extends APIResource {
    *   includes `conversation_id` during startup
    * - `call.conversation.ended`
    * - `call.conversation_insights.generated`
+   * - [`call.conversation.messages_added`](/api-reference/callbacks/call-conversation-messages-added)
+   *   (if the assistant has `telephony_settings.send_conversation_message_events`
+   *   enabled)
+   * - `call.ai_gather.message_history_updated` (if `send_message_history_updates` is
+   *   set to `true`, or the assistant has
+   *   `telephony_settings.send_message_history_updates` enabled)
    *
    * @example
    * ```ts
@@ -4355,9 +4361,9 @@ export interface ActionStartRecordingParams {
 
   /**
    * Engine to use for speech recognition. `A` - `Google`, `B` - `Telnyx`,
-   * `deepgram/nova-3` - `Deepgram Nova-3`. Note: `deepgram/nova-3` supports only
-   * `en` and `en-{Region}` languages. When `redaction` is set, leave this out or set
-   * a Deepgram engine.
+   * `deepgram/nova-3` - `Deepgram Nova-3`, `nvidia/parakeet-v3` - `NVIDIA Parakeet`.
+   * Note: `deepgram/nova-3` supports only `en` and `en-{Region}` languages. When
+   * `redaction` is set, leave this out or set a Deepgram engine.
    */
   transcription_engine?:
     | 'A'
@@ -4366,7 +4372,8 @@ export interface ActionStartRecordingParams {
     | 'Deepgram'
     | 'deepgram/nova-2'
     | 'deepgram/nova-3'
-    | 'speechmatics/standard';
+    | 'speechmatics/standard'
+    | 'nvidia/parakeet-v3';
 
   /**
    * Language code for transcription. Note: Not all languages are supported by all
@@ -4622,8 +4629,9 @@ export interface ActionStartRecordingParams {
     | 'multi';
 
   /**
-   * Defines maximum number of speakers in the conversation. Applies to `google`
-   * engine only.
+   * Defines maximum number of speakers in the conversation. Applies to `google` and
+   * `nvidia/parakeet-v3` engines only. With `nvidia/parakeet-v3`, it must be from 1
+   * to 8.
    */
   transcription_max_speaker_count?: number;
 
@@ -4639,7 +4647,8 @@ export interface ActionStartRecordingParams {
   transcription_profanity_filter?: boolean;
 
   /**
-   * Enables speaker diarization. Applies to `google` engine only.
+   * Enables speaker diarization. Applies to `google` and `nvidia/parakeet-v3`
+   * engines only.
    */
   transcription_speaker_diarization?: boolean;
 
