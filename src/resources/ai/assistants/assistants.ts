@@ -43,6 +43,7 @@ import {
   ScheduledEvents,
   ScheduledPhoneCallEventResponse,
   ScheduledSMSEventResponse,
+  SipRegion,
 } from './scheduled-events';
 import * as TagsAPI from './tags';
 import { TagAddParams, TagRemoveParams, Tags, TagsResponse } from './tags';
@@ -857,6 +858,15 @@ export namespace AssistantTool {
       description?: string;
 
       /**
+       * How long, in seconds, the dialled destination may keep ringing before the
+       * transfer leg is hung up. Mirrors the Call Control dial command's `timeout_secs`
+       * (minimum 5, maximum 600); when omitted, the transfer default of 30 seconds
+       * applies. The warm-transfer acceptance `timeout_secs` is the separate post-answer
+       * consult timer.
+       */
+      dial_timeout_secs?: number;
+
+      /**
        * The number the inbound call was received on, forwarded so an unverified
        * non-Telnyx `from` can be used as the caller id -- typically to transfer out as
        * the original caller by pairing `from: "{{telnyx_end_user_target}}"` with
@@ -865,6 +875,13 @@ export namespace AssistantTool {
        * the `diversion` number must be one you own or have verified.
        */
       diversion?: string;
+
+      /**
+       * SIP edge region the transfer leg egresses from (the Call Control dial command's
+       * `sip_region`). When omitted, the default `US` region is used; the platform
+       * validates the value.
+       */
+      sip_region?: ScheduledEventsAPI.SipRegion;
 
       /**
        * Configuration for voicemail detection (AMD - Answering Machine Detection) on the
@@ -5783,6 +5800,7 @@ export declare namespace Assistants {
     type ScheduledEventResponse as ScheduledEventResponse,
     type ScheduledPhoneCallEventResponse as ScheduledPhoneCallEventResponse,
     type ScheduledSMSEventResponse as ScheduledSMSEventResponse,
+    type SipRegion as SipRegion,
     type ScheduledEventListResponse as ScheduledEventListResponse,
     type ScheduledEventListResponsesDefaultFlatPagination as ScheduledEventListResponsesDefaultFlatPagination,
     type ScheduledEventListParams as ScheduledEventListParams,

@@ -2,6 +2,16 @@
 
 export { Actions } from './actions';
 export {
+  FederatedCredentials,
+  type IamServiceAccountFederatedCredential,
+  type IamServiceAccountFederatedCredentialGitHubParams,
+  type IamServiceAccountFederatedCredentialResponse,
+  type FederatedCredentialListParams,
+  type FederatedCredentialCreateParams,
+  type FederatedCredentialDeleteParams,
+  type IamServiceAccountFederatedCredentialsDefaultFlatPagination,
+} from './federated-credentials';
+export {
   ServiceAccounts,
   type IamServiceAccount,
   type IamServiceAccountResponse,

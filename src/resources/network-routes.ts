@@ -277,7 +277,7 @@ export namespace NetworkRouteListParams {
     after?: string;
 
     /**
-     * The number of results per page.
+     * The number of results per page. Values above 100 are clamped to 100.
      */
     limit?: number;
   }

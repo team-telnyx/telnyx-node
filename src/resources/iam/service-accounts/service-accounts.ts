@@ -3,6 +3,17 @@
 import { APIResource } from '../../../core/resource';
 import * as ActionsAPI from './actions';
 import { Actions } from './actions';
+import * as FederatedCredentialsAPI from './federated-credentials';
+import {
+  FederatedCredentialCreateParams,
+  FederatedCredentialDeleteParams,
+  FederatedCredentialListParams,
+  FederatedCredentials,
+  IamServiceAccountFederatedCredential,
+  IamServiceAccountFederatedCredentialGitHubParams,
+  IamServiceAccountFederatedCredentialResponse,
+  IamServiceAccountFederatedCredentialsDefaultFlatPagination,
+} from './federated-credentials';
 import * as TokensAPI from './tokens/tokens';
 import {
   IamServiceAccountToken,
@@ -31,13 +42,16 @@ import { path } from '../../../internal/utils/path';
 export class ServiceAccounts extends APIResource {
   actions: ActionsAPI.Actions = new ActionsAPI.Actions(this._client);
   tokens: TokensAPI.Tokens = new TokensAPI.Tokens(this._client);
+  federatedCredentials: FederatedCredentialsAPI.FederatedCredentials =
+    new FederatedCredentialsAPI.FederatedCredentials(this._client);
 
   /**
    * Lists the organization's service accounts, newest first. Deleted service
    * accounts are not listed.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `service_accounts.read`. Other users and service account tokens get `403`.
+   * Its action is `service_accounts.read`. The organization owner can always call
+   * this endpoint. Once the organization has enabled IAM, so can a user whose roles
+   * allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -63,8 +77,9 @@ export class ServiceAccounts extends APIResource {
    * its own, created at `POST /v2/iam/service_accounts/{id}/tokens`. Give it roles
    * with `POST /v2/iam/grants`.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `service_accounts.create`. Other users and service account tokens get `403`.
+   * Its action is `service_accounts.create`. The organization owner can always call
+   * this endpoint. Once the organization has enabled IAM, so can a user whose roles
+   * allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -84,8 +99,9 @@ export class ServiceAccounts extends APIResource {
    * Deletes a service account and every token it holds. A deleted service account is
    * no longer listed, and its tokens no longer authenticate.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `service_accounts.delete`. Other users and service account tokens get `403`.
+   * Its action is `service_accounts.delete`. The organization owner can always call
+   * this endpoint. Once the organization has enabled IAM, so can a user whose roles
+   * allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -102,8 +118,9 @@ export class ServiceAccounts extends APIResource {
   /**
    * Returns one of the organization's service accounts.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `service_accounts.read`. Other users and service account tokens get `403`.
+   * Its action is `service_accounts.read`. The organization owner can always call
+   * this endpoint. Once the organization has enabled IAM, so can a user whose roles
+   * allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -121,8 +138,9 @@ export class ServiceAccounts extends APIResource {
    * Changes a service account's name, its description, or both. A field left out
    * keeps its value.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `service_accounts.update`. Other users and service account tokens get `403`.
+   * Its action is `service_accounts.update`. The organization owner can always call
+   * this endpoint. Once the organization has enabled IAM, so can a user whose roles
+   * allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -243,6 +261,7 @@ export interface ServiceAccountUpdateParams {
 
 ServiceAccounts.Actions = Actions;
 ServiceAccounts.Tokens = Tokens;
+ServiceAccounts.FederatedCredentials = FederatedCredentials;
 
 export declare namespace ServiceAccounts {
   export {
@@ -267,5 +286,16 @@ export declare namespace ServiceAccounts {
     type TokenDeleteParams as TokenDeleteParams,
     type TokenRetrieveParams as TokenRetrieveParams,
     type TokenUpdateParams as TokenUpdateParams,
+  };
+
+  export {
+    FederatedCredentials as FederatedCredentials,
+    type IamServiceAccountFederatedCredential as IamServiceAccountFederatedCredential,
+    type IamServiceAccountFederatedCredentialGitHubParams as IamServiceAccountFederatedCredentialGitHubParams,
+    type IamServiceAccountFederatedCredentialResponse as IamServiceAccountFederatedCredentialResponse,
+    type IamServiceAccountFederatedCredentialsDefaultFlatPagination as IamServiceAccountFederatedCredentialsDefaultFlatPagination,
+    type FederatedCredentialListParams as FederatedCredentialListParams,
+    type FederatedCredentialCreateParams as FederatedCredentialCreateParams,
+    type FederatedCredentialDeleteParams as FederatedCredentialDeleteParams,
   };
 }

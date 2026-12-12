@@ -52,4 +52,11 @@ export {
   type ServiceAccountUpdateParams,
   type IamServiceAccountsDefaultFlatPagination,
 } from './service-accounts/index';
-export { Settings, type IamSettings, type IamSettingsResponse, type SettingPatchAllParams } from './settings';
+export {
+  Settings,
+  type IamServiceAccountTokenRules,
+  type IamSettings,
+  type IamSettingsResponse,
+  type IamV2APIKeyRules,
+  type SettingPatchAllParams,
+} from './settings/index';

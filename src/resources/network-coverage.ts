@@ -25,9 +25,13 @@ export type NetworkCoverageListResponsesDefaultFlatPagination =
 
 export type AvailableService =
   | 'cloud_vpn'
+  | 'dns_server'
+  | 'ng_private_wireless_gateway'
   | 'private_wireless_gateway'
+  | 'public_internet_gateway'
   | 'tailscale_subnet_router'
-  | 'virtual_cross_connect';
+  | 'virtual_cross_connect'
+  | 'wireless_pcef';
 
 export interface NetappsLocation17904fcfbc {
   /**

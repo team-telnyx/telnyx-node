@@ -4,6 +4,7 @@ export { Guardrail } from './guardrail';
 export {
   Statements,
   type IamGuardrailStatement,
+  type IamGuardrailStatementConditions,
   type IamGuardrailStatementResponse,
   type StatementListParams,
   type StatementCreateParams,

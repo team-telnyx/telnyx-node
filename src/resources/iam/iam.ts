@@ -19,8 +19,6 @@ import {
   IamGrantResponse,
   IamGrantsDefaultFlatPagination,
 } from './grants';
-import * as SettingsAPI from './settings';
-import { IamSettings, IamSettingsResponse, SettingPatchAllParams, Settings } from './settings';
 import * as APIKeysAPI from './api-keys/api-keys';
 import {
   APIKeyListParams,
@@ -51,6 +49,15 @@ import {
   ServiceAccountUpdateParams,
   ServiceAccounts,
 } from './service-accounts/service-accounts';
+import * as SettingsAPI from './settings/settings';
+import {
+  IamServiceAccountTokenRules,
+  IamSettings,
+  IamSettingsResponse,
+  IamV2APIKeyRules,
+  SettingPatchAllParams,
+  Settings,
+} from './settings/settings';
 import { APIPromise } from '../../core/api-promise';
 import { RequestOptions } from '../../internal/request-options';
 
@@ -81,8 +88,9 @@ export class Iam extends APIResource {
    * hold up to 500 entries, 249 by default. Pass `metadata.cursors.after` as
    * `page[after]` to get the next page.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `iam_access_logs.read`. Other users and service account tokens get `403`.
+   * Its action is `iam_access_logs.read`. The organization owner can always call
+   * this endpoint. Once the organization has enabled IAM, so can a user whose roles
+   * allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -109,13 +117,15 @@ export class Iam extends APIResource {
    * `allow` whether or not IAM is enabled. Explain does not check that the principal
    * exists, so an unknown ID is decided like a principal without grants.
    *
-   * Only the organization owner can call this endpoint. Its action is `iam.explain`.
-   * Other users and service account tokens get `403`.
+   * Its action is `iam.explain`. The organization owner can always call this
+   * endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+   * the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
    * const response = await client.iam.explain({
    *   action: 'number_order.create',
+   *   auth_method: 'oauth2',
    *   principal_id: 'e6cd1ff6-6e3a-4ff3-88d5-2234142c1df2',
    *   principal_type: 'service_account',
    * });
@@ -139,8 +149,9 @@ export class Iam extends APIResource {
    * too. The organization owner holds no roles, so the given roles do not change the
    * owner's decisions.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `iam.simulate`. Other users and service account tokens get `403`.
+   * Its action is `iam.simulate`. The organization owner can always call this
+   * endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+   * the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -148,8 +159,11 @@ export class Iam extends APIResource {
    *   principal_id: 'b1d7e2c4-9a3f-4e58-8c61-0f2a7d5e9b13',
    *   principal_type: 'user',
    *   requests: [
-   *     { action: 'number_order.create' },
-   *     { action: 'number.delete' },
+   *     {
+   *       action: 'number_order.create',
+   *       auth_method: 'oauth2',
+   *     },
+   *     { action: 'number.delete', auth_method: 'oauth2' },
    *   ],
    *   with_role_ids: ['8c4a9715-0246-4c6f-9eca-390e13bd8af0'],
    * });
@@ -240,7 +254,8 @@ export namespace IamRetrieveAccessLogsResponse {
 
     /**
      * The kind of credential the request used: `apikey`, `tmptok` for a Mission
-     * Control Portal session, `oauth2`, or `sat` for a service account token.
+     * Control Portal session, `oauth2`, `sat` for a service account token, or `wit`
+     * for the token of a workload a service account trusts.
      */
     cred_type: string;
 
@@ -251,8 +266,8 @@ export namespace IamRetrieveAccessLogsResponse {
 
     /**
      * Why, as a code, such as `action_allowed`, `action_denied`, `action_not_granted`,
-     * `credential_scope_denied`, `credential_scope_not_allowed`, `guardrail_denied`,
-     * or `guardrail_not_allowed`.
+     * `credential_scope_required`, `credential_scope_denied`,
+     * `credential_scope_not_allowed`, `guardrail_denied`, or `guardrail_not_allowed`.
      */
     decision_reason: string;
 
@@ -397,6 +412,12 @@ export interface IamExplainParams {
   action: string;
 
   /**
+   * Authentication method of the hypothetical request. Actual API-key scopes are not
+   * evaluated.
+   */
+  auth_method: 'v2_api_key' | 'oauth2' | 'service_account_token' | 'workload_identity_token';
+
+  /**
    * The ID of the user or service account to decide for.
    */
   principal_id: string;
@@ -442,6 +463,12 @@ export namespace IamSimulateParams {
      * An exact action ID from the catalog. A wildcard is refused.
      */
     action: string;
+
+    /**
+     * Authentication method of the hypothetical request. Actual API-key scopes are not
+     * evaluated.
+     */
+    auth_method: 'v2_api_key' | 'oauth2' | 'service_account_token' | 'workload_identity_token';
 
     /**
      * The client IPv4 or IPv6 address to decide for, without a CIDR prefix. Without
@@ -518,8 +545,10 @@ export declare namespace Iam {
 
   export {
     Settings as Settings,
+    type IamServiceAccountTokenRules as IamServiceAccountTokenRules,
     type IamSettings as IamSettings,
     type IamSettingsResponse as IamSettingsResponse,
+    type IamV2APIKeyRules as IamV2APIKeyRules,
     type SettingPatchAllParams as SettingPatchAllParams,
   };
 

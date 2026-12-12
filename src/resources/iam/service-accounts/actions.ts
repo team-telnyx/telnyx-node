@@ -15,8 +15,9 @@ export class Actions extends APIResource {
    * holds, so none of them authenticates until the service account is enabled and
    * each token is activated again.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `service_accounts.disable`. Other users and service account tokens get `403`.
+   * Its action is `service_accounts.disable`. The organization owner can always call
+   * this endpoint. Once the organization has enabled IAM, so can a user whose roles
+   * allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -36,8 +37,9 @@ export class Actions extends APIResource {
    * `POST /v2/iam/service_accounts/{id}/actions/disable`, stays `inactive` until it
    * is activated.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `service_accounts.enable`. Other users and service account tokens get `403`.
+   * Its action is `service_accounts.enable`. The organization owner can always call
+   * this endpoint. Once the organization has enabled IAM, so can a user whose roles
+   * allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts

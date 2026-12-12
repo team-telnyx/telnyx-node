@@ -1294,6 +1294,8 @@ import {
   WireguardInterfaces,
 } from './resources/wireguard-interfaces';
 import {
+  NetappsWireguardPeer,
+  NetappsWireguardPeersDefaultFlatPagination,
   WireguardPeer,
   WireguardPeerCreateParams,
   WireguardPeerCreateResponse,
@@ -1305,7 +1307,6 @@ import {
   WireguardPeerUpdateParams,
   WireguardPeerUpdateResponse,
   WireguardPeers,
-  WireguardPeersDefaultFlatPagination,
 } from './resources/wireguard-peers';
 import {
   WirelessBlocklistValueListParams,
@@ -5366,6 +5367,7 @@ export declare namespace Telnyx {
 
   export {
     WireguardPeers as WireguardPeers,
+    type NetappsWireguardPeer as NetappsWireguardPeer,
     type WireguardPeer as WireguardPeer,
     type WireguardPeerPatch as WireguardPeerPatch,
     type WireguardPeerCreateResponse as WireguardPeerCreateResponse,
@@ -5373,7 +5375,7 @@ export declare namespace Telnyx {
     type WireguardPeerUpdateResponse as WireguardPeerUpdateResponse,
     type WireguardPeerDeleteResponse as WireguardPeerDeleteResponse,
     type WireguardPeerRetrieveConfigResponse as WireguardPeerRetrieveConfigResponse,
-    type WireguardPeersDefaultFlatPagination as WireguardPeersDefaultFlatPagination,
+    type NetappsWireguardPeersDefaultFlatPagination as NetappsWireguardPeersDefaultFlatPagination,
     type WireguardPeerListParams as WireguardPeerListParams,
     type WireguardPeerCreateParams as WireguardPeerCreateParams,
     type WireguardPeerUpdateParams as WireguardPeerUpdateParams,

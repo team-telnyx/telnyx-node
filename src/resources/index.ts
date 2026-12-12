@@ -1908,6 +1908,7 @@ export {
 } from './wireguard-interfaces';
 export {
   WireguardPeers,
+  type NetappsWireguardPeer,
   type WireguardPeer,
   type WireguardPeerPatch,
   type WireguardPeerCreateResponse,
@@ -1918,7 +1919,7 @@ export {
   type WireguardPeerListParams,
   type WireguardPeerCreateParams,
   type WireguardPeerUpdateParams,
-  type WireguardPeersDefaultFlatPagination,
+  type NetappsWireguardPeersDefaultFlatPagination,
 } from './wireguard-peers';
 export {
   Wireless,

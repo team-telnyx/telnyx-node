@@ -9108,6 +9108,24 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/iam/service_accounts/{id}/tokens/{token_id}/actions/deactivate',
   },
   {
+    clientCallName: 'client.iam.serviceAccounts.federatedCredentials.list',
+    fullyQualifiedName: 'iam.serviceAccounts.federatedCredentials.list',
+    httpMethod: 'get',
+    httpPath: '/iam/service_accounts/{id}/federated_credentials',
+  },
+  {
+    clientCallName: 'client.iam.serviceAccounts.federatedCredentials.create',
+    fullyQualifiedName: 'iam.serviceAccounts.federatedCredentials.create',
+    httpMethod: 'post',
+    httpPath: '/iam/service_accounts/{id}/federated_credentials',
+  },
+  {
+    clientCallName: 'client.iam.serviceAccounts.federatedCredentials.delete',
+    fullyQualifiedName: 'iam.serviceAccounts.federatedCredentials.delete',
+    httpMethod: 'delete',
+    httpPath: '/iam/service_accounts/{id}/federated_credentials/{credential_id}',
+  },
+  {
     clientCallName: 'client.iam.settings.list',
     fullyQualifiedName: 'iam.settings.list',
     httpMethod: 'get',
@@ -9118,6 +9136,12 @@ export const sdkMethods: SdkMethod[] = [
     fullyQualifiedName: 'iam.settings.patchAll',
     httpMethod: 'patch',
     httpPath: '/iam/settings',
+  },
+  {
+    clientCallName: 'client.iam.settings.actions.applyTemplate',
+    fullyQualifiedName: 'iam.settings.actions.applyTemplate',
+    httpMethod: 'post',
+    httpPath: '/iam/settings/actions/apply_template',
   },
   {
     clientCallName: 'client.iam.guardrail.deleteAll',

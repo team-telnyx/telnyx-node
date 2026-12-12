@@ -1,7 +1,6 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../../core/resource';
-import * as AuthenticationProvidersAPI from '../authentication-providers';
 import * as GlobalIPAssignmentsAPI from '../global-ip-assignments';
 import * as NetworksAPI from './networks';
 import { APIPromise } from '../../core/api-promise';
@@ -81,21 +80,15 @@ export interface DefaultGateway extends GlobalIPAssignmentsAPI.Record {
 }
 
 export interface DefaultGatewayCreateResponse {
-  data?: Array<DefaultGateway>;
-
-  meta?: AuthenticationProvidersAPI.PaginationMeta;
+  data?: DefaultGateway;
 }
 
 export interface DefaultGatewayRetrieveResponse {
-  data?: Array<DefaultGateway>;
-
-  meta?: AuthenticationProvidersAPI.PaginationMeta;
+  data?: DefaultGateway;
 }
 
 export interface DefaultGatewayDeleteResponse {
-  data?: Array<DefaultGateway>;
-
-  meta?: AuthenticationProvidersAPI.PaginationMeta;
+  data?: DefaultGateway;
 }
 
 export interface DefaultGatewayCreateParams {

@@ -136,6 +136,8 @@ export interface IamGuardrailStatement {
    */
   actions: Array<string>;
 
+  conditions: IamGuardrailStatementConditions;
+
   /**
    * When the statement was created.
    */
@@ -162,6 +164,16 @@ export interface IamGuardrailStatement {
   updated_at: string;
 }
 
+export interface IamGuardrailStatementConditions {
+  /**
+   * Methods matching the statement. Null or omission means unconditional; unknown
+   * condition fields are ignored.
+   */
+  auth_methods?: Array<'v2_api_key'> | null;
+
+  [k: string]: unknown;
+}
+
 export interface IamGuardrailStatementResponse {
   data: IamGuardrailStatement;
 }
@@ -175,6 +187,8 @@ export interface StatementCreateParams {
    * action. Every entry must match the catalog. Duplicates are removed.
    */
   actions: Array<string>;
+
+  conditions?: IamGuardrailStatementConditions;
 
   /**
    * Whether the statement allows or denies its actions.
@@ -194,11 +208,18 @@ export interface StatementUpdateParams {
    * Whether the statement allows or denies its actions.
    */
   effect: 'allow' | 'deny';
+
+  /**
+   * Omitting conditions or auth_methods on replacement clears the existing
+   * condition. Null conditions are invalid.
+   */
+  conditions?: IamGuardrailStatementConditions;
 }
 
 export declare namespace Statements {
   export {
     type IamGuardrailStatement as IamGuardrailStatement,
+    type IamGuardrailStatementConditions as IamGuardrailStatementConditions,
     type IamGuardrailStatementResponse as IamGuardrailStatementResponse,
     type IamGuardrailStatementsDefaultFlatPagination as IamGuardrailStatementsDefaultFlatPagination,
     type StatementListParams as StatementListParams,
