@@ -135,7 +135,7 @@ export interface ScheduledCallSettings {
    * Telnyx TeXML `SipRegion` parameter exactly. Telnyx defaults to `US` when
    * omitted.
    */
-  sip_region?: 'US' | 'Europe' | 'Canada' | 'Australia' | 'Middle East';
+  sip_region?: SipRegion;
 }
 
 /**
@@ -266,6 +266,13 @@ export interface ScheduledSMSEventResponse {
   status?: EventStatus;
 }
 
+/**
+ * SIP region passed to Telnyx when initiating an outbound call. Values match the
+ * Telnyx TeXML `SipRegion` parameter exactly. Telnyx defaults to `US` when
+ * omitted.
+ */
+export type SipRegion = 'US' | 'Europe' | 'Canada' | 'Australia' | 'Middle East';
+
 export type ScheduledEventListResponse = ScheduledPhoneCallEventResponse | ScheduledSMSEventResponse;
 
 export interface ScheduledEventListParams extends DefaultFlatPaginationParams {
@@ -379,6 +386,7 @@ export declare namespace ScheduledEvents {
     type ScheduledEventResponse as ScheduledEventResponse,
     type ScheduledPhoneCallEventResponse as ScheduledPhoneCallEventResponse,
     type ScheduledSMSEventResponse as ScheduledSMSEventResponse,
+    type SipRegion as SipRegion,
     type ScheduledEventListResponse as ScheduledEventListResponse,
     type ScheduledEventListResponsesDefaultFlatPagination as ScheduledEventListResponsesDefaultFlatPagination,
     type ScheduledEventListParams as ScheduledEventListParams,

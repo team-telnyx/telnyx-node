@@ -1142,6 +1142,7 @@ import {
   CallConversationEndedWebhookEvent,
   CallConversationInsightsGenerated,
   CallConversationInsightsGeneratedWebhookEvent,
+  CallConversationMessagesAddedWebhookEvent,
   CallConversationStartFailedWebhookEvent,
   CallCostWebhookEvent,
   CallDeepfakeDetectionErrorWebhookEvent,
@@ -1293,6 +1294,8 @@ import {
   WireguardInterfaces,
 } from './resources/wireguard-interfaces';
 import {
+  NetappsWireguardPeer,
+  NetappsWireguardPeersDefaultFlatPagination,
   WireguardPeer,
   WireguardPeerCreateParams,
   WireguardPeerCreateResponse,
@@ -1304,7 +1307,6 @@ import {
   WireguardPeerUpdateParams,
   WireguardPeerUpdateResponse,
   WireguardPeers,
-  WireguardPeersDefaultFlatPagination,
 } from './resources/wireguard-peers';
 import {
   WirelessBlocklistValueListParams,
@@ -3931,6 +3933,7 @@ export declare namespace Telnyx {
     type CallConversationCreatedWebhookEvent as CallConversationCreatedWebhookEvent,
     type CallConversationEndedWebhookEvent as CallConversationEndedWebhookEvent,
     type CallConversationInsightsGeneratedWebhookEvent as CallConversationInsightsGeneratedWebhookEvent,
+    type CallConversationMessagesAddedWebhookEvent as CallConversationMessagesAddedWebhookEvent,
     type CallConversationStartFailedWebhookEvent as CallConversationStartFailedWebhookEvent,
     type CallCostWebhookEvent as CallCostWebhookEvent,
     type CallDeepfakeDetectionErrorWebhookEvent as CallDeepfakeDetectionErrorWebhookEvent,
@@ -5364,6 +5367,7 @@ export declare namespace Telnyx {
 
   export {
     WireguardPeers as WireguardPeers,
+    type NetappsWireguardPeer as NetappsWireguardPeer,
     type WireguardPeer as WireguardPeer,
     type WireguardPeerPatch as WireguardPeerPatch,
     type WireguardPeerCreateResponse as WireguardPeerCreateResponse,
@@ -5371,7 +5375,7 @@ export declare namespace Telnyx {
     type WireguardPeerUpdateResponse as WireguardPeerUpdateResponse,
     type WireguardPeerDeleteResponse as WireguardPeerDeleteResponse,
     type WireguardPeerRetrieveConfigResponse as WireguardPeerRetrieveConfigResponse,
-    type WireguardPeersDefaultFlatPagination as WireguardPeersDefaultFlatPagination,
+    type NetappsWireguardPeersDefaultFlatPagination as NetappsWireguardPeersDefaultFlatPagination,
     type WireguardPeerListParams as WireguardPeerListParams,
     type WireguardPeerCreateParams as WireguardPeerCreateParams,
     type WireguardPeerUpdateParams as WireguardPeerUpdateParams,

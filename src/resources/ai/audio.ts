@@ -78,11 +78,12 @@ export interface AudioTranscriptionResponseWord {
  * `openai/whisper-large-v3-turbo` returns `text` only. The `deepgram/*` models
  * return `text` and, depending on `model_config`, may include `words` with
  * per-word timestamps and speaker labels. The Parakeet models
- * (`nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`) return `text` only.
- * `reson8/prerecorded` returns `text` and, in `verbose_json` mode, `duration` and
- * `segments` with `words`; with `diarize`, one segment per speaker turn with
- * speaker labels. `fish/transcribe-2-pro` returns the same shape as
- * `reson8/prerecorded`.
+ * (`nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`) return `text` only; with
+ * `diarize`, in `verbose_json` mode, they also return `duration` and one segment
+ * per speaker turn with `words` and speaker labels. `reson8/prerecorded` returns
+ * `text` and, in `verbose_json` mode, `duration` and `segments` with `words`; with
+ * `diarize`, one segment per speaker turn with speaker labels.
+ * `fish/transcribe-2-pro` returns the same shape as `reson8/prerecorded`.
  */
 export interface AudioTranscribeResponse {
   /**
@@ -101,10 +102,10 @@ export interface AudioTranscribeResponse {
   /**
    * Segments of the transcribed text and their corresponding details. Returned by
    * `distil-whisper/distil-large-v2`, the `deepgram/*` models, `reson8/prerecorded`,
-   * and `fish/transcribe-2-pro` when `response_format` is `verbose_json`; Deepgram,
-   * `reson8/prerecorded`, and `fish/transcribe-2-pro` segments also carry nested
-   * `words`, and `speakers` when diarized. Not returned by
-   * `openai/whisper-large-v3-turbo`.
+   * `fish/transcribe-2-pro`, and the Parakeet models with `diarize` when
+   * `response_format` is `verbose_json`; Deepgram, `reson8/prerecorded`,
+   * `fish/transcribe-2-pro`, and Parakeet segments also carry nested `words`, and
+   * `speakers` when diarized. Not returned by `openai/whisper-large-v3-turbo`.
    */
   segments?: Array<AudioTranscribeResponse.Segment>;
 
@@ -147,9 +148,9 @@ export namespace AudioTranscribeResponse {
 
     /**
      * Speaker indices heard in this segment. Returned by the `deepgram/*` models,
-     * `reson8/prerecorded`, and `fish/transcribe-2-pro` when `diarize` is enabled via
-     * `model_config`. With `multichannel`, speakers are numbered per channel from 0,
-     * so identify a speaker by (`channel`, speaker).
+     * `reson8/prerecorded`, `fish/transcribe-2-pro`, and the Parakeet models when
+     * `diarize` is enabled via `model_config`. With `multichannel`, speakers are
+     * numbered per channel from 0, so identify a speaker by (`channel`, speaker).
      */
     speakers?: Array<number>;
 
@@ -166,7 +167,7 @@ export interface AudioTranscribeParams {
   /**
    * ID of the model to use. `distil-whisper/distil-large-v2` is lower latency but
    * English-only. `openai/whisper-large-v3-turbo` is multi-lingual but slightly
-   * higher latency. The `deepgram/*` models only accept mp3/wav files:
+   * higher latency. The `deepgram/*` models only accept mp3, wav, and webm files:
    * `deepgram/nova-3` covers ~49 languages plus `multi` and `deepgram/nova-2` covers
    * ~33, while the `-medical` variants are tuned for clinical vocabulary and accept
    * English only (`en` and its regional variants, e.g. `en-US`, `en-GB`).
@@ -194,15 +195,15 @@ export interface AudioTranscribeParams {
    * The audio file object to transcribe, in one of these formats: flac, mp3, mp4,
    * mpeg, mpga, m4a, oga, ogg, wav, or webm. File uploads are limited to 100 MB.
    * Cannot be used together with `file_url`. Note: the `deepgram/*` models only
-   * support mp3 and wav formats.
+   * support mp3, wav, and webm formats.
    */
   file?: Uploadable;
 
   /**
    * Link to audio file in one of these formats: flac, mp3, mp4, mpeg, mpga, m4a,
    * oga, ogg, wav, or webm. Support for hosted files is limited to 100MB. Cannot be
-   * used together with `file`. Note: the `deepgram/*` models only support mp3 and
-   * wav formats.
+   * used together with `file`. Note: the `deepgram/*` models only support mp3, wav,
+   * and webm formats.
    */
   file_url?: string;
 
@@ -228,18 +229,19 @@ export interface AudioTranscribeParams {
 
   /**
    * Additional model-specific configuration parameters. Only allowed with the
-   * `deepgram/*` models, `reson8/prerecorded`, and `fish/transcribe-2-pro`. Sent as
-   * a JSON string in multipart requests; for the `deepgram/*` models it is passed
+   * `deepgram/*` models, `reson8/prerecorded`, `fish/transcribe-2-pro`, and the
+   * Parakeet models (`nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`). Sent as a
+   * JSON string in multipart requests; for the `deepgram/*` models it is passed
    * through to Deepgram as query parameters, while `reson8/prerecorded` accepts only
-   * `diarize` (speaker labels) and `max_speakers` (1 to 8), and
-   * `fish/transcribe-2-pro` accepts only `diarize` (speaker labels, default `false`)
-   * and `max_speakers` (1 or more, requires `diarize`). Any other model with
-   * `model_config` returns 400. Can include Deepgram-specific options such as
-   * `smart_format`, `punctuate`, `diarize` (speaker labels), `multichannel`
-   * (transcribe each channel independently; billed duration is file duration
-   * multiplied by the number of channels), `utterances`, `numerals`, and `language`.
-   * If `language` is provided both as a top-level parameter and in `model_config`,
-   * the top-level parameter takes precedence.
+   * `diarize` (speaker labels) and `max_speakers` (1 to 8), the Parakeet models take
+   * the same two options, and `fish/transcribe-2-pro` accepts only `diarize`
+   * (speaker labels, default `false`) and `max_speakers` (1 or more, requires
+   * `diarize`). Any other model with `model_config` returns 400. Can include
+   * Deepgram-specific options such as `smart_format`, `punctuate`, `diarize`
+   * (speaker labels), `multichannel` (transcribe each channel independently; billed
+   * duration is file duration multiplied by the number of channels), `utterances`,
+   * `numerals`, and `language`. If `language` is provided both as a top-level
+   * parameter and in `model_config`, the top-level parameter takes precedence.
    */
   model_config?: { [key: string]: unknown };
 

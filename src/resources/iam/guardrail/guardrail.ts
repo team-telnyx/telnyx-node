@@ -4,6 +4,7 @@ import { APIResource } from '../../../core/resource';
 import * as StatementsAPI from './statements';
 import {
   IamGuardrailStatement,
+  IamGuardrailStatementConditions,
   IamGuardrailStatementResponse,
   IamGuardrailStatementsDefaultFlatPagination,
   StatementCreateParams,
@@ -46,6 +47,7 @@ export declare namespace Guardrail {
   export {
     Statements as Statements,
     type IamGuardrailStatement as IamGuardrailStatement,
+    type IamGuardrailStatementConditions as IamGuardrailStatementConditions,
     type IamGuardrailStatementResponse as IamGuardrailStatementResponse,
     type IamGuardrailStatementsDefaultFlatPagination as IamGuardrailStatementsDefaultFlatPagination,
     type StatementListParams as StatementListParams,
