@@ -1,6 +1,34 @@
 #!/usr/bin/env bash
 
-set -eux
+set -euo pipefail
+
+verify_mcp() {
+  jq -se --arg version "$2" '
+    length == 1 and (.[0] | .name == "telnyx-mcp" and .version == $version and
+      .mcpName == "io.github.team-telnyx/telnyx" and
+      (.bin["mcp-server"] == "index.js" or .bin["mcp-server"] == "./index.js"))
+  ' "$1" >/dev/null
+}
+
+read_registry() {
+  curl --silent --show-error --max-time 10 --output "$scratch/public.json" \
+    --write-out '%{http_code}' "https://registry.npmjs.org/telnyx-mcp/$1"
+}
+
+if [[ ${1:-} == --wait-mcp ]]; then
+  scratch=$(mktemp -d)
+  trap 'rm -rf "$scratch"' EXIT
+  for ((attempt=1; attempt<=30; attempt++)); do
+    status=$(read_registry "$2") || status=000
+    case $status in
+      200) verify_mcp "$scratch/public.json" "$2"; exit 0 ;;
+      000|404|429|5??) if ((attempt < 30)); then sleep 20; fi ;;
+      *) echo "Unexpected npm status: $status" >&2; exit 1 ;;
+    esac
+  done
+  echo "Timed out waiting for telnyx-mcp@$2 (HTTP $status)" >&2
+  exit 1
+fi
 
 if [[ ${NPM_TOKEN:-} ]]; then
   npm config set '//registry.npmjs.org/:_authToken' "$NPM_TOKEN"
@@ -16,14 +44,31 @@ cd dist
 PACKAGE_NAME="$(jq -r -e '.name' ./package.json)"
 VERSION="$(jq -r -e '.version' ./package.json)"
 
-# Release publication can be retried after a partial failure (for example,
-# when the SDK package was published but a workspace package was not). Treat
-# an already-published exact version as success so the remaining packages can
-# continue.
-PUBLISHED_VERSION="$(npm view "$PACKAGE_NAME@$VERSION" version --json 2>/dev/null || true)"
-if [[ "$(echo "$PUBLISHED_VERSION" | jq -r 'select(type == "string") // empty')" == "$VERSION" ]]; then
-  echo "$PACKAGE_NAME@$VERSION is already published; skipping"
-  exit 0
+if [[ ${1:-} == --mcp ]]; then
+  scratch=$(mktemp -d)
+  trap 'rm -rf "$scratch"' EXIT
+  npm pack --ignore-scripts --pack-destination "$scratch"
+  artifact="$scratch/telnyx-mcp-$2.tgz"
+  tar -xOzf "$artifact" package/package.json > "$scratch/package.json"
+  verify_mcp "$scratch/package.json" "$2"
+  tar -xOzf "$artifact" package/index.js > "$scratch/index.js"
+  test -s "$scratch/index.js"
+  status=$(read_registry "$2")
+  case $status in
+    200) verify_mcp "$scratch/public.json" "$2"; exit 0 ;;
+    404) ;; # Only confirmed absence permits upload.
+    *) echo "Unexpected npm status: $status" >&2; exit 1 ;;
+  esac
+else
+  # Release publication can be retried after a partial failure (for example,
+  # when the SDK package was published but a workspace package was not). Treat
+  # an already-published exact version as success so the remaining packages can
+  # continue.
+  PUBLISHED_VERSION="$(npm view "$PACKAGE_NAME@$VERSION" version --json 2>/dev/null || true)"
+  if [[ "$(echo "$PUBLISHED_VERSION" | jq -r 'select(type == "string") // empty')" == "$VERSION" ]]; then
+    echo "$PACKAGE_NAME@$VERSION is already published; skipping"
+    exit 0
+  fi
 fi
 
 # Get latest version from npm
@@ -76,4 +121,8 @@ fi
 npm install --prefix ../oidc/ npm@11.6.2
 
 # Publish with the appropriate tag
-pnpm publish --npm-path "$(cd ../ && pwd)/oidc/node_modules/.bin/npm" --no-git-checks --tag "$TAG"
+if [[ ${1:-} == --mcp ]]; then
+  ../oidc/node_modules/.bin/npm publish "$artifact" --ignore-scripts --tag "$TAG" --registry https://registry.npmjs.org
+else
+  pnpm publish --npm-path "$(cd ../ && pwd)/oidc/node_modules/.bin/npm" --no-git-checks --tag "$TAG"
+fi

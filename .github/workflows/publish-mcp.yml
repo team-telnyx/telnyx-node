@@ -27,12 +27,44 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
-      - name: Add version to server.json
+      - name: Generate and validate server.json
         run: |
-          VERSION=$(jq -r '.version' package.json)
-          jq --arg version "$VERSION" '.version = $version | .packages[0].version = $version' server.json > server.json.tmp
-          mv server.json.tmp server.json
-          echo "Updated server.json to version $VERSION"
+          set -euo pipefail
+          VERSION=$(jq -er 'select(.name == "telnyx") | .version | strings' package.json)
+          if [[ ! $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ || $GITHUB_REF != "refs/tags/v$VERSION" ]]; then
+            echo 'Expected a release tag matching package.json' >&2
+            exit 1
+          fi
+
+          # Based on server.json at 7fe71ce367de13cec5b3a038432a214cd1f1de79.
+          jq -n --arg version "$VERSION" '{
+            "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+            name: "io.github.team-telnyx/telnyx",
+            description: "Official TypeScript library for the Telnyx API",
+            repository: {source: "github", url: "https://github.com/team-telnyx/telnyx-node"},
+            version: $version,
+            packages: [{
+              registryType: "npm", registryBaseUrl: "https://registry.npmjs.org",
+              identifier: "telnyx-mcp", version: $version, transport: {type: "stdio"},
+              environmentVariables: [{
+                name: "TELNYX_API_KEY", description: "Your Telnyx API key for authentication",
+                format: "string", isRequired: true, isSecret: true
+              }]
+            }]
+          }' > server.json
+          jq -e --arg version "$VERSION" '
+            .["$schema"] == "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json" and
+            .name == "io.github.team-telnyx/telnyx" and .version == $version and
+            .repository == {source: "github", url: "https://github.com/team-telnyx/telnyx-node"} and
+            (.description | type == "string" and length > 0 and length <= 100) and
+            (.packages | type == "array" and length == 1) and
+            (.packages[0] | .registryType == "npm" and .registryBaseUrl == "https://registry.npmjs.org" and
+              .identifier == "telnyx-mcp" and .version == $version and .transport == {type: "stdio"} and
+              (.environmentVariables | type == "array" and length == 1) and
+              (.environmentVariables[0] | .name == "TELNYX_API_KEY" and .format == "string" and
+                .isRequired == true and .isSecret == true))
+          ' server.json >/dev/null
+          bash ./bin/publish-npm --wait-mcp "$VERSION"
 
       - name: Install MCP Publisher CLI
         run: |

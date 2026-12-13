@@ -31,16 +31,19 @@ jobs:
 
       - name: Publish to NPM
         run: |
-          bash ./bin/publish-npm
+          set -euo pipefail
+          VERSION=$(jq -er 'select(.name == "telnyx") | .version | strings' package.json)
+          if [[ ! $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ || $GITHUB_REF != "refs/tags/v$VERSION" ]]; then
+            echo 'Expected a release tag matching package.json' >&2
+            exit 1
+          fi
+          manifest=packages/mcp-server/package.json
+          jq -e --arg version "$VERSION" --arg owner io.github.team-telnyx/telnyx '
+            select(.name == "telnyx-mcp" and (has("mcpName") == false or .mcpName == $owner))
+            | .version = $version | .mcpName = $owner
+          ' "$manifest" > "$manifest.tmp"
+          mv "$manifest.tmp" "$manifest"
 
-          # The generated MCP package has an independent manifest version.
-          # Publish it under the release tag's SDK version so both artifacts
-          # are immutable products of the same release commit.
-          ROOT_VERSION="$(jq -r -e '.version' package.json)"
-          jq --arg version "$ROOT_VERSION" '.version = $version' \
-            packages/mcp-server/package.json > packages/mcp-server/package.json.tmp
-          mv packages/mcp-server/package.json.tmp packages/mcp-server/package.json
-          (
-            cd packages/mcp-server
-            bash ../../bin/publish-npm
-          )
+          bash ./bin/publish-npm
+          cd packages/mcp-server
+          bash ../../bin/publish-npm --mcp "$VERSION"

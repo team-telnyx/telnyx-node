@@ -2,6 +2,12 @@
 """Fleet release-workflow hardening regression tests."""
 from __future__ import annotations
 
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 
@@ -77,6 +83,143 @@ class ReleaseWorkflowHardeningTests(unittest.TestCase):
             gate,
         )
 
+
+class MCPRelease(unittest.TestCase):
+    owner = 'io.github.team-telnyx/telnyx'
+    repo = Path(__file__).resolve().parents[2]
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.source = self.root / 'packages/mcp-server/package.json'
+        self.source.parent.mkdir(parents=True)
+        self.source.write_text('{"name":"telnyx-mcp","version":"0.1.0"}')
+        (self.root / 'package.json').write_text('{"name":"telnyx","version":"1.2.3"}')
+        self.calls = self.root / 'calls'
+        self.calls.touch()
+        self.stub('publish-npm', 'echo "$PWD $*" >> "$HOME/calls"')
+
+    def stub(self, name, script):
+        path = self.root / 'bin' / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text('#!/bin/bash\nset -eu\n' + script)
+        path.chmod(0o755)
+
+    def fragment(self, workflow):
+        text = (self.repo / f'.github/workflows/publish-{workflow}.yml').read_text()
+        return textwrap.dedent(text.split('run: |\n')[2 if workflow == 'npm' else 1].split('\n      - ')[0])
+
+    def shell(self, script, **env):
+        settings = dict(PATH=f'{self.root}/bin:{os.environ["PATH"]}', HOME=str(self.root),
+                        GITHUB_REF='refs/tags/v1.2.3', ACTIONS_ID_TOKEN_REQUEST_TOKEN='fixture',
+                        npm_config_offline='true', REAL_NPM=shutil.which('npm'))
+        return subprocess.run(['bash', '-ec', script], cwd=self.root, env=settings | env,
+                              text=True, capture_output=True, timeout=15)
+
+    def test_before_root(self):
+        script = self.fragment('npm')
+        for ref in ['refs/heads/v1.2.3', 'refs/tags/v1.2.4']:
+            self.assertNotEqual(self.shell(script, GITHUB_REF=ref).returncode, 0)
+        self.source.write_text('{"name":"telnyx-mcp","mcpName":"other"}')
+        self.assertNotEqual(self.shell(script).returncode, 0)
+        self.assertEqual(self.calls.read_text(), '')
+        self.source.write_text('{"name":"telnyx-mcp"}')
+        result = self.shell(script)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(self.source.read_text())['mcpName'], self.owner)
+        self.assertIn('--mcp 1.2.3', self.calls.read_text())
+
+
+    package = {'name': 'telnyx-mcp', 'version': '1.2.3', 'mcpName': owner,
+               'bin': {'mcp-server': './index.js'}}
+
+    def helper(self):
+        shutil.copyfile(self.repo / 'bin/publish-npm', self.root / 'bin/publish-npm')
+        self.stub('pnpm', """
+if [[ $1 == build ]]; then
+  mkdir -p dist
+  printf '%s' "$FINAL" > dist/package.json
+  if [[ ${MISSING:-} ]]; then rm -f dist/index.js; else echo ok > dist/index.js; fi
+else
+  echo "$*" >> "$HOME/calls"
+fi""")
+        self.stub('npm', """
+case $1 in
+  pack) "$REAL_NPM" "$@"; cp "${@: -1}"/*.tgz "$HOME/packed" ;;
+  view) echo '"1.0.0"' ;;
+  install) mkdir -p ../oidc/node_modules/.bin; cp "$0" ../oidc/node_modules/.bin/npm ;;
+  publish) echo "$*" >> "$HOME/calls"; cmp "$2" "$HOME/packed" ;;
+  *) exit 2 ;;
+esac""")
+        self.stub('curl', 'echo 404')
+        return 'bash bin/publish-npm --mcp 1.2.3'
+
+    def test_packed_artifact(self):
+        script = self.helper()
+        for field in ('name', 'version', 'mcpName', 'bin'):
+            bad = self.package | {field: 'wrong'}
+            self.assertNotEqual(self.shell(script, FINAL=json.dumps(bad)).returncode, 0, field)
+        good = json.dumps(self.package)
+        self.assertNotEqual(self.shell(script, FINAL=good, MISSING='1').returncode, 0)
+        self.assertEqual(self.calls.read_text(), '')
+        result = self.shell(script, FINAL=good)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(self.calls.read_text().splitlines()), 1)
+        self.assertIn('--tag latest', self.calls.read_text())
+
+    def registry(self):
+        self.stub('sleep', ':')
+        self.stub('curl', """
+[[ ${@: -1} == https://registry.npmjs.org/telnyx-mcp/1.2.3 ]]
+echo request >> "$HOME/requests"
+if (( $(wc -l < "$HOME/requests") <= ${DELAY:-0} )); then echo 404; exit; fi
+while [[ $1 != --output ]]; do shift; done
+printf '%s' "$PUBLIC" > "$2"
+echo 200""")
+
+    def test_existing_version(self):
+        script = self.helper()
+        self.registry()
+        good = json.dumps(self.package)
+        self.assertNotEqual(self.shell(script, FINAL=good, PUBLIC='{}').returncode, 0)
+        result = self.shell(script, FINAL=good, PUBLIC=good)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls.read_text(), '')
+
+    def test_manifest(self):
+        self.helper()
+        self.registry()
+        script = self.fragment('mcp')
+        good = json.dumps(self.package)
+        result = self.shell(script, PUBLIC=good)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        manifest = json.loads((self.root / 'server.json').read_text())
+        self.assertEqual(manifest['name'], self.owner)
+        self.assertEqual(manifest['packages'][0]['version'], '1.2.3')
+        self.assertNotEqual(self.shell(script, PUBLIC=good, GITHUB_REF='refs/heads/main').returncode, 0)
+        for field in ('stdio', 'TELNYX_API_KEY', '2025-12-11', 'team-telnyx/telnyx-node'):
+            mutated = script.replace(field, 'wrong', 1)
+            self.assertNotEqual(self.shell(mutated, PUBLIC=good).returncode, 0, field)
+
+    def test_readback_before_login(self):
+        self.helper()
+        self.registry()
+        script = self.fragment('mcp') + '\necho login >> "$HOME/calls"'
+        requests = self.root / 'requests'
+        for field in ('name', 'version', 'mcpName', 'bin'):
+            bad = json.dumps(self.package | {field: 'wrong'})
+            self.assertNotEqual(self.shell(script, PUBLIC=bad).returncode, 0)
+        good = json.dumps(self.package)
+        requests.write_text('')
+        self.assertNotEqual(self.shell(script, PUBLIC=good, DELAY='100').returncode, 0)
+        self.assertEqual(len(requests.read_text().splitlines()), 30)
+        self.assertEqual(self.calls.read_text(), '')
+        requests.write_text('')
+        result = self.shell(script, PUBLIC=good, DELAY='2')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(requests.read_text().splitlines()), 3)
+        self.assertEqual(self.calls.read_text(), 'login\n')
 
 if __name__ == "__main__":
     unittest.main()
