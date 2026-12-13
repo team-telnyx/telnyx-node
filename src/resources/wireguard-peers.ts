@@ -19,7 +19,7 @@ export class WireguardPeers extends APIResource {
    * @example
    * ```ts
    * // Automatically fetches more pages as needed.
-   * for await (const wireguardPeer of client.wireguardPeers.list()) {
+   * for await (const netappsWireguardPeer of client.wireguardPeers.list()) {
    *   // ...
    * }
    * ```
@@ -27,8 +27,8 @@ export class WireguardPeers extends APIResource {
   list(
     query: WireguardPeerListParams | null | undefined = {},
     options?: RequestOptions,
-  ): PagePromise<WireguardPeersDefaultFlatPagination, WireguardPeer> {
-    return this._client.getAPIList('/wireguard_peers', DefaultFlatPagination<WireguardPeer>, {
+  ): PagePromise<NetappsWireguardPeersDefaultFlatPagination, NetappsWireguardPeer> {
+    return this._client.getAPIList('/wireguard_peers', DefaultFlatPagination<NetappsWireguardPeer>, {
       query,
       ...options,
     });
@@ -117,13 +117,14 @@ export class WireguardPeers extends APIResource {
   }
 }
 
-export type WireguardPeersDefaultFlatPagination = DefaultFlatPagination<WireguardPeer>;
+export type NetappsWireguardPeersDefaultFlatPagination = DefaultFlatPagination<NetappsWireguardPeer>;
 
-export interface WireguardPeer extends GlobalIPAssignmentsAPI.Record {
+export interface NetappsWireguardPeer extends GlobalIPAssignmentsAPI.Record, WireguardPeerPatch {
   /**
-   * ISO 8601 formatted date-time indicating when peer sent traffic last time.
+   * ISO 8601 formatted date-time indicating when peer sent traffic last time, or
+   * null if the peer has not connected yet.
    */
-  last_seen?: string;
+  last_seen?: string | null;
 
   /**
    * Your WireGuard `Interface.PrivateKey`.<br /><br />This attribute is only ever
@@ -134,6 +135,18 @@ export interface WireguardPeer extends GlobalIPAssignmentsAPI.Record {
    */
   private_key?: string;
 
+  /**
+   * Identifies the type of the resource.
+   */
+  record_type?: string;
+
+  /**
+   * The id of the wireguard interface associated with the peer.
+   */
+  wireguard_interface_id?: string;
+}
+
+export interface WireguardPeer extends GlobalIPAssignmentsAPI.Record {
   /**
    * The id of the wireguard interface associated with the peer.
    */
@@ -149,19 +162,19 @@ export interface WireguardPeerPatch {
 }
 
 export interface WireguardPeerCreateResponse {
-  data?: WireguardPeer;
+  data?: NetappsWireguardPeer;
 }
 
 export interface WireguardPeerRetrieveResponse {
-  data?: WireguardPeer;
+  data?: NetappsWireguardPeer;
 }
 
 export interface WireguardPeerUpdateResponse {
-  data?: WireguardPeer;
+  data?: NetappsWireguardPeer;
 }
 
 export interface WireguardPeerDeleteResponse {
-  data?: WireguardPeer;
+  data?: NetappsWireguardPeer;
 }
 
 export type WireguardPeerRetrieveConfigResponse = string;
@@ -205,6 +218,7 @@ export interface WireguardPeerUpdateParams {
 
 export declare namespace WireguardPeers {
   export {
+    type NetappsWireguardPeer as NetappsWireguardPeer,
     type WireguardPeer as WireguardPeer,
     type WireguardPeerPatch as WireguardPeerPatch,
     type WireguardPeerCreateResponse as WireguardPeerCreateResponse,
@@ -212,7 +226,7 @@ export declare namespace WireguardPeers {
     type WireguardPeerUpdateResponse as WireguardPeerUpdateResponse,
     type WireguardPeerDeleteResponse as WireguardPeerDeleteResponse,
     type WireguardPeerRetrieveConfigResponse as WireguardPeerRetrieveConfigResponse,
-    type WireguardPeersDefaultFlatPagination as WireguardPeersDefaultFlatPagination,
+    type NetappsWireguardPeersDefaultFlatPagination as NetappsWireguardPeersDefaultFlatPagination,
     type WireguardPeerListParams as WireguardPeerListParams,
     type WireguardPeerCreateParams as WireguardPeerCreateParams,
     type WireguardPeerUpdateParams as WireguardPeerUpdateParams,

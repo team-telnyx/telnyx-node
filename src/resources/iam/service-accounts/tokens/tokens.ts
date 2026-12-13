@@ -22,8 +22,9 @@ export class Tokens extends APIResource {
    * Lists a service account's tokens, newest first, without their values. Deleted
    * tokens are not listed.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `service_account_tokens.read`. Other users and service account tokens get `403`.
+   * Its action is `service_account_tokens.read`. The organization owner can always
+   * call this endpoint. Once the organization has enabled IAM, so can a user whose
+   * roles allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -57,9 +58,9 @@ export class Tokens extends APIResource {
    * This endpoint takes an API key or a Mission Control Portal session, not an OAuth
    * access token.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `service_account_tokens.create`. Other users and service account tokens get
-   * `403`.
+   * Its action is `service_account_tokens.create`. The organization owner can always
+   * call this endpoint. Once the organization has enabled IAM, so can a user whose
+   * roles allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -82,9 +83,9 @@ export class Tokens extends APIResource {
    * Deletes a token. A deleted token no longer authenticates and cannot be activated
    * again.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `service_account_tokens.delete`. Other users and service account tokens get
-   * `403`.
+   * Its action is `service_account_tokens.delete`. The organization owner can always
+   * call this endpoint. Once the organization has enabled IAM, so can a user whose
+   * roles allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -107,8 +108,9 @@ export class Tokens extends APIResource {
   /**
    * Returns one token of a service account, without its value.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `service_account_tokens.read`. Other users and service account tokens get `403`.
+   * Its action is `service_account_tokens.read`. The organization owner can always
+   * call this endpoint. Once the organization has enabled IAM, so can a user whose
+   * roles allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -132,9 +134,9 @@ export class Tokens extends APIResource {
    * Changes a token's name, its tags, or both. A field left out keeps its value. The
    * service account must be active.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `service_account_tokens.update`. Other users and service account tokens get
-   * `403`.
+   * Its action is `service_account_tokens.update`. The organization owner can always
+   * call this endpoint. Once the organization has enabled IAM, so can a user whose
+   * roles allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -172,7 +174,10 @@ export interface IamServiceAccountToken {
   created_at: string;
 
   /**
-   * When the token expires. `null` for a token that never expires.
+   * When the token expires. `null` for a token that never expires. When IAM lifetime
+   * enforcement applies, creation requires an explicit expiry within
+   * service_account_token_rules.max_lifetime_days from creation. Existing tokens are
+   * not rewritten.
    */
   expires_at: string | null;
 
@@ -313,7 +318,9 @@ export interface TokenCreateParams {
 
   /**
    * When the token expires, in the future. Leave it out for a token that never
-   * expires.
+   * expires. When IAM lifetime enforcement applies, creation requires an explicit
+   * expiry within service_account_token_rules.max_lifetime_days from creation.
+   * Existing tokens are not rewritten.
    */
   expires_at?: string | null;
 

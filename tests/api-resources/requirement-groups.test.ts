@@ -62,6 +62,7 @@ describe('resource requirementGroups', () => {
       country_code: 'US',
       phone_number_type: 'local',
       customer_reference: 'My Requirement Group',
+      end_user_type: 'individual',
       regulatory_requirements: [{ field_value: 'field_value', requirement_id: 'requirement_id' }],
     });
   });

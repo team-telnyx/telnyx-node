@@ -341,6 +341,7 @@ Types:
 - <code><a href="./src/resources/webhooks.ts">CallConversationCreatedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallConversationEndedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallConversationInsightsGeneratedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks.ts">CallConversationMessagesAddedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallConversationStartFailedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallCostWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallDeepfakeDetectionErrorWebhookEvent</a></code>
@@ -419,6 +420,7 @@ Types:
 - <code><a href="./src/resources/webhooks.ts">CallConversationCreatedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallConversationEndedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallConversationInsightsGeneratedWebhookEvent</a></code>
+- <code><a href="./src/resources/webhooks.ts">CallConversationMessagesAddedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallConversationStartFailedWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallCostWebhookEvent</a></code>
 - <code><a href="./src/resources/webhooks.ts">CallDeepfakeDetectionErrorWebhookEvent</a></code>
@@ -776,6 +778,7 @@ Types:
 - <code><a href="./src/resources/ai/assistants/scheduled-events.ts">ScheduledEventResponse</a></code>
 - <code><a href="./src/resources/ai/assistants/scheduled-events.ts">ScheduledPhoneCallEventResponse</a></code>
 - <code><a href="./src/resources/ai/assistants/scheduled-events.ts">ScheduledSMSEventResponse</a></code>
+- <code><a href="./src/resources/ai/assistants/scheduled-events.ts">SipRegion</a></code>
 - <code><a href="./src/resources/ai/assistants/scheduled-events.ts">ScheduledEventListResponse</a></code>
 
 Methods:
@@ -4867,6 +4870,7 @@ Methods:
 
 Types:
 
+- <code><a href="./src/resources/wireguard-peers.ts">NetappsWireguardPeer</a></code>
 - <code><a href="./src/resources/wireguard-peers.ts">WireguardPeer</a></code>
 - <code><a href="./src/resources/wireguard-peers.ts">WireguardPeerPatch</a></code>
 - <code><a href="./src/resources/wireguard-peers.ts">WireguardPeerCreateResponse</a></code>
@@ -4877,7 +4881,7 @@ Types:
 
 Methods:
 
-- <code title="get /wireguard_peers">client.wireguardPeers.<a href="./src/resources/wireguard-peers.ts">list</a>({ ...params }) -> WireguardPeersDefaultFlatPagination</code>
+- <code title="get /wireguard_peers">client.wireguardPeers.<a href="./src/resources/wireguard-peers.ts">list</a>({ ...params }) -> NetappsWireguardPeersDefaultFlatPagination</code>
 - <code title="post /wireguard_peers">client.wireguardPeers.<a href="./src/resources/wireguard-peers.ts">create</a>({ ...params }) -> WireguardPeerCreateResponse</code>
 - <code title="delete /wireguard_peers/{id}">client.wireguardPeers.<a href="./src/resources/wireguard-peers.ts">delete</a>(id) -> WireguardPeerDeleteResponse</code>
 - <code title="get /wireguard_peers/{id}">client.wireguardPeers.<a href="./src/resources/wireguard-peers.ts">retrieve</a>(id) -> WireguardPeerRetrieveResponse</code>
@@ -7025,17 +7029,44 @@ Methods:
 - <code title="post /iam/service_accounts/{id}/tokens/{token_id}/actions/activate">client.iam.serviceAccounts.tokens.actions.<a href="./src/resources/iam/service-accounts/tokens/actions.ts">activate</a>(tokenID, { ...params }) -> IamServiceAccountTokenResponse</code>
 - <code title="post /iam/service_accounts/{id}/tokens/{token_id}/actions/deactivate">client.iam.serviceAccounts.tokens.actions.<a href="./src/resources/iam/service-accounts/tokens/actions.ts">deactivate</a>(tokenID, { ...params }) -> IamServiceAccountTokenResponse</code>
 
+### FederatedCredentials
+
+Types:
+
+- <code><a href="./src/resources/iam/service-accounts/federated-credentials.ts">IamServiceAccountFederatedCredential</a></code>
+- <code><a href="./src/resources/iam/service-accounts/federated-credentials.ts">IamServiceAccountFederatedCredentialGitHubParams</a></code>
+- <code><a href="./src/resources/iam/service-accounts/federated-credentials.ts">IamServiceAccountFederatedCredentialResponse</a></code>
+
+Methods:
+
+- <code title="get /iam/service_accounts/{id}/federated_credentials">client.iam.serviceAccounts.federatedCredentials.<a href="./src/resources/iam/service-accounts/federated-credentials.ts">list</a>(id, { ...params }) -> IamServiceAccountFederatedCredentialsDefaultFlatPagination</code>
+- <code title="post /iam/service_accounts/{id}/federated_credentials">client.iam.serviceAccounts.federatedCredentials.<a href="./src/resources/iam/service-accounts/federated-credentials.ts">create</a>(id, { ...params }) -> IamServiceAccountFederatedCredentialResponse</code>
+- <code title="delete /iam/service_accounts/{id}/federated_credentials/{credential_id}">client.iam.serviceAccounts.federatedCredentials.<a href="./src/resources/iam/service-accounts/federated-credentials.ts">delete</a>(credentialID, { ...params }) -> IamServiceAccountFederatedCredentialResponse</code>
+
 ## Settings
 
 Types:
 
-- <code><a href="./src/resources/iam/settings.ts">IamSettings</a></code>
-- <code><a href="./src/resources/iam/settings.ts">IamSettingsResponse</a></code>
+- <code><a href="./src/resources/iam/settings/settings.ts">IamServiceAccountTokenRules</a></code>
+- <code><a href="./src/resources/iam/settings/settings.ts">IamSettings</a></code>
+- <code><a href="./src/resources/iam/settings/settings.ts">IamSettingsResponse</a></code>
+- <code><a href="./src/resources/iam/settings/settings.ts">IamV2APIKeyRules</a></code>
 
 Methods:
 
-- <code title="get /iam/settings">client.iam.settings.<a href="./src/resources/iam/settings.ts">list</a>() -> IamSettingsResponse</code>
-- <code title="patch /iam/settings">client.iam.settings.<a href="./src/resources/iam/settings.ts">patchAll</a>({ ...params }) -> IamSettingsResponse</code>
+- <code title="get /iam/settings">client.iam.settings.<a href="./src/resources/iam/settings/settings.ts">list</a>() -> IamSettingsResponse</code>
+- <code title="patch /iam/settings">client.iam.settings.<a href="./src/resources/iam/settings/settings.ts">patchAll</a>({ ...params }) -> IamSettingsResponse</code>
+
+### Actions
+
+Types:
+
+- <code><a href="./src/resources/iam/settings/actions.ts">IamError</a></code>
+- <code><a href="./src/resources/iam/settings/actions.ts">ActionApplyTemplateResponse</a></code>
+
+Methods:
+
+- <code title="post /iam/settings/actions/apply_template">client.iam.settings.actions.<a href="./src/resources/iam/settings/actions.ts">applyTemplate</a>({ ...params }) -> ActionApplyTemplateResponse</code>
 
 ## Guardrail
 
@@ -7048,6 +7079,7 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/iam/guardrail/statements.ts">IamGuardrailStatement</a></code>
+- <code><a href="./src/resources/iam/guardrail/statements.ts">IamGuardrailStatementConditions</a></code>
 - <code><a href="./src/resources/iam/guardrail/statements.ts">IamGuardrailStatementResponse</a></code>
 
 Methods:

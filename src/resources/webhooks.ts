@@ -178,7 +178,7 @@ export namespace CallAIGatherMessageHistoryUpdated {
     from?: string;
 
     /**
-     * The history of the messages exchanged during the AI gather
+     * The history of the messages exchanged during the conversation so far.
      */
     message_history?: Array<Payload.MessageHistory>;
 
@@ -191,14 +191,64 @@ export namespace CallAIGatherMessageHistoryUpdated {
   export namespace Payload {
     export interface MessageHistory {
       /**
-       * The content of the message
+       * The content of the message. Absent on an assistant message that only calls
+       * tools.
        */
       content?: string;
 
       /**
-       * The role of the message sender
+       * Per-message details such as the speech-to-text model or latency measurements.
+       * Informational: its keys are not a stable contract.
        */
-      role?: 'assistant' | 'user';
+      metadata?: { [key: string]: unknown };
+
+      /**
+       * The role of the message sender. `tool` entries are the results of tools the
+       * assistant called.
+       */
+      role?: 'assistant' | 'user' | 'tool';
+
+      /**
+       * The `id` of the tool call this message answers. Only present on `tool` messages.
+       */
+      tool_call_id?: string;
+
+      /**
+       * Tools the assistant called. Only present on `assistant` messages that call
+       * tools.
+       */
+      tool_calls?: Array<MessageHistory.ToolCall>;
+    }
+
+    export namespace MessageHistory {
+      export interface ToolCall {
+        /**
+         * Identifier of the tool call, referenced by the matching tool result's
+         * `tool_call_id`.
+         */
+        id?: string;
+
+        function?: ToolCall.Function;
+
+        /**
+         * The type of tool call.
+         */
+        type?: 'function';
+      }
+
+      export namespace ToolCall {
+        export interface Function {
+          /**
+           * The arguments passed to the tool, as a JSON-encoded string.
+           */
+          arguments?: string;
+
+          /**
+           * The name of the tool that was called.
+           */
+          name?: string;
+        }
+      }
     }
   }
 }
@@ -5430,6 +5480,164 @@ export interface CallConversationInsightsGeneratedWebhookEvent {
   data?: CallConversationInsightsGenerated;
 }
 
+export interface CallConversationMessagesAddedWebhookEvent {
+  /**
+   * Sent once per conversation turn with the messages added since the previous one,
+   * when the AI assistant has `telephony_settings.send_conversation_message_events`
+   * enabled. A lighter alternative to `call.ai_gather.message_history_updated`,
+   * which carries the full history each time.
+   */
+  data?: CallConversationMessagesAddedWebhookEvent.Data;
+}
+
+export namespace CallConversationMessagesAddedWebhookEvent {
+  /**
+   * Sent once per conversation turn with the messages added since the previous one,
+   * when the AI assistant has `telephony_settings.send_conversation_message_events`
+   * enabled. A lighter alternative to `call.ai_gather.message_history_updated`,
+   * which carries the full history each time.
+   */
+  export interface Data {
+    /**
+     * Identifies the type of resource.
+     */
+    id?: string;
+
+    /**
+     * The type of event being delivered.
+     */
+    event_type?: 'call.conversation.messages_added';
+
+    /**
+     * ISO 8601 datetime of when the event occurred.
+     */
+    occurred_at?: string;
+
+    payload?: Data.Payload;
+
+    /**
+     * Identifies the type of the resource.
+     */
+    record_type?: 'event';
+  }
+
+  export namespace Data {
+    export interface Payload {
+      /**
+       * Call ID used to issue commands via Call Control API.
+       */
+      call_control_id?: string;
+
+      /**
+       * ID that is unique to the call and can be used to correlate webhook events.
+       */
+      call_leg_id?: string;
+
+      /**
+       * ID that is unique to the call session and can be used to correlate webhook
+       * events. Call session is a group of related call legs that logically belong to
+       * the same phone call, e.g. an inbound and outbound leg of a transferred call.
+       */
+      call_session_id?: string;
+
+      /**
+       * State received from a command.
+       */
+      client_state?: string;
+
+      /**
+       * Telnyx connection ID used in the call.
+       */
+      connection_id?: string;
+
+      /**
+       * ID of the AI assistant conversation. The same ID is sent in
+       * `call.conversation.created` and `call.conversation.ended`.
+       */
+      conversation_id?: string;
+
+      /**
+       * Number or SIP URI placing the call.
+       */
+      from?: string;
+
+      /**
+       * The messages added to the conversation since the previous
+       * `call.conversation.messages_added` webhook, in order. The webhook is only sent
+       * when data retention is enabled for the assistant.
+       */
+      messages?: Array<Payload.Message>;
+
+      /**
+       * Destination number or SIP URI of the call.
+       */
+      to?: string;
+    }
+
+    export namespace Payload {
+      export interface Message {
+        /**
+         * The text of the message. Absent on an assistant message that only calls tools.
+         */
+        content?: string;
+
+        /**
+         * Per-message details such as the speech-to-text model or latency measurements.
+         * Informational: its keys are not a stable contract.
+         */
+        metadata?: { [key: string]: unknown };
+
+        /**
+         * The author of the message.
+         */
+        role?: 'user' | 'assistant' | 'tool';
+
+        /**
+         * The `id` of the tool call this message answers. Only present on `tool` messages.
+         */
+        tool_call_id?: string;
+
+        /**
+         * Tools the assistant called. Only present on `assistant` messages that call
+         * tools.
+         */
+        tool_calls?: Array<Message.ToolCall>;
+      }
+
+      export namespace Message {
+        export interface ToolCall {
+          /**
+           * Identifier of the tool call, referenced by the matching tool result's
+           * `tool_call_id`.
+           */
+          id?: string;
+
+          function?: ToolCall.Function;
+
+          /**
+           * The type of tool call.
+           */
+          type?: 'function';
+        }
+
+        export namespace ToolCall {
+          export interface Function {
+            /**
+             * The arguments passed to the tool, as a JSON-encoded string.
+             */
+            arguments?: string;
+
+            /**
+             * The name of the tool that was called.
+             */
+            name?: string;
+          }
+        }
+      }
+    }
+  }
+}
+
 export interface CallConversationStartFailedWebhookEvent {
   /**
    * The AI assistant requested for the call could not be started, so no conversation
@@ -7828,6 +8036,164 @@ export interface CallConversationInsightsGeneratedWebhookEvent {
   data?: CallConversationInsightsGenerated;
 }
 
+export interface CallConversationMessagesAddedWebhookEvent {
+  /**
+   * Sent once per conversation turn with the messages added since the previous one,
+   * when the AI assistant has `telephony_settings.send_conversation_message_events`
+   * enabled. A lighter alternative to `call.ai_gather.message_history_updated`,
+   * which carries the full history each time.
+   */
+  data?: CallConversationMessagesAddedWebhookEvent.Data;
+}
+
+export namespace CallConversationMessagesAddedWebhookEvent {
+  /**
+   * Sent once per conversation turn with the messages added since the previous one,
+   * when the AI assistant has `telephony_settings.send_conversation_message_events`
+   * enabled. A lighter alternative to `call.ai_gather.message_history_updated`,
+   * which carries the full history each time.
+   */
+  export interface Data {
+    /**
+     * Identifies the type of resource.
+     */
+    id?: string;
+
+    /**
+     * The type of event being delivered.
+     */
+    event_type?: 'call.conversation.messages_added';
+
+    /**
+     * ISO 8601 datetime of when the event occurred.
+     */
+    occurred_at?: string;
+
+    payload?: Data.Payload;
+
+    /**
+     * Identifies the type of the resource.
+     */
+    record_type?: 'event';
+  }
+
+  export namespace Data {
+    export interface Payload {
+      /**
+       * Call ID used to issue commands via Call Control API.
+       */
+      call_control_id?: string;
+
+      /**
+       * ID that is unique to the call and can be used to correlate webhook events.
+       */
+      call_leg_id?: string;
+
+      /**
+       * ID that is unique to the call session and can be used to correlate webhook
+       * events. Call session is a group of related call legs that logically belong to
+       * the same phone call, e.g. an inbound and outbound leg of a transferred call.
+       */
+      call_session_id?: string;
+
+      /**
+       * State received from a command.
+       */
+      client_state?: string;
+
+      /**
+       * Telnyx connection ID used in the call.
+       */
+      connection_id?: string;
+
+      /**
+       * ID of the AI assistant conversation. The same ID is sent in
+       * `call.conversation.created` and `call.conversation.ended`.
+       */
+      conversation_id?: string;
+
+      /**
+       * Number or SIP URI placing the call.
+       */
+      from?: string;
+
+      /**
+       * The messages added to the conversation since the previous
+       * `call.conversation.messages_added` webhook, in order. The webhook is only sent
+       * when data retention is enabled for the assistant.
+       */
+      messages?: Array<Payload.Message>;
+
+      /**
+       * Destination number or SIP URI of the call.
+       */
+      to?: string;
+    }
+
+    export namespace Payload {
+      export interface Message {
+        /**
+         * The text of the message. Absent on an assistant message that only calls tools.
+         */
+        content?: string;
+
+        /**
+         * Per-message details such as the speech-to-text model or latency measurements.
+         * Informational: its keys are not a stable contract.
+         */
+        metadata?: { [key: string]: unknown };
+
+        /**
+         * The author of the message.
+         */
+        role?: 'user' | 'assistant' | 'tool';
+
+        /**
+         * The `id` of the tool call this message answers. Only present on `tool` messages.
+         */
+        tool_call_id?: string;
+
+        /**
+         * Tools the assistant called. Only present on `assistant` messages that call
+         * tools.
+         */
+        tool_calls?: Array<Message.ToolCall>;
+      }
+
+      export namespace Message {
+        export interface ToolCall {
+          /**
+           * Identifier of the tool call, referenced by the matching tool result's
+           * `tool_call_id`.
+           */
+          id?: string;
+
+          function?: ToolCall.Function;
+
+          /**
+           * The type of tool call.
+           */
+          type?: 'function';
+        }
+
+        export namespace ToolCall {
+          export interface Function {
+            /**
+             * The arguments passed to the tool, as a JSON-encoded string.
+             */
+            arguments?: string;
+
+            /**
+             * The name of the tool that was called.
+             */
+            name?: string;
+          }
+        }
+      }
+    }
+  }
+}
+
 export interface CallConversationStartFailedWebhookEvent {
   /**
    * The AI assistant requested for the call could not be started, so no conversation
@@ -9732,6 +10098,7 @@ export type UnsafeUnwrapWebhookEvent =
   | CallConversationCreatedWebhookEvent
   | CallConversationEndedWebhookEvent
   | CallConversationInsightsGeneratedWebhookEvent
+  | CallConversationMessagesAddedWebhookEvent
   | CallConversationStartFailedWebhookEvent
   | CallCostWebhookEvent
   | CallDeepfakeDetectionErrorWebhookEvent
@@ -9822,6 +10189,7 @@ export type UnwrapWebhookEvent =
   | CallConversationCreatedWebhookEvent
   | CallConversationEndedWebhookEvent
   | CallConversationInsightsGeneratedWebhookEvent
+  | CallConversationMessagesAddedWebhookEvent
   | CallConversationStartFailedWebhookEvent
   | CallCostWebhookEvent
   | CallDeepfakeDetectionErrorWebhookEvent
@@ -9977,6 +10345,7 @@ export declare namespace Webhooks {
     type CallConversationCreatedWebhookEvent as CallConversationCreatedWebhookEvent,
     type CallConversationEndedWebhookEvent as CallConversationEndedWebhookEvent,
     type CallConversationInsightsGeneratedWebhookEvent as CallConversationInsightsGeneratedWebhookEvent,
+    type CallConversationMessagesAddedWebhookEvent as CallConversationMessagesAddedWebhookEvent,
     type CallConversationStartFailedWebhookEvent as CallConversationStartFailedWebhookEvent,
     type CallCostWebhookEvent as CallCostWebhookEvent,
     type CallDeepfakeDetectionErrorWebhookEvent as CallDeepfakeDetectionErrorWebhookEvent,

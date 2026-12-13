@@ -103,6 +103,7 @@ export {
   type ScheduledEventResponse,
   type ScheduledPhoneCallEventResponse,
   type ScheduledSMSEventResponse,
+  type SipRegion,
   type ScheduledEventListResponse,
   type ScheduledEventListParams,
   type ScheduledEventCreateParams,

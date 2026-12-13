@@ -48,6 +48,7 @@ describe('resource iam', () => {
   test.skip('explain: only required params', async () => {
     const responsePromise = client.iam.explain({
       action: 'number_order.create',
+      auth_method: 'oauth2',
       principal_id: 'e6cd1ff6-6e3a-4ff3-88d5-2234142c1df2',
       principal_type: 'service_account',
     });
@@ -64,6 +65,7 @@ describe('resource iam', () => {
   test.skip('explain: required and optional params', async () => {
     const response = await client.iam.explain({
       action: 'number_order.create',
+      auth_method: 'oauth2',
       principal_id: 'e6cd1ff6-6e3a-4ff3-88d5-2234142c1df2',
       principal_type: 'service_account',
       ip: 'ip',
@@ -75,7 +77,10 @@ describe('resource iam', () => {
     const responsePromise = client.iam.simulate({
       principal_id: 'b1d7e2c4-9a3f-4e58-8c61-0f2a7d5e9b13',
       principal_type: 'user',
-      requests: [{ action: 'number_order.create' }, { action: 'number.delete' }],
+      requests: [
+        { action: 'number_order.create', auth_method: 'oauth2' },
+        { action: 'number.delete', auth_method: 'oauth2' },
+      ],
       with_role_ids: ['8c4a9715-0246-4c6f-9eca-390e13bd8af0'],
     });
     const rawResponse = await responsePromise.asResponse();
@@ -93,8 +98,16 @@ describe('resource iam', () => {
       principal_id: 'b1d7e2c4-9a3f-4e58-8c61-0f2a7d5e9b13',
       principal_type: 'user',
       requests: [
-        { action: 'number_order.create', ip: 'ip' },
-        { action: 'number.delete', ip: 'ip' },
+        {
+          action: 'number_order.create',
+          auth_method: 'oauth2',
+          ip: 'ip',
+        },
+        {
+          action: 'number.delete',
+          auth_method: 'oauth2',
+          ip: 'ip',
+        },
       ],
       with_role_ids: ['8c4a9715-0246-4c6f-9eca-390e13bd8af0'],
     });

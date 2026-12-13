@@ -18,8 +18,9 @@ export class Scopes extends APIResource {
    * Lists the scope statements of an API key, oldest first. A key without scope
    * statements may do everything its user may do.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `organization_api_keys.read`. Other users and service account tokens get `403`.
+   * Its action is `organization_api_keys.read`. The organization owner can always
+   * call this endpoint. Once the organization has enabled IAM, so can a user whose
+   * roles allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -55,9 +56,9 @@ export class Scopes extends APIResource {
    * scoped key does whatever its user may do. A change applies to new requests
    * within five seconds.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `organization_api_keys.update`. Other users and service account tokens get
-   * `403`.
+   * Its action is `organization_api_keys.update`. The organization owner can always
+   * call this endpoint. Once the organization has enabled IAM, so can a user whose
+   * roles allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -82,9 +83,9 @@ export class Scopes extends APIResource {
    * Deletes one scope statement. A key left without scope statements is no longer
    * narrowed.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `organization_api_keys.update`. Other users and service account tokens get
-   * `403`.
+   * Its action is `organization_api_keys.update`. The organization owner can always
+   * call this endpoint. Once the organization has enabled IAM, so can a user whose
+   * roles allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
@@ -108,9 +109,9 @@ export class Scopes extends APIResource {
    * Replaces a scope statement's effect and actions. Both are required. A change
    * applies to new requests within five seconds.
    *
-   * Only the organization owner can call this endpoint. Its action is
-   * `organization_api_keys.update`. Other users and service account tokens get
-   * `403`.
+   * Its action is `organization_api_keys.update`. The organization owner can always
+   * call this endpoint. Once the organization has enabled IAM, so can a user whose
+   * roles allow the action. Service account tokens get `403`.
    *
    * @example
    * ```ts
