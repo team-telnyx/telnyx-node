@@ -1528,7 +1528,7 @@ export namespace CallDialParams {
      * Maximum time Telnyx waits, in milliseconds, for the iOS call-screening prompt to
      * end after Premium AMD initially detects a `machine`. Used when
      * `answering_machine_detection` is `premium_ios_call_screening_detection`.
-     * Defaults to 5000 milliseconds.
+     * Defaults to 30000 milliseconds.
      */
     prompt_end_timeout_millis?: number;
 
