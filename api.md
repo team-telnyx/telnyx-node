@@ -5269,9 +5269,9 @@ Types:
 
 Methods:
 
-- <code title="get /v2/whatsapp/business_accounts">client.whatsapp.businessAccounts.<a href="./src/resources/whatsapp/business-accounts/business-accounts.ts">list</a>({ ...params }) -> BusinessAccountListResponsesDefaultFlatPagination</code>
-- <code title="delete /v2/whatsapp/business_accounts/{id}">client.whatsapp.businessAccounts.<a href="./src/resources/whatsapp/business-accounts/business-accounts.ts">delete</a>(id) -> void</code>
-- <code title="get /v2/whatsapp/business_accounts/{id}">client.whatsapp.businessAccounts.<a href="./src/resources/whatsapp/business-accounts/business-accounts.ts">retrieve</a>(id) -> BusinessAccountRetrieveResponse</code>
+- <code title="get /whatsapp/business_accounts">client.whatsapp.businessAccounts.<a href="./src/resources/whatsapp/business-accounts/business-accounts.ts">list</a>({ ...params }) -> BusinessAccountListResponsesDefaultFlatPagination</code>
+- <code title="delete /whatsapp/business_accounts/{id}">client.whatsapp.businessAccounts.<a href="./src/resources/whatsapp/business-accounts/business-accounts.ts">delete</a>(id) -> void</code>
+- <code title="get /whatsapp/business_accounts/{id}">client.whatsapp.businessAccounts.<a href="./src/resources/whatsapp/business-accounts/business-accounts.ts">retrieve</a>(id) -> BusinessAccountRetrieveResponse</code>
 
 ### PhoneNumbers
 
@@ -5281,8 +5281,8 @@ Types:
 
 Methods:
 
-- <code title="get /v2/whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp.businessAccounts.phoneNumbers.<a href="./src/resources/whatsapp/business-accounts/phone-numbers.ts">list</a>(id, { ...params }) -> PhoneNumberListResponsesDefaultFlatPagination</code>
-- <code title="post /v2/whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp.businessAccounts.phoneNumbers.<a href="./src/resources/whatsapp/business-accounts/phone-numbers.ts">initializeVerification</a>(id, { ...params }) -> void</code>
+- <code title="get /whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp.businessAccounts.phoneNumbers.<a href="./src/resources/whatsapp/business-accounts/phone-numbers.ts">list</a>(id, { ...params }) -> PhoneNumberListResponsesDefaultFlatPagination</code>
+- <code title="post /whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp.businessAccounts.phoneNumbers.<a href="./src/resources/whatsapp/business-accounts/phone-numbers.ts">initializeVerification</a>(id, { ...params }) -> void</code>
 
 ### Settings
 
@@ -5294,8 +5294,8 @@ Types:
 
 Methods:
 
-- <code title="get /v2/whatsapp/business_accounts/{id}/settings">client.whatsapp.businessAccounts.settings.<a href="./src/resources/whatsapp/business-accounts/settings.ts">retrieve</a>(id) -> SettingRetrieveResponse</code>
-- <code title="patch /v2/whatsapp/business_accounts/{id}/settings">client.whatsapp.businessAccounts.settings.<a href="./src/resources/whatsapp/business-accounts/settings.ts">update</a>(id, { ...params }) -> SettingUpdateResponse</code>
+- <code title="get /whatsapp/business_accounts/{id}/settings">client.whatsapp.businessAccounts.settings.<a href="./src/resources/whatsapp/business-accounts/settings.ts">retrieve</a>(id) -> SettingRetrieveResponse</code>
+- <code title="patch /whatsapp/business_accounts/{id}/settings">client.whatsapp.businessAccounts.settings.<a href="./src/resources/whatsapp/business-accounts/settings.ts">update</a>(id, { ...params }) -> SettingUpdateResponse</code>
 
 ## Templates
 
@@ -5310,26 +5310,25 @@ Types:
 
 Methods:
 
-- <code title="get /v2/whatsapp/message_templates">client.whatsapp.templates.<a href="./src/resources/whatsapp/templates.ts">list</a>({ ...params }) -> WhatsappTemplateDataDefaultFlatPagination</code>
-- <code title="post /v2/whatsapp/message_templates">client.whatsapp.templates.<a href="./src/resources/whatsapp/templates.ts">create</a>({ ...params }) -> TemplateCreateResponse</code>
+- <code title="get /whatsapp/message_templates">client.whatsapp.templates.<a href="./src/resources/whatsapp/templates.ts">list</a>({ ...params }) -> WhatsappTemplateDataDefaultFlatPagination</code>
+- <code title="post /whatsapp/message_templates">client.whatsapp.templates.<a href="./src/resources/whatsapp/templates.ts">create</a>({ ...params }) -> TemplateCreateResponse</code>
 
 ## PhoneNumbers
 
 Types:
 
 - <code><a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">WhatsappPhoneResponse</a></code>
-- <code><a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">PhoneNumberListResponse</a></code>
 - <code><a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">PhoneNumberGetResponse</a></code>
 - <code><a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">PhoneNumberRetrieveConversationWindowResponse</a></code>
 - <code><a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">PhoneNumberRetrievePhoneNumberResponse</a></code>
 
 Methods:
 
-- <code title="get /v2/whatsapp/phone_numbers">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">list</a>({ ...params }) -> PhoneNumberListResponsesDefaultFlatPagination</code>
-- <code title="delete /v2/whatsapp/phone_numbers/{phone_number}">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">delete</a>(phoneNumber) -> void</code>
-- <code title="post /v2/whatsapp/phone_numbers/{phone_number}/resend_verification">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">resendVerification</a>(phoneNumber, { ...params }) -> void</code>
-- <code title="post /v2/whatsapp/phone_numbers/{phone_number}/verify">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">verify</a>(phoneNumber, { ...params }) -> void</code>
-- <code title="get /v2/whatsapp/phone_numbers/{phone_number}/conversation_window">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">retrieveConversationWindow</a>(phoneNumber, { ...params }) -> PhoneNumberRetrieveConversationWindowResponse</code>
+- <code title="get /whatsapp/phone_numbers">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">list</a>({ ...params }) -> WhatsappPhoneResponsesDefaultFlatPagination</code>
+- <code title="delete /whatsapp/phone_numbers/{phone_number}">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">delete</a>(phoneNumber) -> void</code>
+- <code title="post /whatsapp/phone_numbers/{phone_number}/resend_verification">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">resendVerification</a>(phoneNumber, { ...params }) -> void</code>
+- <code title="post /whatsapp/phone_numbers/{phone_number}/verify">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">verify</a>(phoneNumber, { ...params }) -> void</code>
+- <code title="get /whatsapp/phone_numbers/{phone_number}/conversation_window">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">retrieveConversationWindow</a>(phoneNumber, { ...params }) -> PhoneNumberRetrieveConversationWindowResponse</code>
 - <code title="get /whatsapp/phone_numbers">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">get</a>({ ...params }) -> PhoneNumberGetResponse</code>
 - <code title="get /whatsapp/phone_numbers/{phone_number}">client.whatsapp.phoneNumbers.<a href="./src/resources/whatsapp/phone-numbers/phone-numbers.ts">retrievePhoneNumber</a>(phoneNumber) -> PhoneNumberRetrievePhoneNumberResponse</code>
 
@@ -5343,8 +5342,8 @@ Types:
 
 Methods:
 
-- <code title="get /v2/whatsapp/phone_numbers/{phone_number}/calling_settings">client.whatsapp.phoneNumbers.callingSettings.<a href="./src/resources/whatsapp/phone-numbers/calling-settings.ts">retrieve</a>(phoneNumber) -> CallingSettingRetrieveResponse</code>
-- <code title="patch /v2/whatsapp/phone_numbers/{phone_number}/calling_settings">client.whatsapp.phoneNumbers.callingSettings.<a href="./src/resources/whatsapp/phone-numbers/calling-settings.ts">update</a>(phoneNumber, { ...params }) -> CallingSettingUpdateResponse</code>
+- <code title="get /whatsapp/phone_numbers/{phone_number}/calling_settings">client.whatsapp.phoneNumbers.callingSettings.<a href="./src/resources/whatsapp/phone-numbers/calling-settings.ts">retrieve</a>(phoneNumber) -> CallingSettingRetrieveResponse</code>
+- <code title="patch /whatsapp/phone_numbers/{phone_number}/calling_settings">client.whatsapp.phoneNumbers.callingSettings.<a href="./src/resources/whatsapp/phone-numbers/calling-settings.ts">update</a>(phoneNumber, { ...params }) -> CallingSettingUpdateResponse</code>
 
 ### Profile
 
@@ -5356,8 +5355,8 @@ Types:
 
 Methods:
 
-- <code title="get /v2/whatsapp/phone_numbers/{phone_number}/profile">client.whatsapp.phoneNumbers.profile.<a href="./src/resources/whatsapp/phone-numbers/profile/profile.ts">retrieve</a>(phoneNumber) -> ProfileRetrieveResponse</code>
-- <code title="patch /v2/whatsapp/phone_numbers/{phone_number}/profile">client.whatsapp.phoneNumbers.profile.<a href="./src/resources/whatsapp/phone-numbers/profile/profile.ts">update</a>(phoneNumber, { ...params }) -> ProfileUpdateResponse</code>
+- <code title="get /whatsapp/phone_numbers/{phone_number}/profile">client.whatsapp.phoneNumbers.profile.<a href="./src/resources/whatsapp/phone-numbers/profile/profile.ts">retrieve</a>(phoneNumber) -> ProfileRetrieveResponse</code>
+- <code title="patch /whatsapp/phone_numbers/{phone_number}/profile">client.whatsapp.phoneNumbers.profile.<a href="./src/resources/whatsapp/phone-numbers/profile/profile.ts">update</a>(phoneNumber, { ...params }) -> ProfileUpdateResponse</code>
 
 #### Photo
 
@@ -5368,9 +5367,9 @@ Types:
 
 Methods:
 
-- <code title="delete /v2/whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp.phoneNumbers.profile.photo.<a href="./src/resources/whatsapp/phone-numbers/profile/photo.ts">delete</a>(phoneNumber) -> void</code>
-- <code title="post /v2/whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp.phoneNumbers.profile.photo.<a href="./src/resources/whatsapp/phone-numbers/profile/photo.ts">upload</a>(phoneNumber, { ...params }) -> PhotoUploadResponse</code>
-- <code title="get /v2/whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp.phoneNumbers.profile.photo.<a href="./src/resources/whatsapp/phone-numbers/profile/photo.ts">retrieve</a>(phoneNumber) -> PhotoRetrieveResponse</code>
+- <code title="delete /whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp.phoneNumbers.profile.photo.<a href="./src/resources/whatsapp/phone-numbers/profile/photo.ts">delete</a>(phoneNumber) -> void</code>
+- <code title="post /whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp.phoneNumbers.profile.photo.<a href="./src/resources/whatsapp/phone-numbers/profile/photo.ts">upload</a>(phoneNumber, { ...params }) -> PhotoUploadResponse</code>
+- <code title="get /whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp.phoneNumbers.profile.photo.<a href="./src/resources/whatsapp/phone-numbers/profile/photo.ts">retrieve</a>(phoneNumber) -> PhotoRetrieveResponse</code>
 
 ### ConversationalComponents
 
@@ -5382,8 +5381,8 @@ Types:
 
 Methods:
 
-- <code title="get /v2/whatsapp/phone_numbers/{phone_number}/conversational_components">client.whatsapp.phoneNumbers.conversationalComponents.<a href="./src/resources/whatsapp/phone-numbers/conversational-components.ts">list</a>(phoneNumber) -> ConversationalComponentListResponse</code>
-- <code title="patch /v2/whatsapp/phone_numbers/{phone_number}/conversational_components">client.whatsapp.phoneNumbers.conversationalComponents.<a href="./src/resources/whatsapp/phone-numbers/conversational-components.ts">patchAll</a>(phoneNumber, { ...params }) -> ConversationalComponentPatchAllResponse</code>
+- <code title="get /whatsapp/phone_numbers/{phone_number}/conversational_components">client.whatsapp.phoneNumbers.conversationalComponents.<a href="./src/resources/whatsapp/phone-numbers/conversational-components.ts">list</a>(phoneNumber) -> ConversationalComponentListResponse</code>
+- <code title="patch /whatsapp/phone_numbers/{phone_number}/conversational_components">client.whatsapp.phoneNumbers.conversationalComponents.<a href="./src/resources/whatsapp/phone-numbers/conversational-components.ts">patchAll</a>(phoneNumber, { ...params }) -> ConversationalComponentPatchAllResponse</code>
 
 ### CallingRouting
 
@@ -5408,8 +5407,8 @@ Types:
 
 Methods:
 
-- <code title="get /v2/whatsapp/user_data">client.whatsapp.userData.<a href="./src/resources/whatsapp/user-data.ts">retrieve</a>() -> UserDataRetrieveResponse</code>
-- <code title="patch /v2/whatsapp/user_data">client.whatsapp.userData.<a href="./src/resources/whatsapp/user-data.ts">update</a>({ ...params }) -> UserDataUpdateResponse</code>
+- <code title="get /whatsapp/user_data">client.whatsapp.userData.<a href="./src/resources/whatsapp/user-data.ts">retrieve</a>() -> UserDataRetrieveResponse</code>
+- <code title="patch /whatsapp/user_data">client.whatsapp.userData.<a href="./src/resources/whatsapp/user-data.ts">update</a>({ ...params }) -> UserDataUpdateResponse</code>
 
 ## Signup
 

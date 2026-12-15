@@ -24,7 +24,7 @@ export class Photo extends APIResource {
    * ```
    */
   delete(phoneNumber: string, options?: RequestOptions): APIPromise<void> {
-    return this._client.delete(path`/v2/whatsapp/phone_numbers/${phoneNumber}/profile/photo`, {
+    return this._client.delete(path`/whatsapp/phone_numbers/${phoneNumber}/profile/photo`, {
       ...options,
       headers: buildHeaders([{ Accept: '*/*' }, options?.headers]),
     });
@@ -49,7 +49,7 @@ export class Photo extends APIResource {
     options?: RequestOptions,
   ): APIPromise<PhotoUploadResponse> {
     return this._client.post(
-      path`/v2/whatsapp/phone_numbers/${phoneNumber}/profile/photo`,
+      path`/whatsapp/phone_numbers/${phoneNumber}/profile/photo`,
       multipartFormRequestOptions({ body, ...options }, this._client),
     );
   }
@@ -67,7 +67,7 @@ export class Photo extends APIResource {
    * ```
    */
   retrieve(phoneNumber: string, options?: RequestOptions): APIPromise<PhotoRetrieveResponse> {
-    return this._client.get(path`/v2/whatsapp/phone_numbers/${phoneNumber}/profile/photo`, options);
+    return this._client.get(path`/whatsapp/phone_numbers/${phoneNumber}/profile/photo`, options);
   }
 }
 

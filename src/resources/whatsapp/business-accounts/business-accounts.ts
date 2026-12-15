@@ -50,7 +50,7 @@ export class BusinessAccounts extends APIResource {
     options?: RequestOptions,
   ): PagePromise<BusinessAccountListResponsesDefaultFlatPagination, BusinessAccountListResponse> {
     return this._client.getAPIList(
-      '/v2/whatsapp/business_accounts',
+      '/whatsapp/business_accounts',
       DefaultFlatPagination<BusinessAccountListResponse>,
       { query, ...options },
     );
@@ -66,7 +66,7 @@ export class BusinessAccounts extends APIResource {
    * ```
    */
   delete(id: string, options?: RequestOptions): APIPromise<void> {
-    return this._client.delete(path`/v2/whatsapp/business_accounts/${id}`, {
+    return this._client.delete(path`/whatsapp/business_accounts/${id}`, {
       ...options,
       headers: buildHeaders([{ Accept: '*/*' }, options?.headers]),
     });
@@ -82,7 +82,7 @@ export class BusinessAccounts extends APIResource {
    * ```
    */
   retrieve(id: string, options?: RequestOptions): APIPromise<BusinessAccountRetrieveResponse> {
-    return this._client.get(path`/v2/whatsapp/business_accounts/${id}`, options);
+    return this._client.get(path`/whatsapp/business_accounts/${id}`, options);
   }
 }
 

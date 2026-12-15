@@ -28,7 +28,7 @@ export class Templates extends APIResource {
     options?: RequestOptions,
   ): PagePromise<WhatsappTemplateDataDefaultFlatPagination, Shared.WhatsappTemplateData> {
     return this._client.getAPIList(
-      '/v2/whatsapp/message_templates',
+      '/whatsapp/message_templates',
       DefaultFlatPagination<Shared.WhatsappTemplateData>,
       { query, ...options },
     );
@@ -50,7 +50,7 @@ export class Templates extends APIResource {
    * ```
    */
   create(body: TemplateCreateParams, options?: RequestOptions): APIPromise<TemplateCreateResponse> {
-    return this._client.post('/v2/whatsapp/message_templates', { body, ...options });
+    return this._client.post('/whatsapp/message_templates', { body, ...options });
   }
 }
 

@@ -22,10 +22,7 @@ export class ConversationalComponents extends APIResource {
    * ```
    */
   list(phoneNumber: string, options?: RequestOptions): APIPromise<ConversationalComponentListResponse> {
-    return this._client.get(
-      path`/v2/whatsapp/phone_numbers/${phoneNumber}/conversational_components`,
-      options,
-    );
+    return this._client.get(path`/whatsapp/phone_numbers/${phoneNumber}/conversational_components`, options);
   }
 
   /**
@@ -51,7 +48,7 @@ export class ConversationalComponents extends APIResource {
     body: ConversationalComponentPatchAllParams,
     options?: RequestOptions,
   ): APIPromise<ConversationalComponentPatchAllResponse> {
-    return this._client.patch(path`/v2/whatsapp/phone_numbers/${phoneNumber}/conversational_components`, {
+    return this._client.patch(path`/whatsapp/phone_numbers/${phoneNumber}/conversational_components`, {
       body,
       ...options,
     });

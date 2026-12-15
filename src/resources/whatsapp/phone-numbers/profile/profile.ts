@@ -25,7 +25,7 @@ export class Profile extends APIResource {
    * ```
    */
   retrieve(phoneNumber: string, options?: RequestOptions): APIPromise<ProfileRetrieveResponse> {
-    return this._client.get(path`/v2/whatsapp/phone_numbers/${phoneNumber}/profile`, options);
+    return this._client.get(path`/whatsapp/phone_numbers/${phoneNumber}/profile`, options);
   }
 
   /**
@@ -55,7 +55,7 @@ export class Profile extends APIResource {
     body: ProfileUpdateParams,
     options?: RequestOptions,
   ): APIPromise<ProfileUpdateResponse> {
-    return this._client.patch(path`/v2/whatsapp/phone_numbers/${phoneNumber}/profile`, { body, ...options });
+    return this._client.patch(path`/whatsapp/phone_numbers/${phoneNumber}/profile`, { body, ...options });
   }
 }
 

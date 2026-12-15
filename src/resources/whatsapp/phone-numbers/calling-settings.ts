@@ -21,7 +21,7 @@ export class CallingSettings extends APIResource {
    * ```
    */
   retrieve(phoneNumber: string, options?: RequestOptions): APIPromise<CallingSettingRetrieveResponse> {
-    return this._client.get(path`/v2/whatsapp/phone_numbers/${phoneNumber}/calling_settings`, options);
+    return this._client.get(path`/whatsapp/phone_numbers/${phoneNumber}/calling_settings`, options);
   }
 
   /**
@@ -41,7 +41,7 @@ export class CallingSettings extends APIResource {
     body: CallingSettingUpdateParams,
     options?: RequestOptions,
   ): APIPromise<CallingSettingUpdateResponse> {
-    return this._client.patch(path`/v2/whatsapp/phone_numbers/${phoneNumber}/calling_settings`, {
+    return this._client.patch(path`/whatsapp/phone_numbers/${phoneNumber}/calling_settings`, {
       body,
       ...options,
     });

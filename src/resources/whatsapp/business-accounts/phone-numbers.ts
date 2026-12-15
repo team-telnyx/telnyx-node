@@ -31,7 +31,7 @@ export class PhoneNumbers extends APIResource {
     options?: RequestOptions,
   ): PagePromise<PhoneNumberListResponsesDefaultFlatPagination, PhoneNumberListResponse> {
     return this._client.getAPIList(
-      path`/v2/whatsapp/business_accounts/${id}/phone_numbers`,
+      path`/whatsapp/business_accounts/${id}/phone_numbers`,
       DefaultFlatPagination<PhoneNumberListResponse>,
       { query, ...options },
     );
@@ -59,7 +59,7 @@ export class PhoneNumbers extends APIResource {
     body: PhoneNumberInitializeVerificationParams,
     options?: RequestOptions,
   ): APIPromise<void> {
-    return this._client.post(path`/v2/whatsapp/business_accounts/${id}/phone_numbers`, {
+    return this._client.post(path`/whatsapp/business_accounts/${id}/phone_numbers`, {
       body,
       ...options,
       headers: buildHeaders([{ Accept: '*/*' }, options?.headers]),

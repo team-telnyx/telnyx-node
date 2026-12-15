@@ -21,7 +21,7 @@ export class Settings extends APIResource {
    * ```
    */
   retrieve(id: string, options?: RequestOptions): APIPromise<SettingRetrieveResponse> {
-    return this._client.get(path`/v2/whatsapp/business_accounts/${id}/settings`, options);
+    return this._client.get(path`/whatsapp/business_accounts/${id}/settings`, options);
   }
 
   /**
@@ -37,7 +37,7 @@ export class Settings extends APIResource {
    * ```
    */
   update(id: string, body: SettingUpdateParams, options?: RequestOptions): APIPromise<SettingUpdateResponse> {
-    return this._client.patch(path`/v2/whatsapp/business_accounts/${id}/settings`, { body, ...options });
+    return this._client.patch(path`/whatsapp/business_accounts/${id}/settings`, { body, ...options });
   }
 }
 
