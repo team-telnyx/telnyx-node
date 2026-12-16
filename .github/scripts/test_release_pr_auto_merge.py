@@ -443,8 +443,9 @@ class ReleasePRAutoMergeGateTests(unittest.TestCase):
         self.assertIn(
             "  release-provenance:\n"
             "    if: >-\n"
-            "      github.event_name == 'workflow_dispatch' ||\n"
-            "      github.event.pull_request.state == 'open'\n",
+            "      github.ref == 'refs/heads/master' && github.ref_protected &&\n"
+            "      (github.event_name == 'workflow_dispatch' ||\n"
+            "      github.event.pull_request.state == 'open')\n",
             workflow,
         )
 
