@@ -243,6 +243,44 @@ def classify_event(event: Mapping[str, Any], verifier: Any) -> Decision:
     return Decision(True, "ordinary_push_full", "default push was not a proven release merge")
 
 
+def superseded_release(event, get, delay=20) -> bool:
+    """Stop only this run, never another run that might have started out of order."""
+    if event.get("event_name") != "pull_request":
+        return False
+    try:
+        repo = event["repository"]["full_name"]
+        number = event["number"]
+        original = event["pull_request"]
+        ref = original["head"]["ref"]
+        base = event["repository"]["default_branch"]
+        if not (ref.startswith("release-please--") and type(number) is int and number > 0
+                and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo)):
+            return False
+
+        def sha(pr):
+            if (type(pr["number"]) is int and pr["number"] == number and pr["state"] == "open"
+                    and pr["base"]["repo"]["full_name"] == repo == pr["head"]["repo"]["full_name"]
+                    and pr["base"]["ref"] == base and pr["head"]["ref"] == ref
+                    and re.fullmatch(r"[0-9a-f]{40}", pr["head"]["sha"])):
+                return pr["head"]["sha"]
+            return None
+
+        expected = sha(original)
+        if not expected:
+            return False
+        # Release Please writes metadata just before the SDK sync replaces it.
+        if delay:
+            time.sleep(delay)
+        path = f"repos/{repo}/pulls/{number}"
+        current = sha(get(path))
+        if not current or current == expected:
+            return False
+        time.sleep(2)
+        return sha(get(path)) == current
+    except (AttributeError, KeyError, TypeError, ValueError, OSError):
+        return False  # Missing evidence must never suppress required checks.
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--event-path", required=True)
@@ -253,6 +291,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         event["event_name"] = os.environ.get("GITHUB_EVENT_NAME", event.get("event_name", ""))
         token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
         verifier = GitHubReleaseMergeVerifier(GitHubAPI(token)) if token else StaticAPI({})
+        if token and superseded_release(event, GitHubAPI(token).get):
+            print("Superseded release PR head; stopping before CI fan-out.", file=sys.stderr)
+            return 1
         decision = classify_event(event, verifier)
     except Exception as exc:
         decision = Decision(True, "ordinary_push_full", "classifier error; running full CI")

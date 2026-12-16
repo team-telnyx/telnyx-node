@@ -10,6 +10,7 @@ on:
       - '!codegen/**'
       - 'codegen/stl/**'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches-ignore:
       - 'stl-preview-head/**'
       - 'stl-preview-base/**'
@@ -40,8 +41,11 @@ jobs:
     timeout-minutes: 10
     name: lint
     runs-on: ubuntu-latest
-    if: needs.classify-production-ci.outputs.run_full == 'true'
+    if: ${{ !cancelled() && (needs.classify-production-ci.result != 'success' || needs.classify-production-ci.outputs.run_full == 'true') }}
     steps:
+      - name: Require successful CI classification
+        if: ${{ needs.classify-production-ci.result != 'success' }}
+        run: exit 1
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Set up Node
@@ -73,8 +77,11 @@ jobs:
     timeout-minutes: 10
     name: test
     runs-on: ubuntu-latest
-    if: needs.classify-production-ci.outputs.run_full == 'true'
+    if: ${{ !cancelled() && (needs.classify-production-ci.result != 'success' || needs.classify-production-ci.outputs.run_full == 'true') }}
     steps:
+      - name: Require successful CI classification
+        if: ${{ needs.classify-production-ci.result != 'success' }}
+        run: exit 1
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Set up Node
@@ -98,11 +105,14 @@ jobs:
     timeout-minutes: 5
     name: build
     runs-on: ubuntu-latest
-    if: needs.classify-production-ci.outputs.run_full == 'true'
+    if: ${{ !cancelled() && (needs.classify-production-ci.result != 'success' || needs.classify-production-ci.outputs.run_full == 'true') }}
     permissions:
       contents: read
       id-token: write
     steps:
+      - name: Require successful CI classification
+        if: ${{ needs.classify-production-ci.result != 'success' }}
+        run: exit 1
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Set up Node
