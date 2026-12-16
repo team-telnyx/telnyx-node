@@ -94,11 +94,13 @@ jobs:
           set -euo pipefail
           git fetch origin "$BASE_BRANCH:refs/remotes/origin/release-base" next:refs/remotes/origin/next
           RELEASE_BASE=$(git rev-parse refs/remotes/origin/release-base)
-          [[ $(git rev-parse HEAD) == "$GITHUB_SHA" && $(git rev-parse origin/next) == "$GITHUB_SHA" ]]
+          [[ $(git rev-parse HEAD) == "$GITHUB_SHA" && $(git rev-parse origin/next) == "$GITHUB_SHA" ]] || exit 1
           gh api user | jq -e '.login == "ankitTelnyx" and .id == 253082483' >/dev/null
           release_prs() {
-            gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" | jq -cs '
-              [ .[][] | select(.head.ref | startswith("release-please--")) |
+            gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" | jq -cs --arg repo "$REPO" --arg base "$BASE_BRANCH" '
+              [ .[][] | select(.head.repo.full_name == $repo and .base.ref == $base) |
+                select(.head.ref | startswith("release-please--")) |
+                if .user.login != "ankitTelnyx" or .user.id != 253082483 then error("untrusted release writer") else . end |
                 {number, author:.user.login, id:.user.id, repo:.head.repo.full_name,
                  branch:.head.ref, sha:.head.sha, base:.base.ref, parent:.base.sha} ]'
           }
@@ -114,6 +116,9 @@ jobs:
 
           RELEASE_FILES=("CHANGELOG.md" "package.json" "src/version.ts" ".release-please-manifest.json")
           git restore --source=refs/remotes/origin/release-base --staged --worktree -- "${RELEASE_FILES[@]}"
+          # Make both synthetic commits reproducible across retries.
+          stamp=$(git show -s --format=%cI "$GITHUB_SHA")
+          export GIT_AUTHOR_DATE="$stamp" GIT_COMMITTER_DATE="$stamp"
           SCAN_TREE=$(git write-tree)
           PROMOTE_SUBJECT=$(git log --format=%s --max-count=50 HEAD \
             | grep -m1 -E '^(feat|fix|chore)(\([^)]*\))?!?: promote from staging ' || true)
@@ -222,12 +227,29 @@ jobs:
             done < <(git show refs/remotes/origin/release-base:CHANGELOG.md | grep '^## ' || true)
 
             gh auth setup-git
-            [[ $(release_prs) == "$prs" ]]
-            live=$(git ls-remote --heads origin "refs/heads/$BASE_BRANCH" refs/heads/next)
-            grep -Fxq "$RELEASE_BASE"$'\t'"refs/heads/$BASE_BRANCH" <<< "$live"
-            grep -Fxq "$GITHUB_SHA"$'\trefs/heads/next' <<< "$live"
+            current=$(release_prs)
+            [[ "$current" == "$prs" ]] || exit 1
             ref="refs/heads/$PR_BRANCH"
-            git push origin "HEAD:$ref" --force-with-lease="$ref:$REMOTE_SHA"
+            candidate=$(git rev-parse HEAD)
+            check_refs() {
+              live=$(git ls-remote --heads origin "refs/heads/$BASE_BRANCH" refs/heads/next "$ref")
+              grep -Fxq "$RELEASE_BASE"$'\t'"refs/heads/$BASE_BRANCH" <<< "$live"
+              grep -Fxq "$GITHUB_SHA"$'\trefs/heads/next' <<< "$live"
+              actual=$(awk -v ref="$ref" '$2 == ref {print $1}' <<< "$live")
+            }
+            check_refs
+            if [[ "$candidate" == "$actual" ]]; then
+              # Only the exact rebuilt commit can resume an interrupted create.
+              if [[ -n "$REMOTE_SHA" ]]; then
+                [[ "$REMOTE_SHA" == "$candidate" ]] || exit 1
+                echo "Release head unchanged"
+                exit 0
+              fi
+            else
+              git push origin "HEAD:$ref" --force-with-lease="$ref:$REMOTE_SHA"
+            fi
+            check_refs
+            [[ "$actual" == "$candidate" ]] || { echo "::error::Release head moved"; exit 1; }
             args=(--repo "$REPO" --title "$(<"$PLAN/title")" --body-file "$PLAN/body")
             if [ -n "$REMOTE_SHA" ]; then
               gh pr edit "$(jq -r '.[0].number' <<< "$prs")" "${args[@]}" --add-label 'autorelease: pending'
@@ -241,12 +263,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.SDK_WRITE_TOKEN }}
           REPO: ${{ github.repository }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          # The release-pr CLI above is wrapped in `|| true`, so an API error
-          # or scan regression leaves the run green with no PR — exactly how
-          # the 2026-07-09 silent skip hid for weeks. Fail loud instead: if
-          # next has user-facing (feat/fix) or Release-As commits since the
-          # latest release and no open release PR exists, this run is broken.
+          set -eo pipefail
+          # Require a trusted release PR for unreleased user-facing commits.
           latest_tag=$(gh release view --repo "$REPO" --json tagName --jq '.tagName' 2>/dev/null || echo "")
           if [ -z "$latest_tag" ]; then
             echo "No releases yet; skipping assertion."
@@ -264,8 +284,11 @@ jobs:
           fi
           open_prs=0
           for _ in 1 2 3; do
-            open_prs=$(gh pr list --repo "$REPO" --state open --json headRefName \
-              --jq '[.[] | select(.headRefName | startswith("release-please--"))] | length')
+            open_prs=$(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" |
+              jq -s --arg repo "$REPO" --arg base "$BASE_BRANCH" '
+              [ .[][] | select(.head.repo.full_name == $repo and .base.ref == $base) |
+                select(.head.ref | startswith("release-please--")) |
+                if .user.login != "ankitTelnyx" or .user.id != 253082483 then error("untrusted release writer") else . end ] | length')
             [ "$open_prs" -eq 1 ] && break
             sleep 10
           done

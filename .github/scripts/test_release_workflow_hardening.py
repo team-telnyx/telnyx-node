@@ -144,7 +144,18 @@ case "$1 $2" in
  'pr create'|'pr edit') printf '%s\\n' "$*" >> "$HOME/actions" ;;
  *) exit 99 ;;
 esac
-""", 'hook': 'cat >> "$HOME/events"'}.items():
+""", 'hook': """
+set -e
+read -r old new branch
+printf '%s %s %s\\n' "$old" "$new" "$branch" >> "$HOME/events"
+if [ -f "$HOME/race" ]; then
+  case $(cat "$HOME/race") in
+    next) git update-ref refs/heads/next "$new^" ;;
+    release) git update-ref "$branch" "$new^" ;;
+    *) git update-ref "refs/heads/$(cat "$HOME/race")" "$new" ;;
+  esac
+fi
+"""}.items():
                 path = remote / 'hooks/post-receive' if name == 'hook' else home / name
                 path.write_text('#!/bin/sh\n' + body + '\n')
                 path.chmod(0o755)
@@ -157,11 +168,48 @@ esac
                 git('commit', '-qm', 'feat: promote from staging ' + action)
                 git('push', '-q', 'origin', 'next')
                 (home / 'events').write_text('')
-                (home / 'prs').write_text(json.dumps(prs))
+                noise = [dict(head=dict(ref='release-please--fork', repo=dict(full_name='fork/sdk')),
+                              base=dict(ref=env['BASE_BRANCH'])),
+                         dict(head=dict(ref='release-please--other', repo=dict(full_name=env['REPO'])),
+                              base=dict(ref='other'))]
+                (home / 'prs').write_text(json.dumps(noise + prs))
                 env.update(GITHUB_SHA=git('rev-parse', 'HEAD'), RELEASE_AS=f'99.0.{index}')
                 if action == 'stale':
                     git('--git-dir=' + str(remote), 'update-ref', ref, base)
-                result = subprocess.run(['bash', '-c', script], cwd=repo, env=env, capture_output=True, text=True)
+                def replay() -> subprocess.CompletedProcess[str]:
+                    git('checkout', '-qf', 'next')
+                    return subprocess.run(['bash', '-c', script], cwd=repo, env=env, capture_output=True, text=True)
+
+                if action == 'create':
+                    bad = dict(noise[1], base=noise[0]['base'], user=dict(login='ankitTelnyx', id=1))
+                    (home / 'prs').write_text(json.dumps([bad]))
+                    denied = replay()
+                    self.assertNotEqual(denied.returncode, 0)
+                    self.assertIn('untrusted release writer', denied.stderr)
+                    self.assertFalse((home / 'events').read_text())
+                    (home / 'prs').write_text(json.dumps(noise))
+                    for target in ('next', env['BASE_BRANCH'], 'release'):
+                        (home / 'race').write_text(target)
+                        failed = replay()
+                        self.assertNotEqual(failed.returncode, 0, target)
+                        self.assertFalse((home / 'actions').exists())
+                        self.assertTrue((home / 'events').read_text(), failed.stderr)
+                        _, pushed, branch = (home / 'events').read_text().split()
+                        bare = '--git-dir=' + str(remote)
+                        git(bare, 'update-ref', '-d', branch)
+                        git(bare, 'update-ref', 'refs/heads/next', env['GITHUB_SHA'])
+                        git(bare, 'update-ref', 'refs/heads/' + env['BASE_BRANCH'], base)
+                        (home / 'events').write_text('')
+                    (home / 'race').unlink()
+                    # Same tree and parent but not the expected commit: never adopt it.
+                    impostor = git('commit-tree', pushed + '^{tree}', '-p', base, '-m', 'foreign')
+                    git('push', '-q', 'origin', impostor + ':' + branch)
+                    (home / 'events').write_text('')
+                    self.assertNotEqual(replay().returncode, 0)
+                    self.assertEqual(git(bare, 'rev-parse', branch), impostor)
+                    self.assertFalse((home / 'actions').exists())
+                    git(bare, 'update-ref', '-d', branch)
+                result = replay()
                 events = (home / 'events').read_text().splitlines()
                 actions = (home / 'actions').read_text().splitlines() if (home / 'actions').exists() else []
                 if action == 'stale':
@@ -187,6 +235,19 @@ esac
                 self.assertIn('autorelease: pending', actions[-1])
                 prs = [dict(number=42, user=dict(login='ankitTelnyx', id=253082483), base=dict(ref=env['BASE_BRANCH'], sha=base),
                             head=dict(ref=ref[11:], sha=head, repo=dict(full_name=env['REPO'])))]
+                if action == 'create':
+                    # Simulate interruption between push and create, then an identical refresh.
+                    (home / 'actions').unlink()
+                    (home / 'events').write_text('')
+                    for visible in (noise, noise + prs):
+                        (home / 'prs').write_text(json.dumps(visible))
+                        retried = replay()
+                        self.assertEqual(retried.returncode, 0, retried.stderr)
+                        self.assertFalse((home / 'events').read_text())
+                        self.assertEqual((home / 'actions').read_text().splitlines()[0].split("--body-file")[0],
+                                         actions[0].split("--body-file")[0])
+                        self.assertEqual(len((home / 'actions').read_text().splitlines()), 1)
+
 
 
 if __name__ == "__main__":
