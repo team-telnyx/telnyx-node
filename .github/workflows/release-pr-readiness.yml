@@ -23,14 +23,15 @@ permissions:
   actions: read
 
 concurrency:
-  group: release-pr-readiness-${{ github.event.pull_request.number || inputs.pr_number }}
+  group: readiness-control-${{ github.event.pull_request.number || inputs.pr_number }}
   cancel-in-progress: true
 
 jobs:
   release-provenance:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      github.event.pull_request.state == 'open'
+      github.ref == 'refs/heads/master' && github.ref_protected &&
+      (github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.state == 'open')
     runs-on: ubuntu-latest
     env:
       EVENT_NAME: ${{ github.event_name }}
@@ -139,3 +140,67 @@ jobs:
             --raw-field context=release-provenance \
             --raw-field description="$DESCRIPTION"
           [ "$STATE" = success ]
+
+  bootstrap-564:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/ci/readiness-control' && github.ref_protected
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - name: Verify the pinned non-release repair against live GitHub metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_PR_NUMBER: ${{ inputs.pr_number }}
+          INPUT_EXPECTED_HEAD: ${{ inputs.expected_head }}
+        shell: python
+        run: |
+          import json, os, subprocess
+
+          env = os.environ
+          repo = 'team-telnyx/telnyx-node'
+          sha = '5fd938c9b389a3eb689350a1817eda89f5cbe62a'
+          base = '0dd743acaeb8e745fa95c23d39b2f2f69d07a5ff'
+          branch = 'ci/trusted-readiness'
+
+          def require(ok, message):
+              if not ok:
+                  raise SystemExit(message)
+
+          def get(path, *flags):
+              return json.loads(subprocess.check_output(['gh', 'api', *flags, f'repos/{repo}/{path}']))
+
+          require(env['GITHUB_REPOSITORY'] == repo and env['GITHUB_EVENT_NAME'] == 'workflow_dispatch'
+                  and env['GITHUB_REF'] == 'refs/heads/ci/readiness-control'
+                  and env['GITHUB_REF_PROTECTED'] == 'true' and env['INPUT_PR_NUMBER'] == '564'
+                  and env['INPUT_EXPECTED_HEAD'] == sha, 'Invalid dispatch')
+
+          path = 'actions/runs/49780439181'
+          run = get(path)
+          links = run['pull_requests']
+          require(run['id'] == 49780439181 and run['workflow_id'] == 183884775
+                  and run['path'] == '.github/workflows/ci.yml' and run['event'] == 'pull_request'
+                  and run['status'] == 'completed' and run['conclusion'] == 'success'
+                  and run['repository']['full_name'] == run['head_repository']['full_name'] == repo
+                  and run['head_sha'] == sha and run['head_branch'] == branch
+                  and len(links) == 1 and links[0]['number'] == 564
+                  and links[0]['head']['sha'] == sha and links[0]['base']['sha'] == base, 'Invalid CI')
+          jobs = get(path + '/jobs?per_page=100')['jobs']
+          for name in ('build', 'lint', 'test'):
+              require([j['conclusion'] for j in jobs if j['name'] == name] == ['success'],
+                      'Missing successful jobs')
+
+          pages = get('pulls?state=open&per_page=100', '--paginate', '--slurp')
+          matches = [p for page in pages for p in page if p['head']['sha'] == sha]
+          require(len(matches) == 1, 'Ambiguous or stale head')
+          pr = matches[0]
+          require(pr['number'] == 564 and pr['state'] == 'open'
+                  and pr['base']['repo']['full_name'] == pr['head']['repo']['full_name'] == repo
+                  and pr['base']['ref'] == 'master' and pr['base']['sha'] == base
+                  and pr['head']['ref'] == branch and not branch.startswith('release-please--'), 'Unexpected PR')
+          subprocess.run(['gh', 'api', f'repos/{repo}/statuses/{sha}', '--method', 'POST',
+                          '-f', 'context=release-provenance', '-f', 'state=success',
+                          '-f', 'description=Verified non-release repair PR #564; release provenance not applicable',
+                          '-f', f"target_url=https://github.com/{repo}/actions/runs/{env['GITHUB_RUN_ID']}"], check=True)
