@@ -221,6 +221,7 @@ class ReleaseHeadTest(unittest.TestCase):
         newer = dict(pr, head=dict(head, sha="b" * 40))
         event = {"repository": repo, "number": 9, "pull_request": pr}
         for responses, stopped in [([newer, newer], True), ([pr], False), ([newer, pr], False),
+                                   ([newer, dict(pr, head=dict(head, sha="c" * 40))], False),
                                    ([OSError()], False), ([{}], False), ([newer, {}], False), ([dict(newer, number=10)], False),
                                    ([dict(newer, state="closed")], False)]:
             with self.subTest(responses=responses), tempfile.TemporaryDirectory() as tmp:
