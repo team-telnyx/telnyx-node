@@ -306,13 +306,26 @@ def watch_command(path: str, command: Sequence[str]) -> int:
     if stale():
         print("Superseded release PR head before command", file=sys.stderr)
         return 1
+
+    # Never unwind Popen or cleanup while ownership is changing.
+    interruptible = False
+    pending = 0
+
     def interrupt(signum: int, _frame: Any) -> None:
-        raise SystemExit(128 + signum)
+        nonlocal pending, interruptible
+        pending = signum
+        if interruptible:
+            interruptible = False
+            raise SystemExit(128 + signum)
 
     previous = signal.signal(signal.SIGTERM, interrupt)
+    previous_int = signal.signal(signal.SIGINT, interrupt)
     try:
         process = subprocess.Popen(command, start_new_session=True)
         try:
+            interruptible = True
+            if pending:
+                raise SystemExit(128 + pending)
             while True:
                 try:
                     status = process.wait(timeout=POLL_SECONDS)
@@ -322,6 +335,7 @@ def watch_command(path: str, command: Sequence[str]) -> int:
                         print("Superseded release PR head during command", file=sys.stderr)
                         return 1
         finally:
+            interruptible = False
             if process.returncode is None:
                 # Keep the leader unreaped until escalation so its ID cannot be reused.
                 try:
@@ -336,6 +350,7 @@ def watch_command(path: str, command: Sequence[str]) -> int:
                         raise
                 process.wait(timeout=5)
     finally:
+        signal.signal(signal.SIGINT, previous_int)
         signal.signal(signal.SIGTERM, previous)
 
 

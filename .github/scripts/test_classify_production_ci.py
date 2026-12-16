@@ -281,6 +281,37 @@ class RunningGuard(unittest.TestCase):
                     self.assertEqual(module.main([*args, "raise SystemExit(7)"]), 7)
 
 
+    def test_repeated_term_cannot_interrupt_cleanup(self) -> None:
+        import os
+        import sys
+        import signal
+        import select
+        import subprocess
+
+        # A stubborn child sends a second TERM exactly during the grace period.
+        child = """
+import os, signal, time
+parent = os.getppid()
+signal.signal(signal.SIGTERM, lambda *_: os.kill(parent, signal.SIGTERM))
+print(os.getpid(), flush=True)
+time.sleep(15)
+"""
+        args = [sys.executable, str(MODULE_PATH), "--watch", sys.executable, "-c", child]
+        with subprocess.Popen(args, stdout=subprocess.PIPE, env={}) as wrapper:
+            stream = wrapper.stdout
+            assert stream is not None
+            self.assertTrue(select.select([stream], [], [], 5)[0])
+            pid = int(stream.readline())
+            try:
+                wrapper.terminate()
+                self.assertEqual(wrapper.wait(timeout=8), 143)
+                # EOF proves the child did not outlive the wrapper.
+                self.assertTrue(select.select([stream], [], [], 1)[0], "child survived cleanup")
+                self.assertEqual(stream.read(1), b"")
+            finally:
+                if not select.select([stream], [], [], 0)[0]:
+                    os.kill(pid, signal.SIGKILL)
+
     def test_guard_shell(self) -> None:
         workflow = (MODULE_PATH.parents[1] / "workflows" / "ci.yml").read_text()
         self.assertIn("--watch bash -e {0}", workflow)
