@@ -73,8 +73,8 @@ def require_promotion_projection(
     expected = ("100644", "blob", "29efc1403dbaae3e27bc235217c5963ff271666e")
     _require(path not in promotion, "unexpected production path: " + path)
     projected = dict(staging)
-    if projected.get(path) == expected:
-        del projected[path]
+    _require(projected.get(path) == expected, "missing or changed staging receipt: " + path)
+    del projected[path]
     require_only_allowed_changes(projected, promotion, allowed, "staging-to-promotion tree")
 
 

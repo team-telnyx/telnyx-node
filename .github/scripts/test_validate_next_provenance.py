@@ -12,6 +12,7 @@ class ReceiptProjectionTests(unittest.TestCase):
 
         require_promotion_projection(staging, {}, set())
         for left, right in (
+            ({}, {}),
             ({}, staging),
             (staging, staging),
             (staging, {path: ("100644", "blob", "a" * 40)}),
