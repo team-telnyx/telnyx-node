@@ -1,9 +1,9 @@
 name: Exact-head release PR readiness
 
 on:
-  pull_request_target:
-    branches: [master]
-    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
   workflow_dispatch:
     inputs:
       pr_number:
@@ -22,23 +22,18 @@ permissions:
   statuses: write
   actions: read
 
-concurrency:
-  group: release-pr-readiness-${{ github.event.pull_request.number || inputs.pr_number }}
-  cancel-in-progress: true
-
 jobs:
   release-provenance:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      github.event.pull_request.state == 'open'
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.workflow_id == 183884775 &&
+       github.event.workflow_run.conclusion == 'success')
+    concurrency:
+      group: release-pr-readiness-${{ github.event.workflow_run.head_sha || inputs.expected_head }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     env:
-      EVENT_NAME: ${{ github.event_name }}
-      EVENT_PR_NUMBER: ${{ github.event.pull_request.number }}
-      EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      EVENT_HEAD_REF: ${{ github.event.pull_request.head.ref }}
-      EVENT_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
-      EVENT_TITLE: ${{ github.event.pull_request.title }}
       INPUT_PR_NUMBER: ${{ inputs.pr_number }}
       INPUT_EXPECTED_HEAD: ${{ inputs.expected_head }}
       GH_TOKEN: ${{ github.token }}
@@ -48,30 +43,58 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            PR_NUMBER="$INPUT_PR_NUMBER"
-            HEAD_SHA="$INPUT_EXPECTED_HEAD"
-            CANDIDATE=true
-          else
-            PR_NUMBER="$EVENT_PR_NUMBER"
-            HEAD_SHA="$EVENT_HEAD_SHA"
-            if [[ "$EVENT_HEAD_REF" == release-please--* ]] && \
-               [[ "$EVENT_TITLE" == release:\ * ]] && \
-               [ "$EVENT_HEAD_REPOSITORY" = "$GITHUB_REPOSITORY" ]; then
-              CANDIDATE=true
-            else
-              CANDIDATE=false
-            fi
-          fi
-          if [[ ! "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "Invalid immutable head SHA" >&2
-            exit 1
-          fi
-          {
-            echo "pr_number=$PR_NUMBER"
-            echo "head_sha=$HEAD_SHA"
-            echo "candidate=$CANDIDATE"
-          } >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+
+          env = os.environ
+          repo = env['GITHUB_REPOSITORY']
+
+          def require(ok, message):
+              if not ok:
+                  raise SystemExit(message)
+
+          require(env['GITHUB_REF_PROTECTED'] == 'true' and env['GITHUB_REF'] == 'refs/heads/master',
+                  'Expected protected master')
+          automatic = env['GITHUB_EVENT_NAME'] == 'workflow_run'
+          if automatic:
+              run = json.loads(Path(env['GITHUB_EVENT_PATH']).read_text())['workflow_run']
+              require(run['repository']['full_name'] == repo and run['workflow_id'] == 183884775
+                      and run['path'] == '.github/workflows/ci.yml' and run['event'] == 'pull_request'
+                      and run['status'] == 'completed' and run['conclusion'] == 'success', 'Unexpected CI run')
+              sha = run['head_sha']
+          else:
+              require(env['GITHUB_EVENT_NAME'] == 'workflow_dispatch', 'Unexpected event')
+              sha = env['INPUT_EXPECTED_HEAD']
+          require(re.fullmatch('[0-9a-f]{40}', sha), 'Invalid head')
+
+          # Statuses are SHA-scoped. Never choose between PRs sharing a head.
+          pages = json.loads(subprocess.check_output([
+              'gh', 'api', '--paginate', '--slurp', f'repos/{repo}/pulls?state=open&per_page=100']))
+          matches = [p for page in pages for p in page if p['head']['sha'] == sha]
+          require(len(matches) == 1, 'Stale or ambiguous head')
+          pr = matches[0]
+          head = pr['head']
+          require(pr['state'] == 'open' and pr['base']['ref'] == 'master'
+                  and pr['base']['repo']['full_name'] == repo, 'Unexpected PR base or state')
+          release = head['ref'].startswith('release-please--')
+          if automatic:
+              require(head['repo'] and run['head_repository']
+                      and head['repo']['full_name'] == run['head_repository']['full_name']
+                      and head['ref'] == run['head_branch'], 'Source mismatch')
+              links = run['pull_requests']
+              if links:
+                  require(len(links) == 1 and links[0]['number'] == pr['number']
+                          and links[0]['head']['sha'] == sha, 'PR association mismatch')
+          else:
+              require(str(pr['number']) == env['INPUT_PR_NUMBER'] and release, 'Expected release PR')
+          if release:
+              require(head['repo']['full_name'] == repo, 'Unexpected release source')
+          with open(env['GITHUB_OUTPUT'], 'a') as out:
+              print(f"pr_number={pr['number']}", file=out)
+              print(f'head_sha={sha}', file=out)
+              print(f'candidate={str(release).lower()}', file=out)
+          PY
 
       - name: Mark non-release PR as not applicable
         if: steps.candidate.outputs.candidate == 'false'
@@ -95,7 +118,7 @@ jobs:
             --raw-field context=release-provenance \
             --raw-field description='Attesting exact release head and immutable lineage'
 
-      # pull_request_target executes trusted default-branch workflow code. Never
+      # Only execute trusted default-branch policy. Never
       # checkout or execute the pull-request head in this privileged job.
       - name: Check out trusted default-branch policy
         if: steps.candidate.outputs.candidate == 'true'

@@ -436,17 +436,10 @@ class ReleasePRAutoMergeGateTests(unittest.TestCase):
         self.assertEqual(
             sum(line == "  release-provenance:" for line in workflow.splitlines()), 1
         )
-        self.assertIn(
-            "types: [opened, reopened, synchronize, ready_for_review]", workflow
-        )
-        self.assertNotIn("ready_for_review, labeled", workflow)
-        self.assertIn(
-            "  release-provenance:\n"
-            "    if: >-\n"
-            "      github.event_name == 'workflow_dispatch' ||\n"
-            "      github.event.pull_request.state == 'open'\n",
-            workflow,
-        )
+        self.assertIn("types: [completed]", workflow)
+        self.assertIn("github.event.workflow_run.event == 'pull_request'", workflow)
+        self.assertIn("pr['state'] == 'open'", workflow)
+        self.assertIn("github.event_name == 'workflow_dispatch'", workflow)
 
     def test_merge_uses_immediate_rest_put_and_never_enables_auto_merge(self):
         client = GitHubClient(GateConfig.python(), "test-token")
