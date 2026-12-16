@@ -3,6 +3,29 @@ import unittest
 from release_pr_auto_merge import GateError
 from validate_next_provenance import PRODUCTION_POLICY_PATHS,api_tree,changed_paths,require_policy_parity,require_only_allowed_changes
 A=("100644","blob","a"*40); B=("100644","blob","b"*40)
+class ReceiptProjectionTests(unittest.TestCase):
+    def test_only_exact_staging_receipt_deletion_is_valid(self):
+        path = ".github/scripts/test_promotion_receipt.py"
+        entry = ("100644", "blob", "29efc1403dbaae3e27bc235217c5963ff271666e")
+        staging = {path: entry}
+        from validate_next_provenance import require_promotion_projection
+
+        require_promotion_projection(staging, {}, set())
+        for left, right in (
+            ({}, staging),
+            (staging, staging),
+            (staging, {path: ("100644", "blob", "a" * 40)}),
+            ({path: ("100755", "blob", entry[2])}, {}),
+            ({path: ("100644", "blob", "a" * 40)}, {}),
+            ({path + ".bak": entry}, {}),
+            (staging, {"generated": entry}),
+        ):
+            with self.subTest(left=left, right=right), self.assertRaises(GateError):
+                require_promotion_projection(left, right, set())
+        with self.assertRaises(GateError):
+            require_only_allowed_changes(staging, {}, set(), "post-promotion next tree")
+
+
 class NodeNextTests(unittest.TestCase):
  def test_generated_change_rejected(self):
   with self.assertRaisesRegex(GateError,"src/generated.ts"): require_only_allowed_changes({"src/generated.ts":A},{"src/generated.ts":B},{".github/CODEOWNERS"},"promotion")
