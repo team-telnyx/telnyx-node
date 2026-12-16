@@ -241,5 +241,50 @@ class ReleaseHeadTest(unittest.TestCase):
                     self.assertIn("run_full=true", output.read_text())
 
 
+class RunningGuard(unittest.TestCase):
+    def test_running_guard(self) -> None:
+        import os
+        import sys
+        import json
+        import tempfile
+        from unittest.mock import patch
+
+        repo = {"full_name": "team-telnyx/telnyx-ruby", "default_branch": "master"}
+        head = {"ref": "release-please--branches--master", "repo": repo, "sha": "a" * 40}
+        pr = {"number": 9, "state": "open", "head": head, "base": {"ref": "master", "repo": repo}}
+        newer = dict(pr, head=dict(head, sha="b" * 40))
+        event = {"repository": repo, "number": 9, "pull_request": pr}
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "event"
+            source.write_text(json.dumps(event))
+            env = {"CI_HEAD_TOKEN": "test", "GITHUB_EVENT_NAME": "pull_request"}
+            args = ["--event-path", str(source), "--watch", sys.executable, "-c"]
+            with patch.dict(os.environ, env, clear=True), patch.object(module.time, "sleep"), \
+                    patch.object(module.GitHubAPI, "get", side_effect=[newer, newer]):
+                self.assertEqual(module.main([*args, "raise SystemExit(7)"]), 1)
+            started = Path(tmp) / "started"
+            child = "import os,sys,time,pathlib; assert 'CI_HEAD_TOKEN' not in os.environ; "
+            child += "pathlib.Path(sys.argv[1]).touch(); time.sleep(6)"
+
+            def live(_path: str) -> object:
+                return newer if started.exists() else pr
+
+            with patch.dict(os.environ, env, clear=True), patch.object(module, "POLL_SECONDS", 0.05), \
+                    patch.object(module.GitHubAPI, "get", side_effect=live):
+                self.assertEqual(module.main([*args, child, str(started)]), 1)
+                self.assertTrue(started.exists())
+
+            moving = dict(pr, head=dict(head, sha="c" * 40))
+            for reads in ([pr], [newer, pr], [newer, moving], [RuntimeError()], [newer, OSError()]):
+                with patch.dict(os.environ, env, clear=True), patch.object(module.time, "sleep"), \
+                        patch.object(module.GitHubAPI, "get", side_effect=reads):
+                    self.assertEqual(module.main([*args, "raise SystemExit(7)"]), 7)
+
+
+    def test_guard_shell(self) -> None:
+        workflow = (MODULE_PATH.parents[1] / "workflows" / "ci.yml").read_text()
+        self.assertIn("--watch bash -e {0}", workflow)
+
+
 if __name__ == "__main__":
     unittest.main()

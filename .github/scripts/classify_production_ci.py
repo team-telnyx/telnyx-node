@@ -15,6 +15,8 @@ import sys
 import json
 import time
 import argparse
+import signal
+import subprocess
 import urllib.error
 import urllib.request
 from typing import Any, Mapping, Sequence, NamedTuple
@@ -281,10 +283,69 @@ def superseded_release(event, get, delay=20) -> bool:
         return False  # Missing evidence must never suppress required checks.
 
 
+POLL_SECONDS = 60.0
+
+
+def watch_command(path: str, command: Sequence[str]) -> int:
+    if not command:
+        return 2
+    token = os.environ.pop("CI_HEAD_TOKEN", "")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            event = json.load(handle)
+        event["event_name"] = os.environ.get("GITHUB_EVENT_NAME", "")
+    except (OSError, ValueError, TypeError):
+        event = {}
+
+    def stale() -> bool:
+        try:
+            return bool(token) and superseded_release(event, GitHubAPI(token, attempts=1).get, delay=0)
+        except Exception:
+            return False  # A failed lookup is not evidence of supersession.
+
+    if stale():
+        print("Superseded release PR head before command", file=sys.stderr)
+        return 1
+    def interrupt(signum: int, _frame: Any) -> None:
+        raise SystemExit(128 + signum)
+
+    previous = signal.signal(signal.SIGTERM, interrupt)
+    try:
+        process = subprocess.Popen(command, start_new_session=True)
+        try:
+            while True:
+                try:
+                    status = process.wait(timeout=POLL_SECONDS)
+                    return status if status >= 0 else 128 - status
+                except subprocess.TimeoutExpired:
+                    if stale():
+                        print("Superseded release PR head during command", file=sys.stderr)
+                        return 1
+        finally:
+            if process.returncode is None:
+                # Keep the leader unreaped until escalation so its ID cannot be reused.
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                    time.sleep(2)
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                except PermissionError:
+                    # Darwin reports EPERM for an already terminated group.
+                    if sys.platform != "darwin":
+                        raise
+                process.wait(timeout=5)
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--event-path", required=True)
+    parser.add_argument("--event-path", default="")
+    parser.add_argument("--watch", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
+    if args.watch is not None:
+        return watch_command(args.event_path or os.environ.get("GITHUB_EVENT_PATH", ""), args.watch)
     try:
         with open(args.event_path, encoding="utf-8") as handle:
             event = json.load(handle)
