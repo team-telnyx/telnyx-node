@@ -78,5 +78,116 @@ class ReleaseWorkflowHardeningTests(unittest.TestCase):
         )
 
 
+
+class SingleHeadTests(unittest.TestCase):
+    def test_only_local_planning(self):
+        workflow = Path('.github/workflows/release-please.yml').read_text()
+        self.assertTrue('manifest.buildPullRequests()' in workflow)
+        self.assertNotIn('createPullRequests(', workflow)
+        self.assertNotIn('insteadOf', workflow)
+        self.assertEqual(workflow.count('git push origin'), 1)
+
+    def test_create_refresh_stale(self):
+        """Set RP_MODULES to the absolute node_modules from install_release_please.sh."""
+        import os
+        import json
+        import shutil
+        import subprocess
+        import tempfile
+        import textwrap
+
+        workflow = Path('.github/workflows/release-please.yml').read_text()
+        script = textwrap.dedent(workflow.split('id: release-pr', 1)[1].split('run: |\n', 1)[1].split('\n      - ', 1)[0])
+        if not os.getenv('RP_MODULES'):
+            self.skipTest('set RP_MODULES to replay the pinned library offline')
+        self.assertTrue('manifest.buildPullRequests()' in script)
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d)
+            repo = home / 'work'
+            repo.mkdir()
+            remote = home / 'bare'
+            env = dict(PATH=d + os.pathsep + os.environ['PATH'], HOME=d, GIT_ALLOW_PROTOCOL='file',
+                       NODE_PATH=os.environ['RP_MODULES'], NODE_OPTIONS=f'--require={home}/offline.cjs',
+                       BASE_BRANCH='master', REPO='team-telnyx/telnyx-node', GH_TOKEN='offline')
+
+            def git(*args):
+                return subprocess.check_output(['git', *args], cwd=repo, env=env, text=True).strip()
+
+            git('init', '-q', '--bare', str(remote))
+            git('init', '-q', '-b', 'next')
+            git('config', 'user.name', 'test')
+            git('config', 'user.email', 'test@example.org')
+            git('remote', 'add', 'origin', str(remote))
+            for path in ['release-please-config.json', '.release-please-manifest.json', 'README.md',
+                         'package.json', 'src/version.ts', 'pnpm-lock.yaml']:
+                (repo / path).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, repo / path)
+            shutil.copytree('.github/scripts', repo / '.github/scripts')
+            (repo / 'CHANGELOG.md').write_text('# Changelog\n\n## previous\n')
+            (repo / 'obsolete').touch()
+            git('add', '.')
+            git('commit', '-qm', 'chore: base')
+            base = git('rev-parse', 'HEAD')
+            git('push', '-q', 'origin', 'HEAD:refs/heads/master')
+            (home / 'offline.cjs').write_text("""
+require('net').Socket.prototype.connect = () => {throw Error('offline')};
+require('release-please').GitHub.create = async options => ({
+  repository: {...options, defaultBranch: process.env.BASE_BRANCH},
+  async *releaseIterator() {}, async *pullRequestIterator() {}
+});
+""")
+            for name, body in {'pnpm': 'exit 0', 'gh': """
+case "$1 $2" in
+ 'api user') printf '%s' '{"login":"ankitTelnyx","id":253082483}' ;;
+ 'api --paginate') cat "$HOME/prs" ;;
+ 'auth setup-git') exit 0 ;;
+ 'pr create'|'pr edit') printf '%s\\n' "$*" >> "$HOME/actions" ;;
+ *) exit 99 ;;
+esac
+""", 'hook': 'cat >> "$HOME/events"'}.items():
+                path = remote / 'hooks/post-receive' if name == 'hook' else home / name
+                path.write_text('#!/bin/sh\n' + body + '\n')
+                path.chmod(0o755)
+            prs = []
+            for index, action in enumerate(['create', 'edit', 'stale'], 1):
+                git('checkout', '-qf', 'next')
+                (repo / 'obsolete').unlink(missing_ok=True)
+                (repo / 'generated').write_text(action)
+                git('add', '-A')
+                git('commit', '-qm', 'feat: promote from staging ' + action)
+                git('push', '-q', 'origin', 'next')
+                (home / 'events').write_text('')
+                (home / 'prs').write_text(json.dumps(prs))
+                env.update(GITHUB_SHA=git('rev-parse', 'HEAD'), RELEASE_AS=f'99.0.{index}')
+                if action == 'stale':
+                    git('--git-dir=' + str(remote), 'update-ref', ref, base)
+                result = subprocess.run(['bash', '-c', script], cwd=repo, env=env, capture_output=True, text=True)
+                events = (home / 'events').read_text().splitlines()
+                actions = (home / 'actions').read_text().splitlines() if (home / 'actions').exists() else []
+                if action == 'stale':
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn('stale info', result.stderr)
+                    self.assertEqual(events, [])
+                    self.assertEqual(len(actions), 2)
+                    self.assertEqual(git('--git-dir=' + str(remote), 'rev-parse', ref), base)
+                    continue
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(len(events), 1)
+                old, head, ref = events[0].split()
+                self.assertEqual(old, prs[0]['head']['sha'] if prs else '0' * 40)
+                self.assertEqual(git('show', '-s', '--format=%P', head), base)
+                self.assertEqual(git('show', head + ':generated'), action)
+                self.assertNotIn('obsolete', git('ls-tree', '--name-only', head).splitlines())
+                self.assertIn('## previous', git('show', head + ':CHANGELOG.md'))
+                self.assertIn(env['RELEASE_AS'], git('show', head + ':CHANGELOG.md'))
+                self.assertEqual(json.loads(git('show', head + ':.release-please-manifest.json'))['.'], env['RELEASE_AS'])
+                self.assertEqual(len(actions), index)
+                self.assertTrue(actions[-1].startswith('pr ' + action))
+                self.assertIn('release: ' + env['RELEASE_AS'], actions[-1])
+                self.assertIn('autorelease: pending', actions[-1])
+                prs = [dict(number=42, user=dict(login='ankitTelnyx', id=253082483), base=dict(ref=env['BASE_BRANCH'], sha=base),
+                            head=dict(ref=ref[11:], sha=head, repo=dict(full_name=env['REPO'])))]
+
+
 if __name__ == "__main__":
     unittest.main()
