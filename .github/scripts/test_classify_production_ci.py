@@ -293,7 +293,10 @@ class RunningGuard(unittest.TestCase):
 import os, signal, time
 parent = os.getppid()
 signal.signal(signal.SIGTERM, lambda *_: os.kill(parent, signal.SIGTERM))
-print(os.getpid(), flush=True)
+# Only the grandchild announces readiness, after ignoring TERM.
+if os.fork() == 0:
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    print(os.getpgrp(), flush=True)
 time.sleep(15)
 """
         args = [sys.executable, str(MODULE_PATH), "--watch", sys.executable, "-c", child]
@@ -305,16 +308,47 @@ time.sleep(15)
             try:
                 wrapper.terminate()
                 self.assertEqual(wrapper.wait(timeout=8), 143)
-                # EOF proves the child did not outlive the wrapper.
+                # EOF proves the child and grandchild did not outlive the wrapper.
                 self.assertTrue(select.select([stream], [], [], 1)[0], "child survived cleanup")
                 self.assertEqual(stream.read(1), b"")
             finally:
                 if not select.select([stream], [], [], 0)[0]:
-                    os.kill(pid, signal.SIGKILL)
+                    os.killpg(pid, signal.SIGKILL)
 
     def test_guard_shell(self) -> None:
         workflow = (MODULE_PATH.parents[1] / "workflows" / "ci.yml").read_text()
-        self.assertIn("--watch bash -e {0}", workflow)
+        import re
+
+        expected = [
+            ('lint', './scripts/bootstrap'),
+            ('lint', './scripts/lint'),
+            ('test', './scripts/bootstrap'),
+            ('test', './scripts/test'),
+            ('build', './scripts/bootstrap'),
+            ('build', './scripts/build'),
+            ('build', './scripts/test-package-imports'),
+            ('build', 'pnpm --dir packages/mcp-server test:deno-execute'),
+        ]
+        shell = "shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}"
+        token = (
+            "          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && "
+            "github.event.pull_request.head.repo.full_name == github.repository && "
+            "startsWith(github.head_ref, 'release-please--') && github.token || '' }}"
+        )
+        # Scope every assertion to a single job and step, including unnamed installs.
+        jobs = re.split(r"(?m)^  ([\w-]+):$", workflow)
+        for job, command in expected:
+            with self.subTest(job=job, command=command):
+                body = jobs[jobs.index(job) + 1]
+                steps = body.split("\n      - ")[1:]
+                matches = [step for step in steps if any(
+                    line.strip() in (command, "run: " + command) for line in step.splitlines()
+                )]
+                self.assertEqual(len(matches), 1)
+                lines = matches[0].splitlines()
+                self.assertIn(shell, [line.lstrip() for line in lines if not line.startswith("          ")])
+                env = lines.index("        env:")
+                self.assertIn(token, lines[env + 1:])
 
 
 if __name__ == "__main__":
