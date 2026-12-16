@@ -182,5 +182,63 @@ class ReleaseMergeVerifierTests(unittest.TestCase):
         self.assertFalse(verifier.is_verified_release_merge("team-telnyx/telnyx-cli", sha, "main"))
 
 
+class ReleaseHeadTest(unittest.TestCase):
+    def test_classifier_failure_fails_required_checks_before_checkout(self):
+        workflow = (Path(__file__).resolve().parents[1] / "workflows/ci.yml").read_text()
+        jobs = workflow.split("    needs: ")[1:]
+        self.assertEqual(len(jobs), 3)
+        for job in jobs:
+            condition, steps = job.split("    steps:\n", 1)
+            self.assertIn("!cancelled() && (needs.classify-production-ci.result != 'success' ||", condition)
+            self.assertIn("needs.classify-production-ci.outputs.run_full == 'true'", condition)
+            self.assertTrue(steps.startswith("      - name: Require successful CI classification\n        if: ${{ needs.classify-production-ci.result != 'success' }}\n        run: exit 1\n"))
+
+    def test_no_delay_or_queries_for_unrelated_events(self):
+        from unittest.mock import Mock, patch
+
+        repo = {"full_name": "team-telnyx/telnyx-node", "default_branch": "master"}
+        for name, ref, owner in [("push", "release-please--branches--master", repo),
+                                 ("pull_request", "feature", repo),
+                                 ("pull_request", "release-please--branches--master", {"full_name": "fork/sdk"})]:
+            head = {"repo": owner, "sha": "a" * 40, "ref": ref}
+            pr = {"number": 9, "state": "open", "head": head, "base": {"ref": "master", "repo": repo}}
+            get = Mock()
+            with patch.object(module.time, "sleep") as sleep:
+                self.assertFalse(module.superseded_release({"repository": repo, "event_name": name,
+                                                           "number": 9, "pull_request": pr}, get))
+                get.assert_not_called()
+                sleep.assert_not_called()
+
+    def test_only_confirmed_obsolete_heads_stop_before_outputs(self):
+        import json
+        import os
+        import tempfile
+        from unittest.mock import patch
+
+        repo = {"full_name": "team-telnyx/telnyx-node", "default_branch": "master"}
+        head = {"ref": "release-please--branches--master", "repo": repo, "sha": "a" * 40}
+        pr = {"number": 9, "state": "open", "head": head, "base": {"ref": "master", "repo": repo}}
+        newer = dict(pr, head=dict(head, sha="b" * 40))
+        event = {"repository": repo, "number": 9, "pull_request": pr}
+        for responses, stopped in [([newer, newer], True), ([pr], False), ([newer, pr], False),
+                                   ([OSError()], False), ([{}], False), ([newer, {}], False), ([dict(newer, number=10)], False),
+                                   ([dict(newer, state="closed")], False)]:
+            with self.subTest(responses=responses), tempfile.TemporaryDirectory() as tmp:
+                source, output = Path(tmp) / "event", Path(tmp) / "output"
+                source.write_text(json.dumps(event))
+                env = {"GH_TOKEN": "test", "GITHUB_EVENT_NAME": "pull_request", "GITHUB_OUTPUT": str(output)}
+                with patch.dict(os.environ, env, clear=True), patch.object(module.time, "sleep") as sleep, \
+                        patch.object(module.GitHubAPI, "get", side_effect=responses) as get:
+                    result = module.main(["--event-path", str(source)])
+                if stopped:
+                    self.assertNotEqual(result, 0)
+                    self.assertFalse(output.exists())
+                    self.assertEqual(get.call_count, 2)
+                    sleep.assert_any_call(20)
+                else:
+                    self.assertEqual(result, 0)
+                    self.assertIn("run_full=true", output.read_text())
+
+
 if __name__ == "__main__":
     unittest.main()
