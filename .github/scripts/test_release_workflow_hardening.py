@@ -87,6 +87,18 @@ class SingleHeadTests(unittest.TestCase):
         self.assertNotIn('insteadOf', workflow)
         self.assertEqual(workflow.count('git push origin'), 1)
 
+    def test_invalid_pull_pages(self):
+        import subprocess, textwrap
+        workflow = Path('.github/workflows/release-please.yml').read_text()
+        gate = textwrap.dedent(workflow.split('release_prs() {', 1)[1].split('prs=$(release_prs)', 1)[0])
+        script = 'gh() { /bin/cat; }\nREPO=org/sdk BASE_BRANCH=main\nrelease_prs() {' + gate + 'release_prs'
+        for pages in ('', '{}', '[{}]', '[null]', '[] {}', '[{"head":{"ref":"release-please--main"}}]'):
+            with self.subTest(pages=pages):
+                result = subprocess.run(['bash', '-eo', 'pipefail', '-c', script], input=pages,
+                                        capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(subprocess.check_output(['bash', '-ec', script], input='[]', text=True).strip(), '[]')
+
     def test_release_base_ancestry(self):
         import json, os, subprocess, tempfile, textwrap
         workflow = Path('.github/workflows/release-please.yml').read_text()

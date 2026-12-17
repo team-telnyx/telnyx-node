@@ -98,6 +98,11 @@ jobs:
           gh api user | jq -e '.login == "ankitTelnyx" and .id == 253082483' >/dev/null
           release_prs() {
             gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" | jq -cs --arg repo "$REPO" --arg base "$BASE_BRANCH" '
+              def nonempty: type == "string" and length > 0;
+              if length == 0 or any(.[]; type != "array") or
+                 any(.[][]; ((.head.repo.full_name | nonempty) and (.head.ref | nonempty) and
+                             (.base.ref | nonempty)) | not)
+              then error("invalid pull request pages") else . end |
               [ .[][] | select(.head.repo.full_name == $repo and .base.ref == $base) |
                 select(.head.ref | startswith("release-please--")) |
                 if .user.login != "ankitTelnyx" or .user.id != 253082483 then error("untrusted release writer") else . end |
@@ -298,6 +303,11 @@ jobs:
           for _ in 1 2 3; do
             open_prs=$(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" |
               jq -s --arg repo "$REPO" --arg base "$BASE_BRANCH" '
+              def nonempty: type == "string" and length > 0;
+              if length == 0 or any(.[]; type != "array") or
+                 any(.[][]; ((.head.repo.full_name | nonempty) and (.head.ref | nonempty) and
+                             (.base.ref | nonempty)) | not)
+              then error("invalid pull request pages") else . end |
               [ .[][] | select(.head.repo.full_name == $repo and .base.ref == $base) |
                 select(.head.ref | startswith("release-please--")) |
                 if .user.login != "ankitTelnyx" or .user.id != 253082483 then error("untrusted release writer") else . end ] | length')
