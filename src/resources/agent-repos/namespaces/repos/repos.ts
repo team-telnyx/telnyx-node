@@ -1289,7 +1289,8 @@ export interface RepoImportParams {
   branch?: string;
 
   /**
-   * Body param: truncated history depth; full history when absent or zero
+   * Body param: accepted for compatibility; the full history is imported whatever
+   * the value. Truncated (shallow) imports are not supported yet.
    */
   depth?: number;
 
