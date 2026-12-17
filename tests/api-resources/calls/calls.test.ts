@@ -172,7 +172,15 @@ describe('resource calls', () => {
             transcription_provider: 'Deepgram',
             tts_provider: 'telnyx',
             voice: 'Telnyx.Ultra.alloy',
-            voice_settings: { type: 'elevenlabs', api_key_ref: 'my_elevenlabs_api_key' },
+            voice_settings: {
+              type: 'elevenlabs',
+              api_key_ref: 'my_elevenlabs_api_key',
+              background_audio: {
+                type: 'predefined_media',
+                value: 'office',
+                volume: 0.5,
+              },
+            },
           },
         ],
         provider: 'elevenlabs',
@@ -185,7 +193,15 @@ describe('resource calls', () => {
         },
         tts_provider: 'telnyx',
         voice: 'Telnyx.KokoroTTS.af',
-        voice_settings: { type: 'telnyx', voice_speed: 1 },
+        voice_settings: {
+          type: 'elevenlabs',
+          api_key_ref: 'my_elevenlabs_api_key',
+          background_audio: {
+            type: 'predefined_media',
+            value: 'office',
+            volume: 0.5,
+          },
+        },
       },
       custom_headers: [
         { name: 'head_1', value: 'val_1' },

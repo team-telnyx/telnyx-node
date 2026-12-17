@@ -9,6 +9,9 @@ on:
       - '!generated'
       - '!codegen/**'
       - 'codegen/stl/**'
+      # Validate CI development branches on PRs, but keep the trusted control ref.
+      - '!ci/*'
+      - 'ci/readiness-control'
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches-ignore:
@@ -59,9 +62,15 @@ jobs:
           version: '10.30.1'
 
       - name: Bootstrap
+        shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
+        env:
+          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: ./scripts/bootstrap
 
       - name: Check types
+        shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
+        env:
+          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: ./scripts/lint
 
       - name: Validate release gate policy
@@ -95,9 +104,15 @@ jobs:
           version: '10.30.1'
 
       - name: Bootstrap
+        shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
+        env:
+          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: ./scripts/bootstrap
 
       - name: Run complete Jest suite
+        shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
+        env:
+          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: ./scripts/test
 
   build:
@@ -108,6 +123,7 @@ jobs:
     if: ${{ !cancelled() && (needs.classify-production-ci.result != 'success' || needs.classify-production-ci.outputs.run_full == 'true') }}
     permissions:
       contents: read
+      pull-requests: read
       id-token: write
     steps:
       - name: Require successful CI classification
@@ -131,15 +147,26 @@ jobs:
           version: '10.30.1'
 
       - name: Bootstrap
+        shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
+        env:
+          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: ./scripts/bootstrap
 
       - name: Check build
+        shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
+        env:
+          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: ./scripts/build
 
       - name: Check package imports without optional dependencies
+        shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
+        env:
+          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: ./scripts/test-package-imports
 
       - name: Check MCP Deno execute
+        shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
         env:
           MCP_SERVER_PATH: ${{ github.workspace }}/packages/mcp-server/dist/index.js
+          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: pnpm --dir packages/mcp-server test:deno-execute

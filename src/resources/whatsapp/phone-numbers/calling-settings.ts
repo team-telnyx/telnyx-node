@@ -10,7 +10,7 @@ import { path } from '../../../internal/utils/path';
  */
 export class CallingSettings extends APIResource {
   /**
-   * Returns the WhatsApp calling configuration for the specified phone number.
+   * Retrieve the WhatsApp calling settings for a phone number.
    *
    * @example
    * ```ts
@@ -25,7 +25,8 @@ export class CallingSettings extends APIResource {
   }
 
   /**
-   * Enables or disables WhatsApp calling for the specified phone number.
+   * Enable or disable WhatsApp calling for a phone number and manage its calling
+   * configuration.
    *
    * @example
    * ```ts

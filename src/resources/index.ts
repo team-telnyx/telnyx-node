@@ -63,6 +63,12 @@ export {
   type AgentGatewaysDefaultFlatPagination,
 } from './agent-gateways/agent-gateways';
 export {
+  AgentRepos,
+  type Envelope,
+  type AgentRepoRetrieveEventsResponse,
+  type AgentRepoRetrieveEventsParams,
+} from './agent-repos/agent-repos';
+export {
   AlphanumericSenderIDs,
   type AlphanumericSenderID,
   type MessagingPaginationMeta0b38e7044b,
@@ -765,6 +771,13 @@ export {
   type MediaUpdateParams,
 } from './media';
 export { MeetingBot } from './meeting-bot/meeting-bot';
+export {
+  MeetingBotLoginGroups,
+  type MeetingBotLoginGroup,
+  type MeetingBotLoginGroupResponse,
+  type MeetingBotLoginGroupListResponse,
+  type MeetingBotLoginGroupCreateParams,
+} from './meeting-bot-login-groups/meeting-bot-login-groups';
 export {
   MeetingSessions,
   type MeetingSession,

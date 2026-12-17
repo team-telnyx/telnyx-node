@@ -78,5 +78,205 @@ class ReleaseWorkflowHardeningTests(unittest.TestCase):
         )
 
 
+
+class SingleHeadTests(unittest.TestCase):
+    def test_only_local_planning(self):
+        workflow = Path('.github/workflows/release-please.yml').read_text()
+        self.assertTrue('manifest.buildPullRequests()' in workflow)
+        self.assertNotIn('createPullRequests(', workflow)
+        self.assertNotIn('insteadOf', workflow)
+        self.assertEqual(workflow.count('git push origin'), 1)
+
+    def test_create_refresh_stale(self):
+        """Set RP_MODULES to the absolute node_modules from install_release_please.sh."""
+        import os
+        import json
+        import shutil
+        import subprocess
+        import tempfile
+        import textwrap
+
+        workflow = Path('.github/workflows/release-please.yml').read_text()
+        script = textwrap.dedent(workflow.split('id: release-pr', 1)[1].split('run: |\n', 1)[1].split('\n      - ', 1)[0])
+        if not os.getenv('RP_MODULES'):
+            self.skipTest('set RP_MODULES to replay the pinned library offline')
+        self.assertTrue('manifest.buildPullRequests()' in script)
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d)
+            repo = home / 'work'
+            repo.mkdir()
+            remote = home / 'bare'
+            env = dict(PATH=d + os.pathsep + os.environ['PATH'], HOME=d, GIT_ALLOW_PROTOCOL='file',
+                       NODE_PATH=os.environ['RP_MODULES'], NODE_OPTIONS=f'--require={home}/offline.cjs',
+                       BASE_BRANCH='master', REPO='team-telnyx/telnyx-node', GH_TOKEN='offline')
+
+            def git(*args):
+                return subprocess.check_output(['git', *args], cwd=repo, env=env, text=True).strip()
+
+            git('init', '-q', '--bare', str(remote))
+            git('init', '-q', '-b', 'next')
+            git('config', 'user.name', 'test')
+            git('config', 'user.email', 'test@example.org')
+            git('remote', 'add', 'origin', str(remote))
+            for path in ['release-please-config.json', '.release-please-manifest.json', 'README.md',
+                         'package.json', 'src/version.ts', 'pnpm-lock.yaml']:
+                (repo / path).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, repo / path)
+            shutil.copytree('.github/scripts', repo / '.github/scripts')
+            (repo / 'CHANGELOG.md').write_text('# Changelog\n\n## previous\n')
+            (repo / 'obsolete').touch()
+            git('add', '.')
+            git('commit', '-qm', 'chore: base')
+            base = git('rev-parse', 'HEAD')
+            git('push', '-q', 'origin', 'HEAD:refs/heads/master')
+            (home / 'offline.cjs').write_text("""
+global.Date = class extends Date {
+  constructor(...args) { super(...(args.length ? args : [process.env.TEST_CLOCK])); }
+};
+require('net').Socket.prototype.connect = () => {throw Error('offline')};
+require('release-please').GitHub.create = async options => ({
+  repository: {...options, defaultBranch: process.env.BASE_BRANCH},
+  async *releaseIterator() {}, async *pullRequestIterator() {}
+});
+""")
+            for name, body in {'pnpm': 'exit 0', 'gh': """
+case "$1 $2" in
+ 'api user') printf '%s' '{"login":"ankitTelnyx","id":253082483}' ;;
+ 'api --paginate') cat "$HOME/prs" ;;
+ 'auth setup-git') exit 0 ;;
+ 'pr create'|'pr edit')
+   args="$*"
+   while [ "$1" != --body-file ]; do shift; done
+   cp "$2" "$HOME/body" || exit 98
+   if [ -f "$HOME/interrupt" ]; then exit 75; fi
+   printf '%s\\n' "$args" >> "$HOME/actions" ;;
+ *) exit 99 ;;
+esac
+""", 'hook': """
+set -e
+read -r old new branch
+printf '%s %s %s\\n' "$old" "$new" "$branch" >> "$HOME/events"
+if [ -f "$HOME/race" ]; then
+  case $(cat "$HOME/race") in
+    next) git update-ref refs/heads/next "$new^" ;;
+    release) git update-ref "$branch" "$new^" ;;
+    *) git update-ref "refs/heads/$(cat "$HOME/race")" "$new" ;;
+  esac
+fi
+"""}.items():
+                path = remote / 'hooks/post-receive' if name == 'hook' else home / name
+                path.write_text('#!/bin/sh\n' + body + '\n')
+                path.chmod(0o755)
+            prs = []
+            for index, action in enumerate(['create', 'edit', 'stale'], 1):
+                git('checkout', '-qf', 'next')
+                (repo / 'obsolete').unlink(missing_ok=True)
+                (repo / 'generated').write_text(action)
+                git('add', '-A')
+                env.update(GIT_COMMITTER_DATE='2024-02-29T23:30:00-05:00', TEST_CLOCK='2030-01-01T23:59:59Z')
+                git('commit', '-qm', 'feat: promote from staging ' + action)
+                del env['GIT_COMMITTER_DATE']
+                git('push', '-q', 'origin', 'next')
+                (home / 'events').write_text('')
+                noise = [dict(head=dict(ref='release-please--fork', repo=dict(full_name='fork/sdk')),
+                              base=dict(ref=env['BASE_BRANCH'])),
+                         dict(head=dict(ref='release-please--other', repo=dict(full_name=env['REPO'])),
+                              base=dict(ref='other'))]
+                (home / 'prs').write_text(json.dumps(noise + prs))
+                env.update(GITHUB_SHA=git('rev-parse', 'HEAD'), RELEASE_AS=f'99.0.{index}')
+                if action == 'stale':
+                    git('--git-dir=' + str(remote), 'update-ref', ref, base)
+                def replay() -> subprocess.CompletedProcess[str]:
+                    git('checkout', '-qf', 'next')
+                    return subprocess.run(['bash', '-c', script], cwd=repo, env=env, capture_output=True, text=True)
+
+                if action == 'create':
+                    bad = dict(noise[1], base=noise[0]['base'], user=dict(login='ankitTelnyx', id=1))
+                    (home / 'prs').write_text(json.dumps([bad]))
+                    denied = replay()
+                    self.assertNotEqual(denied.returncode, 0)
+                    self.assertIn('untrusted release writer', denied.stderr)
+                    self.assertFalse((home / 'events').read_text())
+                    (home / 'prs').write_text(json.dumps(noise))
+                    for target in ('next', env['BASE_BRANCH'], 'release'):
+                        (home / 'race').write_text(target)
+                        failed = replay()
+                        self.assertNotEqual(failed.returncode, 0, target)
+                        self.assertFalse((home / 'actions').exists())
+                        self.assertTrue((home / 'events').read_text(), failed.stderr)
+                        _, pushed, branch = (home / 'events').read_text().split()
+                        bare = '--git-dir=' + str(remote)
+                        git(bare, 'update-ref', '-d', branch)
+                        git(bare, 'update-ref', 'refs/heads/next', env['GITHUB_SHA'])
+                        git(bare, 'update-ref', 'refs/heads/' + env['BASE_BRANCH'], base)
+                        (home / 'events').write_text('')
+                    (home / 'race').unlink()
+                    # Same tree and parent but not the expected commit: never adopt it.
+                    impostor = git('commit-tree', pushed + '^{tree}', '-p', base, '-m', 'foreign')
+                    git('push', '-q', 'origin', impostor + ':' + branch)
+                    (home / 'events').write_text('')
+                    self.assertNotEqual(replay().returncode, 0)
+                    self.assertEqual(git(bare, 'rev-parse', branch), impostor)
+                    self.assertFalse((home / 'actions').exists())
+                    git(bare, 'update-ref', '-d', branch)
+                if action == 'edit':
+                    # Push succeeds, but the edit fails before changing PR metadata.
+                    (home / 'interrupt').touch()
+                    self.assertEqual(replay().returncode, 75)
+                    (home / 'interrupt').unlink()
+                    expected_body = (home / 'body').read_bytes()
+                    (home / 'body').unlink()
+                    prs[0]['head']['sha'] = git(bare, 'rev-parse', ref)
+                    (home / 'prs').write_text(json.dumps(noise + prs))
+                    env['TEST_CLOCK'] = '2030-01-02T00:00:01Z'
+                result = replay()
+                events = (home / 'events').read_text().splitlines()
+                actions = (home / 'actions').read_text().splitlines() if (home / 'actions').exists() else []
+                if action == 'stale':
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn('stale info', result.stderr)
+                    self.assertEqual(events, [])
+                    self.assertEqual(len(actions), 2)
+                    self.assertEqual(git('--git-dir=' + str(remote), 'rev-parse', ref), base)
+                    continue
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(len(events), 1)
+                old, head, ref = events[0].split()
+                self.assertEqual(old, previous_head if prs else '0' * 40)
+                previous_head = head
+                self.assertEqual(git('show', '-s', '--format=%P', head), base)
+                self.assertEqual(git('show', head + ':generated'), action)
+                self.assertNotIn('obsolete', git('ls-tree', '--name-only', head).splitlines())
+                self.assertIn('## previous', git('show', head + ':CHANGELOG.md'))
+                self.assertIn(env['RELEASE_AS'], git('show', head + ':CHANGELOG.md'))
+                self.assertEqual(json.loads(git('show', head + ':.release-please-manifest.json'))['.'], env['RELEASE_AS'])
+                self.assertEqual(len(actions), index)
+                self.assertTrue(actions[-1].startswith('pr ' + action))
+                self.assertIn('release: ' + env['RELEASE_AS'], actions[-1])
+                self.assertIn('autorelease: pending', actions[-1])
+                if action == 'edit':
+                    self.assertEqual(head, prs[0]['head']['sha'])
+                    self.assertTrue(actions[-1].startswith('pr edit 42 '))
+                    self.assertIn('--add-label autorelease: pending', actions[-1])
+                    self.assertTrue(expected_body)
+                    self.assertEqual((home / 'body').read_bytes(), expected_body)
+                prs = [dict(number=42, user=dict(login='ankitTelnyx', id=253082483), base=dict(ref=env['BASE_BRANCH'], sha=base),
+                            head=dict(ref=ref[11:], sha=head, repo=dict(full_name=env['REPO'])))]
+                if action == 'create':
+                    # Simulate interruption between push and create across UTC midnight.
+                    (home / 'actions').unlink()
+                    (home / 'events').write_text('')
+                    env['TEST_CLOCK'] = '2030-01-02T00:00:01Z'
+                    (home / 'prs').write_text(json.dumps(noise))
+                    retried = replay()
+                    self.assertEqual(retried.returncode, 0, retried.stderr)
+                    self.assertFalse((home / 'events').read_text())
+                    self.assertIn('(2024-03-01)', git('show', head + ':CHANGELOG.md'))
+                    self.assertEqual((home / 'actions').read_text().splitlines()[0].split("--body-file")[0],
+                                     actions[0].split("--body-file")[0])
+                    self.assertEqual(len((home / 'actions').read_text().splitlines()), 1)
+
+
+
 if __name__ == "__main__":
     unittest.main()

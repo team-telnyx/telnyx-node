@@ -1347,6 +1347,12 @@ import {
   AgentGatewaysDefaultFlatPagination,
 } from './resources/agent-gateways/agent-gateways';
 import {
+  AgentRepoRetrieveEventsParams,
+  AgentRepoRetrieveEventsResponse,
+  AgentRepos,
+  Envelope,
+} from './resources/agent-repos/agent-repos';
+import {
   AI,
   AIRetrieveConversationHistoriesParams,
   AIRetrieveConversationHistoriesResponse,
@@ -1621,6 +1627,13 @@ import {
   ManagedAccountUpdateResponse,
   ManagedAccounts,
 } from './resources/managed-accounts/managed-accounts';
+import {
+  MeetingBotLoginGroup,
+  MeetingBotLoginGroupCreateParams,
+  MeetingBotLoginGroupListResponse,
+  MeetingBotLoginGroupResponse,
+  MeetingBotLoginGroups,
+} from './resources/meeting-bot-login-groups/meeting-bot-login-groups';
 import { MeetingBot } from './resources/meeting-bot/meeting-bot';
 import {
   MeetingSession,
@@ -3514,6 +3527,14 @@ export class Telnyx {
    * Detect the Telnyx text-to-speech watermark in audio.
    */
   audioWatermarkDetections: API.AudioWatermarkDetections = new API.AudioWatermarkDetections(this);
+  /**
+   * Push and import events, and their signed webhook delivery.
+   */
+  agentRepos: API.AgentRepos = new API.AgentRepos(this);
+  /**
+   * Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as.
+   */
+  meetingBotLoginGroups: API.MeetingBotLoginGroups = new API.MeetingBotLoginGroups(this);
 }
 
 Telnyx.BrowserSessions = BrowserSessions;
@@ -3721,6 +3742,8 @@ Telnyx.DNSServers = DNSServers;
 Telnyx.Iam = Iam;
 Telnyx.SttIntegrations = SttIntegrations;
 Telnyx.AudioWatermarkDetections = AudioWatermarkDetections;
+Telnyx.AgentRepos = AgentRepos;
+Telnyx.MeetingBotLoginGroups = MeetingBotLoginGroups;
 
 export declare namespace Telnyx {
   export type RequestOptions = Opts.RequestOptions;
@@ -5975,6 +5998,21 @@ export declare namespace Telnyx {
     AudioWatermarkDetections as AudioWatermarkDetections,
     type AudioWatermarkDetectionCreateResponse as AudioWatermarkDetectionCreateResponse,
     type AudioWatermarkDetectionCreateParams as AudioWatermarkDetectionCreateParams,
+  };
+
+  export {
+    AgentRepos as AgentRepos,
+    type Envelope as Envelope,
+    type AgentRepoRetrieveEventsResponse as AgentRepoRetrieveEventsResponse,
+    type AgentRepoRetrieveEventsParams as AgentRepoRetrieveEventsParams,
+  };
+
+  export {
+    MeetingBotLoginGroups as MeetingBotLoginGroups,
+    type MeetingBotLoginGroup as MeetingBotLoginGroup,
+    type MeetingBotLoginGroupResponse as MeetingBotLoginGroupResponse,
+    type MeetingBotLoginGroupListResponse as MeetingBotLoginGroupListResponse,
+    type MeetingBotLoginGroupCreateParams as MeetingBotLoginGroupCreateParams,
   };
 
   export type APIError = API.APIError;

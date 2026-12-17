@@ -25,6 +25,7 @@ import {
   DeletedAssistant,
   DeletedAssistantsDefaultFlatPagination,
   DeletedListParams,
+  InferenceEmbeddingMeta,
 } from './deleted';
 import * as InstructionsAPI from './instructions';
 import { InstructionEnhanceParams, InstructionEnhanceResponse, Instructions } from './instructions';
@@ -5362,14 +5363,20 @@ export interface AssistantCreateParams {
 
   /**
    * Body param: IDs of shared tools to attach to the assistant. New integrations
-   * should prefer `tool_ids` over inline `tools`.
+   * should prefer `tool_ids` over inline `tools`. Single-instance tool types are
+   * counted across inline `tools` and `tool_ids` combined, so attaching a shared
+   * tool of such a type when an instance already exists returns HTTP 400 with error
+   * code 10015.
    */
   tool_ids?: Array<string>;
 
   /**
    * Body param: Deprecated for new integrations. Inline tool definitions available
    * to the assistant. Prefer `tool_ids` to attach shared tools created with the AI
-   * Tools endpoints.
+   * Tools endpoints. Each tool type except `function`, `webhook`, and
+   * `client_side_tool` allows at most one instance per assistant, counted across
+   * inline `tools` and shared `tool_ids` combined — sending a duplicate of such a
+   * type returns HTTP 400 with error code 10015.
    */
   tools?: Array<AssistantTool>;
 
@@ -5972,6 +5979,7 @@ export declare namespace Assistants {
   export {
     Deleted as Deleted,
     type DeletedAssistant as DeletedAssistant,
+    type InferenceEmbeddingMeta as InferenceEmbeddingMeta,
     type DeletedAssistantsDefaultFlatPagination as DeletedAssistantsDefaultFlatPagination,
     type DeletedListParams as DeletedListParams,
   };

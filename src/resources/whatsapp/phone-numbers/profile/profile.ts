@@ -14,7 +14,7 @@ export class Profile extends APIResource {
   photo: PhotoAPI.Photo = new PhotoAPI.Photo(this._client);
 
   /**
-   * Returns the business profile displayed for the specified WhatsApp phone number.
+   * Retrieve the WhatsApp business profile associated with a phone number.
    *
    * @example
    * ```ts
@@ -29,8 +29,7 @@ export class Profile extends APIResource {
   }
 
   /**
-   * Updates the supplied business-profile fields for the specified WhatsApp phone
-   * number.
+   * Update the WhatsApp business profile associated with a phone number.
    *
    * @example
    * ```ts

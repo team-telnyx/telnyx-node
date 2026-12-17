@@ -10,8 +10,8 @@ import { path } from '../../../internal/utils/path';
  */
 export class ConversationalComponents extends APIResource {
   /**
-   * Returns the conversational components configured for the specified WhatsApp
-   * phone number.
+   * Retrieve the conversational components configuration for a WhatsApp phone
+   * number.
    *
    * @example
    * ```ts
@@ -26,8 +26,8 @@ export class ConversationalComponents extends APIResource {
   }
 
   /**
-   * Updates the conversational components configured for the specified WhatsApp
-   * phone number.
+   * Update the conversational components configuration, such as welcome messages and
+   * commands, for a WhatsApp phone number.
    *
    * @example
    * ```ts

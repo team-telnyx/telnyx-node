@@ -843,6 +843,7 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/ai/assistants/deleted.ts">DeletedAssistant</a></code>
+- <code><a href="./src/resources/ai/assistants/deleted.ts">InferenceEmbeddingMeta</a></code>
 
 Methods:
 
@@ -1102,6 +1103,7 @@ Types:
 
 - <code><a href="./src/resources/ai/missions/missions.ts">EventsListResponse</a></code>
 - <code><a href="./src/resources/ai/missions/missions.ts">ExecutionMode</a></code>
+- <code><a href="./src/resources/ai/missions/missions.ts">InferenceMissionsMeta</a></code>
 - <code><a href="./src/resources/ai/missions/missions.ts">MissionData</a></code>
 - <code><a href="./src/resources/ai/missions/missions.ts">MissionResponse</a></code>
 - <code><a href="./src/resources/ai/missions/missions.ts">MissionCloneMissionResponse</a></code>
@@ -1785,6 +1787,7 @@ Types:
 - <code><a href="./src/resources/calls/actions.ts">AwsVoiceSettings</a></code>
 - <code><a href="./src/resources/calls/actions.ts">CallControlCommandResult</a></code>
 - <code><a href="./src/resources/calls/actions.ts">CallControlCommandResultWithConversationID</a></code>
+- <code><a href="./src/resources/calls/actions.ts">ConversationRelayBackgroundAudio</a></code>
 - <code><a href="./src/resources/calls/actions.ts">ConversationRelayInterruptible</a></code>
 - <code><a href="./src/resources/calls/actions.ts">ConversationRelayTranscriptionEngineConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">DeepgramEnglishTranscriptionLanguage</a></code>
@@ -3263,9 +3266,12 @@ Types:
 
 - <code><a href="./src/resources/phone-numbers/actions.ts">EmergencySettings</a></code>
 - <code><a href="./src/resources/phone-numbers/actions.ts">NumbersPhoneNumberWithVoiceSettings</a></code>
+- <code><a href="./src/resources/phone-numbers/actions.ts">PhoneNumberWithEmbeddedVoiceSettings</a></code>
 - <code><a href="./src/resources/phone-numbers/actions.ts">PhoneNumberWithVoiceSettings</a></code>
 - <code><a href="./src/resources/phone-numbers/actions.ts">ActionChangeBundleStatusResponse</a></code>
 - <code><a href="./src/resources/phone-numbers/actions.ts">ActionEnableEmergencyResponse</a></code>
+- <code><a href="./src/resources/phone-numbers/actions.ts">ActionUpdateDisablePidfloMimeResponse</a></code>
+- <code><a href="./src/resources/phone-numbers/actions.ts">ActionUpdateEnablePidfloMimeResponse</a></code>
 - <code><a href="./src/resources/phone-numbers/actions.ts">ActionVerifyOwnershipResponse</a></code>
 
 Methods:
@@ -3273,6 +3279,8 @@ Methods:
 - <code title="post /phone_numbers/actions/verify_ownership">client.phoneNumbers.actions.<a href="./src/resources/phone-numbers/actions.ts">verifyOwnership</a>({ ...params }) -> ActionVerifyOwnershipResponse</code>
 - <code title="patch /phone_numbers/{id}/actions/bundle_status_change">client.phoneNumbers.actions.<a href="./src/resources/phone-numbers/actions.ts">changeBundleStatus</a>(id, { ...params }) -> ActionChangeBundleStatusResponse</code>
 - <code title="post /phone_numbers/{id}/actions/enable_emergency">client.phoneNumbers.actions.<a href="./src/resources/phone-numbers/actions.ts">enableEmergency</a>(id, { ...params }) -> ActionEnableEmergencyResponse</code>
+- <code title="patch /phone_numbers/{id}/actions/disable_pidflo_mime">client.phoneNumbers.actions.<a href="./src/resources/phone-numbers/actions.ts">updateDisablePidfloMime</a>(id) -> ActionUpdateDisablePidfloMimeResponse</code>
+- <code title="patch /phone_numbers/{id}/actions/enable_pidflo_mime">client.phoneNumbers.actions.<a href="./src/resources/phone-numbers/actions.ts">updateEnablePidfloMime</a>(id) -> ActionUpdateEnablePidfloMimeResponse</code>
 
 ## CsvDownloads
 
@@ -5275,13 +5283,9 @@ Methods:
 
 ### PhoneNumbers
 
-Types:
-
-- <code><a href="./src/resources/whatsapp/business-accounts/phone-numbers.ts">PhoneNumberListResponse</a></code>
-
 Methods:
 
-- <code title="get /whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp.businessAccounts.phoneNumbers.<a href="./src/resources/whatsapp/business-accounts/phone-numbers.ts">list</a>(id, { ...params }) -> PhoneNumberListResponsesDefaultFlatPagination</code>
+- <code title="get /whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp.businessAccounts.phoneNumbers.<a href="./src/resources/whatsapp/business-accounts/phone-numbers.ts">list</a>(id, { ...params }) -> WhatsappPhoneResponsesDefaultFlatPagination</code>
 - <code title="post /whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp.businessAccounts.phoneNumbers.<a href="./src/resources/whatsapp/business-accounts/phone-numbers.ts">initializeVerification</a>(id, { ...params }) -> void</code>
 
 ### Settings
@@ -6816,6 +6820,20 @@ Methods:
 - <code title="get /agent_gateways/{instance_id}/teams/{team_id}/tool_permissions">client.agentGateways.teams.toolPermissions.<a href="./src/resources/agent-gateways/teams/tool-permissions.ts">list</a>(teamID, { ...params }) -> AgentGatewayToolPermissionsResponse</code>
 - <code title="put /agent_gateways/{instance_id}/teams/{team_id}/tool_permissions">client.agentGateways.teams.toolPermissions.<a href="./src/resources/agent-gateways/teams/tool-permissions.ts">create</a>(teamID, { ...params }) -> AgentGatewayToolPermissionsResponse</code>
 
+## CaCertificates
+
+Types:
+
+- <code><a href="./src/resources/agent-gateways/ca-certificates.ts">AgentGatewayCaCertificate</a></code>
+- <code><a href="./src/resources/agent-gateways/ca-certificates.ts">AgentGatewayCaCertificateResponse</a></code>
+
+Methods:
+
+- <code title="get /agent_gateways/{instance_id}/ca_certificates">client.agentGateways.caCertificates.<a href="./src/resources/agent-gateways/ca-certificates.ts">list</a>(instanceID, { ...params }) -> AgentGatewayCaCertificatesDefaultFlatPagination</code>
+- <code title="post /agent_gateways/{instance_id}/ca_certificates">client.agentGateways.caCertificates.<a href="./src/resources/agent-gateways/ca-certificates.ts">create</a>(instanceID, { ...params }) -> AgentGatewayCaCertificateResponse</code>
+- <code title="delete /agent_gateways/{instance_id}/ca_certificates/{certificate_id}">client.agentGateways.caCertificates.<a href="./src/resources/agent-gateways/ca-certificates.ts">delete</a>(certificateID, { ...params }) -> AgentGatewayCaCertificateResponse</code>
+- <code title="get /agent_gateways/{instance_id}/ca_certificates/{certificate_id}">client.agentGateways.caCertificates.<a href="./src/resources/agent-gateways/ca-certificates.ts">retrieve</a>(certificateID, { ...params }) -> AgentGatewayCaCertificateResponse</code>
+
 # CalendarConnections
 
 Types:
@@ -7122,3 +7140,168 @@ Types:
 Methods:
 
 - <code title="post /audio_watermark_detections">client.audioWatermarkDetections.<a href="./src/resources/audio-watermark-detections.ts">create</a>({ ...params }) -> AudioWatermarkDetectionCreateResponse</code>
+
+# AgentRepos
+
+Types:
+
+- <code><a href="./src/resources/agent-repos/agent-repos.ts">Envelope</a></code>
+- <code><a href="./src/resources/agent-repos/agent-repos.ts">AgentRepoRetrieveEventsResponse</a></code>
+
+Methods:
+
+- <code title="get /agent_repos/events">client.agentRepos.<a href="./src/resources/agent-repos/agent-repos.ts">retrieveEvents</a>({ ...params }) -> AgentRepoRetrieveEventsResponse</code>
+
+## Maintenance
+
+Types:
+
+- <code><a href="./src/resources/agent-repos/maintenance.ts">MaintenanceSweepResponse</a></code>
+
+Methods:
+
+- <code title="post /agent_repos/maintenance/sweep">client.agentRepos.maintenance.<a href="./src/resources/agent-repos/maintenance.ts">sweep</a>() -> MaintenanceSweepResponse</code>
+
+## Namespaces
+
+Types:
+
+- <code><a href="./src/resources/agent-repos/namespaces/namespaces.ts">NamespaceCreateResponse</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/namespaces.ts">NamespaceRetrieveResponse</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/namespaces.ts">NamespaceListResponse</a></code>
+
+Methods:
+
+- <code title="get /agent_repos/namespaces">client.agentRepos.namespaces.<a href="./src/resources/agent-repos/namespaces/namespaces.ts">list</a>({ ...params }) -> NamespaceListResponse</code>
+- <code title="post /agent_repos/namespaces">client.agentRepos.namespaces.<a href="./src/resources/agent-repos/namespaces/namespaces.ts">create</a>({ ...params }) -> NamespaceCreateResponse</code>
+- <code title="delete /agent_repos/namespaces/{namespace}">client.agentRepos.namespaces.<a href="./src/resources/agent-repos/namespaces/namespaces.ts">delete</a>(namespace) -> void</code>
+- <code title="get /agent_repos/namespaces/{namespace}">client.agentRepos.namespaces.<a href="./src/resources/agent-repos/namespaces/namespaces.ts">retrieve</a>(namespace) -> NamespaceRetrieveResponse</code>
+
+### Repos
+
+Types:
+
+- <code><a href="./src/resources/agent-repos/namespaces/repos/repos.ts">RepoCreateResponse</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/repos/repos.ts">RepoRetrieveResponse</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/repos/repos.ts">RepoUpdateResponse</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/repos/repos.ts">RepoListResponse</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/repos/repos.ts">RepoDeleteResponse</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/repos/repos.ts">RepoCommitsResponse</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/repos/repos.ts">RepoCompactResponse</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/repos/repos.ts">RepoForkResponse</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/repos/repos.ts">RepoImportResponse</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/repos/repos.ts">RepoRetrieveGetResponse</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/repos/repos.ts">RepoRetrieveGet3Response</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/repos/repos.ts">RepoRetrieveLogResponse</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/repos/repos.ts">RepoRetrieveRefsResponse</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/repos/repos.ts">RepoRetrieveTokensResponse</a></code>
+
+Methods:
+
+- <code title="get /agent_repos/namespaces/{namespace}/repos">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">list</a>(namespace, { ...params }) -> RepoListResponse</code>
+- <code title="post /agent_repos/namespaces/{namespace}/repos">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">create</a>(namespace, { ...params }) -> RepoCreateResponse</code>
+- <code title="delete /agent_repos/namespaces/{namespace}/repos/{name}">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">delete</a>(name, { ...params }) -> RepoDeleteResponse</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">retrieve</a>(name, { ...params }) -> RepoRetrieveResponse</code>
+- <code title="patch /agent_repos/namespaces/{namespace}/repos/{name}">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">update</a>(name, { ...params }) -> RepoUpdateResponse</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/blob/{hash}">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">retrieveBlob</a>(hash, { ...params }) -> Response</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/commit/{hash}">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">retrieveGet</a>(hash, { ...params }) -> RepoRetrieveGetResponse</code>
+- <code title="post /agent_repos/namespaces/{namespace}/repos/{name}/commits">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">commits</a>(name, { ...params }) -> RepoCommitsResponse</code>
+- <code title="post /agent_repos/namespaces/{namespace}/repos/{name}/compact">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">compact</a>(name, { ...params }) -> RepoCompactResponse</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/file">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">retrieveFile</a>(name, { ...params }) -> Response</code>
+- <code title="post /agent_repos/namespaces/{namespace}/repos/{name}/fork">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">fork</a>(name, { ...params }) -> RepoForkResponse</code>
+- <code title="post /agent_repos/namespaces/{namespace}/repos/{name}/import">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">import</a>(name, { ...params }) -> RepoImportResponse</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/log">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">retrieveLog</a>(name, { ...params }) -> RepoRetrieveLogResponse</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/raw/{ref}/{path}">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">retrieveRaw</a>(name, { ...params }) -> Response</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/refs">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">retrieveRefs</a>(name, { ...params }) -> RepoRetrieveRefsResponse</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/tokens">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">retrieveTokens</a>(name, { ...params }) -> RepoRetrieveTokensResponse</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/tree/{hash}">client.agentRepos.namespaces.repos.<a href="./src/resources/agent-repos/namespaces/repos/repos.ts">retrieveGet3</a>(hash, { ...params }) -> RepoRetrieveGet3Response</code>
+
+#### Branches
+
+Types:
+
+- <code><a href="./src/resources/agent-repos/namespaces/repos/branches.ts">BranchCreateResponse</a></code>
+
+Methods:
+
+- <code title="post /agent_repos/namespaces/{namespace}/repos/{name}/branches">client.agentRepos.namespaces.repos.branches.<a href="./src/resources/agent-repos/namespaces/repos/branches.ts">create</a>(name, { ...params }) -> BranchCreateResponse</code>
+- <code title="delete /agent_repos/namespaces/{namespace}/repos/{name}/branches/{branch}">client.agentRepos.namespaces.repos.branches.<a href="./src/resources/agent-repos/namespaces/repos/branches.ts">delete</a>(branch, { ...params }) -> void</code>
+
+### Tokens
+
+Types:
+
+- <code><a href="./src/resources/agent-repos/namespaces/tokens.ts">TokenCreateResponse</a></code>
+- <code><a href="./src/resources/agent-repos/namespaces/tokens.ts">TokenDeleteResponse</a></code>
+
+Methods:
+
+- <code title="post /agent_repos/namespaces/{namespace}/tokens">client.agentRepos.namespaces.tokens.<a href="./src/resources/agent-repos/namespaces/tokens.ts">create</a>(namespace, { ...params }) -> TokenCreateResponse</code>
+- <code title="delete /agent_repos/namespaces/{namespace}/tokens/{id}">client.agentRepos.namespaces.tokens.<a href="./src/resources/agent-repos/namespaces/tokens.ts">delete</a>(id, { ...params }) -> TokenDeleteResponse</code>
+
+## Storage
+
+Types:
+
+- <code><a href="./src/resources/agent-repos/storage.ts">StorageCreateResponse</a></code>
+- <code><a href="./src/resources/agent-repos/storage.ts">StorageListResponse</a></code>
+
+Methods:
+
+- <code title="delete /agent_repos/storage">client.agentRepos.storage.<a href="./src/resources/agent-repos/storage.ts">deleteAll</a>() -> void</code>
+- <code title="get /agent_repos/storage">client.agentRepos.storage.<a href="./src/resources/agent-repos/storage.ts">list</a>() -> StorageListResponse</code>
+- <code title="put /agent_repos/storage">client.agentRepos.storage.<a href="./src/resources/agent-repos/storage.ts">create</a>({ ...params }) -> StorageCreateResponse</code>
+
+## Usage
+
+Types:
+
+- <code><a href="./src/resources/agent-repos/usage.ts">UsageListResponse</a></code>
+- <code><a href="./src/resources/agent-repos/usage.ts">UsageRetrieveOperationsResponse</a></code>
+
+Methods:
+
+- <code title="get /agent_repos/usage">client.agentRepos.usage.<a href="./src/resources/agent-repos/usage.ts">list</a>() -> UsageListResponse</code>
+- <code title="get /agent_repos/usage/operations">client.agentRepos.usage.<a href="./src/resources/agent-repos/usage.ts">retrieveOperations</a>({ ...params }) -> UsageRetrieveOperationsResponse</code>
+
+## Webhook
+
+Types:
+
+- <code><a href="./src/resources/agent-repos/webhook.ts">WebhookCreateResponse</a></code>
+- <code><a href="./src/resources/agent-repos/webhook.ts">WebhookListResponse</a></code>
+- <code><a href="./src/resources/agent-repos/webhook.ts">WebhookDeliverResponse</a></code>
+
+Methods:
+
+- <code title="delete /agent_repos/webhook">client.agentRepos.webhook.<a href="./src/resources/agent-repos/webhook.ts">deleteAll</a>() -> void</code>
+- <code title="get /agent_repos/webhook">client.agentRepos.webhook.<a href="./src/resources/agent-repos/webhook.ts">list</a>() -> WebhookListResponse</code>
+- <code title="put /agent_repos/webhook">client.agentRepos.webhook.<a href="./src/resources/agent-repos/webhook.ts">create</a>({ ...params }) -> WebhookCreateResponse</code>
+- <code title="post /agent_repos/webhook/deliver">client.agentRepos.webhook.<a href="./src/resources/agent-repos/webhook.ts">deliver</a>() -> WebhookDeliverResponse</code>
+
+# MeetingBotLoginGroups
+
+Types:
+
+- <code><a href="./src/resources/meeting-bot-login-groups/meeting-bot-login-groups.ts">MeetingBotLoginGroup</a></code>
+- <code><a href="./src/resources/meeting-bot-login-groups/meeting-bot-login-groups.ts">MeetingBotLoginGroupResponse</a></code>
+- <code><a href="./src/resources/meeting-bot-login-groups/meeting-bot-login-groups.ts">MeetingBotLoginGroupListResponse</a></code>
+
+Methods:
+
+- <code title="get /meeting_bot_login_groups">client.meetingBotLoginGroups.<a href="./src/resources/meeting-bot-login-groups/meeting-bot-login-groups.ts">list</a>() -> MeetingBotLoginGroupListResponse</code>
+- <code title="post /meeting_bot_login_groups">client.meetingBotLoginGroups.<a href="./src/resources/meeting-bot-login-groups/meeting-bot-login-groups.ts">create</a>({ ...params }) -> MeetingBotLoginGroupResponse</code>
+- <code title="delete /meeting_bot_login_groups/{id}">client.meetingBotLoginGroups.<a href="./src/resources/meeting-bot-login-groups/meeting-bot-login-groups.ts">delete</a>(id) -> void</code>
+- <code title="get /meeting_bot_login_groups/{id}">client.meetingBotLoginGroups.<a href="./src/resources/meeting-bot-login-groups/meeting-bot-login-groups.ts">retrieve</a>(id) -> MeetingBotLoginGroupResponse</code>
+
+## Logins
+
+Types:
+
+- <code><a href="./src/resources/meeting-bot-login-groups/logins.ts">MeetingBotLogin</a></code>
+- <code><a href="./src/resources/meeting-bot-login-groups/logins.ts">LoginCreateResponse</a></code>
+
+Methods:
+
+- <code title="post /meeting_bot_login_groups/{id}/logins">client.meetingBotLoginGroups.logins.<a href="./src/resources/meeting-bot-login-groups/logins.ts">create</a>(id, { ...params }) -> LoginCreateResponse</code>
+- <code title="delete /meeting_bot_login_groups/{id}/logins/{login_id}">client.meetingBotLoginGroups.logins.<a href="./src/resources/meeting-bot-login-groups/logins.ts">delete</a>(loginID, { ...params }) -> void</code>

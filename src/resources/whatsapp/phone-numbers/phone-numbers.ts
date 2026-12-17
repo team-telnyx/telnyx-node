@@ -76,7 +76,7 @@ export class PhoneNumbers extends APIResource {
   }
 
   /**
-   * Removes the specified phone number from Telnyx WhatsApp management.
+   * Delete a phone number's WhatsApp registration from your account.
    *
    * @example
    * ```ts
@@ -91,7 +91,8 @@ export class PhoneNumbers extends APIResource {
   }
 
   /**
-   * Requests a new verification code for the specified WhatsApp phone number.
+   * Resend the verification code for a phone number that is being registered with
+   * WhatsApp.
    *
    * @example
    * ```ts
@@ -114,7 +115,8 @@ export class PhoneNumbers extends APIResource {
   }
 
   /**
-   * Submits the verification code received for the specified WhatsApp phone number.
+   * Submit the verification code to complete WhatsApp registration of a phone
+   * number.
    *
    * @example
    * ```ts

@@ -10,7 +10,7 @@ import { path } from '../../../internal/utils/path';
  */
 export class Settings extends APIResource {
   /**
-   * Returns account-level settings for the specified WhatsApp Business Account.
+   * Retrieve the settings of a WhatsApp Business Account.
    *
    * @example
    * ```ts
@@ -25,8 +25,7 @@ export class Settings extends APIResource {
   }
 
   /**
-   * Updates the supplied account-level settings for the specified WhatsApp Business
-   * Account.
+   * Update the settings of a WhatsApp Business Account.
    *
    * @example
    * ```ts

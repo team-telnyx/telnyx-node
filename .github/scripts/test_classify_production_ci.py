@@ -241,5 +241,115 @@ class ReleaseHeadTest(unittest.TestCase):
                     self.assertIn("run_full=true", output.read_text())
 
 
+class RunningGuard(unittest.TestCase):
+    def test_running_guard(self) -> None:
+        import os
+        import sys
+        import json
+        import tempfile
+        from unittest.mock import patch
+
+        repo = {"full_name": "team-telnyx/telnyx-ruby", "default_branch": "master"}
+        head = {"ref": "release-please--branches--master", "repo": repo, "sha": "a" * 40}
+        pr = {"number": 9, "state": "open", "head": head, "base": {"ref": "master", "repo": repo}}
+        newer = dict(pr, head=dict(head, sha="b" * 40))
+        event = {"repository": repo, "number": 9, "pull_request": pr}
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "event"
+            source.write_text(json.dumps(event))
+            env = {"CI_HEAD_TOKEN": "test", "GITHUB_EVENT_NAME": "pull_request"}
+            args = ["--event-path", str(source), "--watch", sys.executable, "-c"]
+            with patch.dict(os.environ, env, clear=True), patch.object(module.time, "sleep"), \
+                    patch.object(module.GitHubAPI, "get", side_effect=[newer, newer]):
+                self.assertEqual(module.main([*args, "raise SystemExit(7)"]), 1)
+            started = Path(tmp) / "started"
+            child = "import os,sys,time,pathlib; assert 'CI_HEAD_TOKEN' not in os.environ; "
+            child += "pathlib.Path(sys.argv[1]).touch(); time.sleep(6)"
+
+            def live(_path: str) -> object:
+                return newer if started.exists() else pr
+
+            with patch.dict(os.environ, env, clear=True), patch.object(module, "POLL_SECONDS", 0.05), \
+                    patch.object(module.GitHubAPI, "get", side_effect=live):
+                self.assertEqual(module.main([*args, child, str(started)]), 1)
+                self.assertTrue(started.exists())
+
+            moving = dict(pr, head=dict(head, sha="c" * 40))
+            for reads in ([pr], [newer, pr], [newer, moving], [RuntimeError()], [newer, OSError()]):
+                with patch.dict(os.environ, env, clear=True), patch.object(module.time, "sleep"), \
+                        patch.object(module.GitHubAPI, "get", side_effect=reads):
+                    self.assertEqual(module.main([*args, "raise SystemExit(7)"]), 7)
+
+
+    def test_repeated_term_cannot_interrupt_cleanup(self) -> None:
+        import os
+        import sys
+        import signal
+        import select
+        import subprocess
+
+        # A stubborn child sends a second TERM exactly during the grace period.
+        child = """
+import os, signal, time
+parent = os.getppid()
+signal.signal(signal.SIGTERM, lambda *_: os.kill(parent, signal.SIGTERM))
+# Only the grandchild announces readiness, after ignoring TERM.
+if os.fork() == 0:
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    print(os.getpgrp(), flush=True)
+time.sleep(15)
+"""
+        args = [sys.executable, str(MODULE_PATH), "--watch", sys.executable, "-c", child]
+        with subprocess.Popen(args, stdout=subprocess.PIPE, env={}) as wrapper:
+            stream = wrapper.stdout
+            assert stream is not None
+            self.assertTrue(select.select([stream], [], [], 5)[0])
+            pid = int(stream.readline())
+            try:
+                wrapper.terminate()
+                self.assertEqual(wrapper.wait(timeout=8), 143)
+                # EOF proves the child and grandchild did not outlive the wrapper.
+                self.assertTrue(select.select([stream], [], [], 1)[0], "child survived cleanup")
+                self.assertEqual(stream.read(1), b"")
+            finally:
+                if not select.select([stream], [], [], 0)[0]:
+                    os.killpg(pid, signal.SIGKILL)
+
+    def test_guard_shell(self) -> None:
+        workflow = (MODULE_PATH.parents[1] / "workflows" / "ci.yml").read_text()
+        import re
+
+        expected = [
+            ('lint', './scripts/bootstrap'),
+            ('lint', './scripts/lint'),
+            ('test', './scripts/bootstrap'),
+            ('test', './scripts/test'),
+            ('build', './scripts/bootstrap'),
+            ('build', './scripts/build'),
+            ('build', './scripts/test-package-imports'),
+            ('build', 'pnpm --dir packages/mcp-server test:deno-execute'),
+        ]
+        shell = "shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}"
+        token = (
+            "          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && "
+            "github.event.pull_request.head.repo.full_name == github.repository && "
+            "startsWith(github.head_ref, 'release-please--') && github.token || '' }}"
+        )
+        # Scope every assertion to a single job and step, including unnamed installs.
+        jobs = re.split(r"(?m)^  ([\w-]+):$", workflow)
+        for job, command in expected:
+            with self.subTest(job=job, command=command):
+                body = jobs[jobs.index(job) + 1]
+                steps = body.split("\n      - ")[1:]
+                matches = [step for step in steps if any(
+                    line.strip() in (command, "run: " + command) for line in step.splitlines()
+                )]
+                self.assertEqual(len(matches), 1)
+                lines = matches[0].splitlines()
+                self.assertIn(shell, [line.lstrip() for line in lines if not line.startswith("          ")])
+                env = lines.index("        env:")
+                self.assertIn(token, lines[env + 1:])
+
+
 if __name__ == "__main__":
     unittest.main()
