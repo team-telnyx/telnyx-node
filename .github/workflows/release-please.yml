@@ -184,9 +184,12 @@ jobs:
           REMOTE_SHA=''
           if [ "$release_pr_count" -eq 1 ]; then
             REMOTE_SHA=$(jq -er --arg repo "$REPO" --arg branch "$PR_BRANCH" --arg base "$BASE_BRANCH" \
-              --arg parent "$RELEASE_BASE" '.[0] | select(.author == "ankitTelnyx" and .id == 253082483 and
-              .repo == $repo and .branch == $branch and .base == $base and .parent == $parent) |
+              '.[0] | select(.author == "ankitTelnyx" and .id == 253082483 and
+              .repo == $repo and .branch == $branch and .base == $base) |
               .sha | select(test("^[0-9a-f]{40}$"))' <<< "$prs")
+            # GitHub can retain an earlier base SHA after master advances.
+            recorded_base=$(jq -er '.[0].parent | select(type == "string" and length == 40 and test("^[0-9a-f]+$"))' <<< "$prs")
+            git merge-base --is-ancestor "$recorded_base" "$RELEASE_BASE"
           fi
 
           git checkout -f --detach "$RELEASE_BASE"
@@ -254,10 +257,15 @@ jobs:
             fi
             check_refs
             [[ "$actual" == "$candidate" ]] || { echo "::error::Release head moved"; exit 1; }
-            args=(--repo "$REPO" --title "$(<"$PLAN/title")" --body-file "$PLAN/body")
             if [ -n "$REMOTE_SHA" ]; then
-              gh pr edit "$(jq -r '.[0].number' <<< "$prs")" "${args[@]}" --add-label 'autorelease: pending'
+              # Avoid gh pr edit's GraphQL org lookup. POST adds without replacing labels.
+              number=$(jq -er '.[0].number' <<< "$prs")
+              [[ "$number" =~ ^[1-9][0-9]*$ ]] || exit 1
+              jq -n --arg title "$(<"$PLAN/title")" --rawfile body "$PLAN/body" '{title:$title, body:$body}' |
+                gh api -X PATCH "repos/$REPO/pulls/$number" --input - >/dev/null
+              gh api -X POST "repos/$REPO/issues/$number/labels" -f 'labels[]=autorelease: pending' >/dev/null
             else
+              args=(--repo "$REPO" --title "$(<"$PLAN/title")" --body-file "$PLAN/body")
               gh pr create --head "$PR_BRANCH" --base "$BASE_BRANCH" "${args[@]}" --label 'autorelease: pending'
             fi
           fi
