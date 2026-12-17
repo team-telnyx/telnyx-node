@@ -154,6 +154,12 @@ jobs:
             const local = new LocalGitHub(api.repository, api, process.cwd(), {});
             const manifest = await Manifest.fromManifest(local, base, 'release-please-config.json',
               '.release-please-manifest.json', {}, undefined, RELEASE_AS || undefined);
+            // The pinned writer otherwise dates both notes and CHANGELOG from the runner clock.
+            const date = new Date(process.env.GIT_COMMITTER_DATE).toISOString().slice(0, 10);
+            const writer = require('node:module').createRequire(require.resolve('release-please'))(
+              'conventional-changelog-writer');
+            const {parseArray} = writer;
+            writer.parseArray = (commits, context, options) => parseArray(commits, {...context, date}, options);
             const candidates = await manifest.buildPullRequests();
             if (candidates.length !== 1) throw Error(`expected one release, got ${candidates.length}`);
             const [pr] = candidates;
@@ -239,11 +245,9 @@ jobs:
             }
             check_refs
             if [[ "$candidate" == "$actual" ]]; then
-              # Only the exact rebuilt commit can resume an interrupted create.
+              # Resume create or reconcile PR metadata without writing the branch.
               if [[ -n "$REMOTE_SHA" ]]; then
                 [[ "$REMOTE_SHA" == "$candidate" ]] || exit 1
-                echo "Release head unchanged"
-                exit 0
               fi
             else
               git push origin "HEAD:$ref" --force-with-lease="$ref:$REMOTE_SHA"

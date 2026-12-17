@@ -130,6 +130,9 @@ class SingleHeadTests(unittest.TestCase):
             base = git('rev-parse', 'HEAD')
             git('push', '-q', 'origin', 'HEAD:refs/heads/master')
             (home / 'offline.cjs').write_text("""
+global.Date = class extends Date {
+  constructor(...args) { super(...(args.length ? args : [process.env.TEST_CLOCK])); }
+};
 require('net').Socket.prototype.connect = () => {throw Error('offline')};
 require('release-please').GitHub.create = async options => ({
   repository: {...options, defaultBranch: process.env.BASE_BRANCH},
@@ -141,7 +144,12 @@ case "$1 $2" in
  'api user') printf '%s' '{"login":"ankitTelnyx","id":253082483}' ;;
  'api --paginate') cat "$HOME/prs" ;;
  'auth setup-git') exit 0 ;;
- 'pr create'|'pr edit') printf '%s\\n' "$*" >> "$HOME/actions" ;;
+ 'pr create'|'pr edit')
+   args="$*"
+   while [ "$1" != --body-file ]; do shift; done
+   cp "$2" "$HOME/body" || exit 98
+   if [ -f "$HOME/interrupt" ]; then exit 75; fi
+   printf '%s\\n' "$args" >> "$HOME/actions" ;;
  *) exit 99 ;;
 esac
 """, 'hook': """
@@ -165,7 +173,9 @@ fi
                 (repo / 'obsolete').unlink(missing_ok=True)
                 (repo / 'generated').write_text(action)
                 git('add', '-A')
+                env.update(GIT_COMMITTER_DATE='2024-02-29T23:30:00-05:00', TEST_CLOCK='2030-01-01T23:59:59Z')
                 git('commit', '-qm', 'feat: promote from staging ' + action)
+                del env['GIT_COMMITTER_DATE']
                 git('push', '-q', 'origin', 'next')
                 (home / 'events').write_text('')
                 noise = [dict(head=dict(ref='release-please--fork', repo=dict(full_name='fork/sdk')),
@@ -209,6 +219,16 @@ fi
                     self.assertEqual(git(bare, 'rev-parse', branch), impostor)
                     self.assertFalse((home / 'actions').exists())
                     git(bare, 'update-ref', '-d', branch)
+                if action == 'edit':
+                    # Push succeeds, but the edit fails before changing PR metadata.
+                    (home / 'interrupt').touch()
+                    self.assertEqual(replay().returncode, 75)
+                    (home / 'interrupt').unlink()
+                    expected_body = (home / 'body').read_bytes()
+                    (home / 'body').unlink()
+                    prs[0]['head']['sha'] = git(bare, 'rev-parse', ref)
+                    (home / 'prs').write_text(json.dumps(noise + prs))
+                    env['TEST_CLOCK'] = '2030-01-02T00:00:01Z'
                 result = replay()
                 events = (home / 'events').read_text().splitlines()
                 actions = (home / 'actions').read_text().splitlines() if (home / 'actions').exists() else []
@@ -222,7 +242,8 @@ fi
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(len(events), 1)
                 old, head, ref = events[0].split()
-                self.assertEqual(old, prs[0]['head']['sha'] if prs else '0' * 40)
+                self.assertEqual(old, previous_head if prs else '0' * 40)
+                previous_head = head
                 self.assertEqual(git('show', '-s', '--format=%P', head), base)
                 self.assertEqual(git('show', head + ':generated'), action)
                 self.assertNotIn('obsolete', git('ls-tree', '--name-only', head).splitlines())
@@ -233,20 +254,27 @@ fi
                 self.assertTrue(actions[-1].startswith('pr ' + action))
                 self.assertIn('release: ' + env['RELEASE_AS'], actions[-1])
                 self.assertIn('autorelease: pending', actions[-1])
+                if action == 'edit':
+                    self.assertEqual(head, prs[0]['head']['sha'])
+                    self.assertTrue(actions[-1].startswith('pr edit 42 '))
+                    self.assertIn('--add-label autorelease: pending', actions[-1])
+                    self.assertTrue(expected_body)
+                    self.assertEqual((home / 'body').read_bytes(), expected_body)
                 prs = [dict(number=42, user=dict(login='ankitTelnyx', id=253082483), base=dict(ref=env['BASE_BRANCH'], sha=base),
                             head=dict(ref=ref[11:], sha=head, repo=dict(full_name=env['REPO'])))]
                 if action == 'create':
-                    # Simulate interruption between push and create, then an identical refresh.
+                    # Simulate interruption between push and create across UTC midnight.
                     (home / 'actions').unlink()
                     (home / 'events').write_text('')
-                    for visible in (noise, noise + prs):
-                        (home / 'prs').write_text(json.dumps(visible))
-                        retried = replay()
-                        self.assertEqual(retried.returncode, 0, retried.stderr)
-                        self.assertFalse((home / 'events').read_text())
-                        self.assertEqual((home / 'actions').read_text().splitlines()[0].split("--body-file")[0],
-                                         actions[0].split("--body-file")[0])
-                        self.assertEqual(len((home / 'actions').read_text().splitlines()), 1)
+                    env['TEST_CLOCK'] = '2030-01-02T00:00:01Z'
+                    (home / 'prs').write_text(json.dumps(noise))
+                    retried = replay()
+                    self.assertEqual(retried.returncode, 0, retried.stderr)
+                    self.assertFalse((home / 'events').read_text())
+                    self.assertIn('(2024-03-01)', git('show', head + ':CHANGELOG.md'))
+                    self.assertEqual((home / 'actions').read_text().splitlines()[0].split("--body-file")[0],
+                                     actions[0].split("--body-file")[0])
+                    self.assertEqual(len((home / 'actions').read_text().splitlines()), 1)
 
 
 
