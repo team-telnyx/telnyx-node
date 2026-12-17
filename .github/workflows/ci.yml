@@ -9,6 +9,9 @@ on:
       - '!generated'
       - '!codegen/**'
       - 'codegen/stl/**'
+      # Validate CI development branches on PRs, but keep the trusted control ref.
+      - '!ci/*'
+      - 'ci/readiness-control'
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches-ignore:
