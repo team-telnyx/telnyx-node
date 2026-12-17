@@ -10,8 +10,8 @@ name: Release Please
 # with a `Release-As: X.Y.Z` footer. This workflow runs release-please when
 # `next` receives new commits, which:
 #   1. Reads the Release-As version from the commit footer
-#   2. Opens a release PR targeting `master` with --release-as
-#   3. Merges `next` into the release PR branch so code changes are included
+#   2. Plans a release PR targeting `master` with --release-as
+#   3. Composes metadata on next before publishing one production-based head
 #   4. On merge, push to `master` triggers this workflow again
 #   5. github-release creates vX.Y.Z tag and GitHub Release
 #   6. publish-npm.yml picks up the release event and publishes to npm
@@ -82,167 +82,118 @@ jobs:
             echo "Release-As version: $VERSION"
           fi
 
-      - name: Run release-please (release-pr)
+      - name: Compose and publish one release PR head
         if: github.ref == 'refs/heads/next'
         id: release-pr
+        env:
+          GH_TOKEN: ${{ secrets.SDK_WRITE_TOKEN }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+          REPO: ${{ github.repository }}
+          RELEASE_AS: ${{ steps.version.outputs.version }}
         run: |
-          ARGS=(
-            release-pr
-            --repo-url "${{ github.repositoryUrl }}"
-            --token "${{ secrets.SDK_WRITE_TOKEN }}"
-            --config-file release-please-config.json
-            --manifest-file .release-please-manifest.json
-            --local
-          )
-
-          if [ "${{ steps.version.outputs.has_version }}" = "true" ]; then
-            ARGS+=(--release-as "${{ steps.version.outputs.version }}")
+          set -euo pipefail
+          git fetch origin "$BASE_BRANCH:refs/remotes/origin/release-base" next:refs/remotes/origin/next
+          RELEASE_BASE=$(git rev-parse refs/remotes/origin/release-base)
+          [[ $(git rev-parse HEAD) == "$GITHUB_SHA" && $(git rev-parse origin/next) == "$GITHUB_SHA" ]] || exit 1
+          gh api user | jq -e '.login == "ankitTelnyx" and .id == 253082483' >/dev/null
+          release_prs() {
+            gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" | jq -cs --arg repo "$REPO" --arg base "$BASE_BRANCH" '
+              [ .[][] | select(.head.repo.full_name == $repo and .base.ref == $base) |
+                select(.head.ref | startswith("release-please--")) |
+                if .user.login != "ankitTelnyx" or .user.id != 253082483 then error("untrusted release writer") else . end |
+                {number, author:.user.login, id:.user.id, repo:.head.repo.full_name,
+                 branch:.head.ref, sha:.head.sha, base:.base.ref, parent:.base.sha} ]'
+          }
+          prs=$(release_prs)
+          release_pr_count=$(jq length <<< "$prs")
+          if [ "$release_pr_count" -gt 1 ]; then
+            echo "::error::Refusing to synchronize with $release_pr_count open Release Please PRs"
+            exit 1
           fi
 
-          # Build a one-commit local scan ref on the real production base. `next`
-          # accumulates promote commits because release PRs are squash-merged; scanning
-          # it directly makes old commits reappear and starts CHANGELOG from staging's
-          # stale copy. The synthetic commit keeps next's code tree, restores release
-          # metadata from the production base, and has exactly one parent: that base.
-          BASE_BRANCH="${{ github.event.repository.default_branch }}"
-          git fetch origin "$BASE_BRANCH:refs/remotes/origin/release-base" next
-          RELEASE_BASE=$(git rev-parse refs/remotes/origin/release-base)
-
-          # git commit-tree needs an explicit identity on fresh Actions runners.
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           RELEASE_FILES=("CHANGELOG.md" "package.json" "src/version.ts" ".release-please-manifest.json")
           git restore --source=refs/remotes/origin/release-base --staged --worktree -- "${RELEASE_FILES[@]}"
+          # Make both synthetic commits reproducible across retries.
+          stamp=$(git show -s --format=%cI "$GITHUB_SHA")
+          export GIT_AUTHOR_DATE="$stamp" GIT_COMMITTER_DATE="$stamp"
           SCAN_TREE=$(git write-tree)
           PROMOTE_SUBJECT=$(git log --format=%s --max-count=50 HEAD \
             | grep -m1 -E '^(feat|fix|chore)(\([^)]*\))?!?: promote from staging ' || true)
           if [ -z "$PROMOTE_SUBJECT" ]; then
             PROMOTE_SUBJECT="feat: promote generated SDK changes"
           fi
-          if [ "${{ steps.version.outputs.has_version }}" = "true" ]; then
+          if [ -n "$RELEASE_AS" ]; then
             SCAN_COMMIT=$(printf '%s\n\nRelease-As: %s\n' \
-              "$PROMOTE_SUBJECT" "${{ steps.version.outputs.version }}" \
+              "$PROMOTE_SUBJECT" "$RELEASE_AS" \
               | git commit-tree "$SCAN_TREE" -p "$RELEASE_BASE")
           else
             SCAN_COMMIT=$(printf '%s\n' "$PROMOTE_SUBJECT" \
               | git commit-tree "$SCAN_TREE" -p "$RELEASE_BASE")
           fi
           git branch -f "$BASE_BRANCH" "$SCAN_COMMIT"
-          git update-ref "refs/remotes/origin/$BASE_BRANCH" "$SCAN_COMMIT"
 
-          # --local normalizes --repo-url to HTTPS before cloning. Rewrite that URL
-          # to this workspace so release-please sees the synthetic scan ref while
-          # API operations still target the real repository.
-          git config --global protocol.file.allow always
-          git config --global url."file://${GITHUB_WORKSPACE}".insteadOf "https://github.com/${{ github.repository }}.git"
-
-          OUTPUT=$(./node_modules/.bin/release-please "${ARGS[@]}" 2>&1) || true
-          echo "$OUTPUT"
-
-          # Parse PR number from output if a PR was created
-          PR_URL=$(echo "$OUTPUT" | grep -oP 'https://(?:api\.)?github\.com/(?:repos/[^/]+/[^/]+/)?pulls?/\d+' | head -1)
-          if [ -n "$PR_URL" ]; then
-            PR_NUM=$(echo "$PR_URL" | grep -oP '\d+$')
-            echo "pr_number=$PR_NUM" >> "$GITHUB_OUTPUT"
-            echo "prs_created=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "prs_created=false" >> "$GITHUB_OUTPUT"
+          # Mirror release-please 17.11.2 bin/release-please.js dry-run. Bind its
+          # local reader directly: LocalGitHub.create would fetch over the scan.
+          PLAN=$(mktemp -d)
+          trap 'rm -rf "$PLAN"' EXIT
+          STASH_DIR="$PLAN/files"
+          export PLAN
+          node - "${RELEASE_FILES[@]}" <<'JS'
+          const {GitHub, Manifest} = require('release-please');
+          const {LocalGitHub} = require('release-please/build/src/local-github');
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const {REPO, BASE_BRANCH: base, RELEASE_AS, PLAN} = process.env;
+          (async () => {
+            const [owner, repo] = REPO.split('/');
+            const api = await GitHub.create({owner, repo, token: process.env.GH_TOKEN});
+            if (api.repository.defaultBranch !== base) throw Error('default branch changed');
+            const local = new LocalGitHub(api.repository, api, process.cwd(), {});
+            const manifest = await Manifest.fromManifest(local, base, 'release-please-config.json',
+              '.release-please-manifest.json', {}, undefined, RELEASE_AS || undefined);
+            // The pinned writer otherwise dates both notes and CHANGELOG from the runner clock.
+            const date = new Date(process.env.GIT_COMMITTER_DATE).toISOString().slice(0, 10);
+            const writer = require('node:module').createRequire(require.resolve('release-please'))(
+              'conventional-changelog-writer');
+            const {parseArray} = writer;
+            writer.parseArray = (commits, context, options) => parseArray(commits, {...context, date}, options);
+            const candidates = await manifest.buildPullRequests();
+            if (candidates.length !== 1) throw Error(`expected one release, got ${candidates.length}`);
+            const [pr] = candidates;
+            const changes = await local.buildChangeSet(pr.updates, base);
+            const version = JSON.parse(changes.get('.release-please-manifest.json').content)['.'];
+            if (!/^\d+\.\d+\.\d+$/.test(version) || (RELEASE_AS && RELEASE_AS !== version) ||
+                String(pr.title) !== `release: ${version}`) throw Error('inconsistent release version');
+            fs.writeFileSync(`${PLAN}/title`, String(pr.title));
+            fs.writeFileSync(`${PLAN}/body`, String(pr.body));
+            fs.writeFileSync(`${PLAN}/branch`, String(pr.headRefName));
+            for (const file of process.argv.slice(2)) {
+              const dest = path.join(PLAN, 'files', file);
+              fs.mkdirSync(path.dirname(dest), {recursive:true});
+              if (!changes.has(file)) throw Error(`missing release update: ${file}`);
+              fs.writeFileSync(dest, changes.get(file).content);
+            }
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          JS
+          PR_BRANCH=$(<"$PLAN/branch")
+          [[ "$PR_BRANCH" == release-please--* ]]
+          git check-ref-format --branch "$PR_BRANCH"
+          REMOTE_SHA=''
+          if [ "$release_pr_count" -eq 1 ]; then
+            REMOTE_SHA=$(jq -er --arg repo "$REPO" --arg branch "$PR_BRANCH" --arg base "$BASE_BRANCH" \
+              --arg parent "$RELEASE_BASE" '.[0] | select(.author == "ankitTelnyx" and .id == 253082483 and
+              .repo == $repo and .branch == $branch and .base == $base and .parent == $parent) |
+              .sha | select(test("^[0-9a-f]{40}$"))' <<< "$prs")
           fi
 
-      - name: Ensure release PR carries autorelease label (self-heal)
-        if: github.ref == 'refs/heads/next'
-        env:
-          GH_TOKEN: ${{ secrets.SDK_WRITE_TOKEN }}
-          REPO: ${{ github.repository }}
-        run: |
-          # release-please applies `autorelease: pending` in a separate API call
-          # AFTER opening the PR; a failure between the two is swallowed by the
-          # `|| true` above and leaves the PR unlabeled. The label is how the
-          # sync fallback, the auto-merge fallback, AND github-release (after
-          # merge) find release PRs — an unlabeled one merges but never tags
-          # (ghost release). Re-assert the label on any open release-please PR.
-          for pr in $(gh pr list --repo "$REPO" --state open --json number,headRefName,labels \
-              --jq '.[] | select(.headRefName | startswith("release-please--"))
-                        | select(([.labels[].name] | index("autorelease: pending")) | not)
-                        | .number'); do
-            gh pr edit "$pr" --repo "$REPO" --add-label "autorelease: pending" \
-              && echo "Re-added missing autorelease label to PR #$pr" \
-              || echo "::warning::Failed to add autorelease label to PR #$pr"
-          done
-
-      - name: Sync next code into release PR (tree replacement, not merge)
-        if: github.ref == 'refs/heads/next'
-        env:
-          GH_TOKEN: ${{ secrets.SDK_WRITE_TOKEN }}
-          REPO: ${{ github.repository }}
-          PR_NUM: ${{ steps.release-pr.outputs.pr_number }}
-        run: |
-          # release-please creates a PR with only version bumps (CHANGELOG,
-          # package.json, version.ts, .release-please-manifest.json).
-          # The actual SDK code changes are on `next` but NOT included in the
-          # release PR. This step syncs `next` code into the release PR branch.
-          #
-          # CRITICAL: We use tree replacement on a clean production base
-          # instead of git merge. A 3-way merge produces duplicate method
-          # implementations when staging and prod have different method ordering
-          # (git sees them as non-conflicting additions and keeps both copies).
-          # Tree replacement avoids this entirely — the code tree comes from
-          # `next` as-is, and only the version-bump files from release-please
-          # are preserved on top.
-
-          PR_BRANCH=""
-          if [ -n "$PR_NUM" ]; then
-            sleep 3  # brief propagation delay
-            PR_BRANCH=$(gh pr view "$PR_NUM" --repo "$REPO" --json headRefName --jq '.headRefName' 2>/dev/null || true)
-          fi
-
-          if [ -z "$PR_BRANCH" ]; then
-            for i in 1 2 3; do
-              PR_BRANCH=$(gh pr list --repo "$REPO" --state open --label "autorelease: pending" --json headRefName --jq 'if length == 0 then empty elif length == 1 then .[0].headRefName else error("expected exactly one open Release Please PR") end')
-              if [ -n "$PR_BRANCH" ]; then break; fi
-              echo "PR not found yet, retrying in 5s (attempt $i)..."
-              sleep 5
-            done
-          fi
-
-          if [ -z "$PR_BRANCH" ]; then
-            echo "::warning::No open release PR found after retries, skipping sync"
-            exit 0
-          fi
-
-          release_pr_count=$(gh pr list --repo "$REPO" --state open --json headRefName \
-            --jq '[.[] | select(.headRefName | startswith("release-please--"))] | length')
-          if [ "$release_pr_count" -ne 1 ]; then
-            echo "::error::Refusing to synchronize with $release_pr_count open Release Please PRs; expected exactly one"
-            exit 1
-          fi
-
-          echo "Found release PR branch: $PR_BRANCH"
-
-          BASE_BRANCH="${{ github.event.repository.default_branch }}"
-          git fetch origin "$PR_BRANCH" next "$BASE_BRANCH:refs/remotes/origin/release-base"
-          REMOTE_SHA=$(git rev-parse "origin/$PR_BRANCH")
-          git checkout -f -B "$PR_BRANCH" "origin/$PR_BRANCH"
-
-          # Save version-bump files from the release PR branch (release-please output)
-          STASH_DIR=$(mktemp -d)
-          for f in CHANGELOG.md package.json src/version.ts .release-please-manifest.json; do
-            if [ -f "$f" ]; then
-              mkdir -p "$STASH_DIR/$(dirname "$f")"
-              cp "$f" "$STASH_DIR/$f"
-            fi
-          done
-
-          # Rebase the release branch onto the real production base, then replace
-          # only its index/worktree with next's exact tree. `git read-tree` preserves
-          # clean master ancestry while still handling additions and deletions
-          # atomically (unlike the old `git reset --hard origin/next`).
-          git checkout -B "$PR_BRANCH" refs/remotes/origin/release-base
+          git checkout -f --detach "$RELEASE_BASE"
           git read-tree --reset -u origin/next
           git clean -fdx
 
-          # Restore release metadata from the Release Please branch. The generated
+          # Restore release metadata from the local plan. The generated
           # package manifest and lockfile remain from next; only the marked version
           # is overlaid below.
           for f in CHANGELOG.md src/version.ts .release-please-manifest.json; do
@@ -282,8 +233,33 @@ jobs:
             done < <(git show refs/remotes/origin/release-base:CHANGELOG.md | grep '^## ' || true)
 
             gh auth setup-git
-            git push origin HEAD:"$PR_BRANCH" --force-with-lease="$PR_BRANCH:$REMOTE_SHA"
-            echo "Successfully synced next code into a clean production-based release PR"
+            current=$(release_prs)
+            [[ "$current" == "$prs" ]] || exit 1
+            ref="refs/heads/$PR_BRANCH"
+            candidate=$(git rev-parse HEAD)
+            check_refs() {
+              live=$(git ls-remote --heads origin "refs/heads/$BASE_BRANCH" refs/heads/next "$ref")
+              grep -Fxq "$RELEASE_BASE"$'\t'"refs/heads/$BASE_BRANCH" <<< "$live"
+              grep -Fxq "$GITHUB_SHA"$'\trefs/heads/next' <<< "$live"
+              actual=$(awk -v ref="$ref" '$2 == ref {print $1}' <<< "$live")
+            }
+            check_refs
+            if [[ "$candidate" == "$actual" ]]; then
+              # Resume create or reconcile PR metadata without writing the branch.
+              if [[ -n "$REMOTE_SHA" ]]; then
+                [[ "$REMOTE_SHA" == "$candidate" ]] || exit 1
+              fi
+            else
+              git push origin "HEAD:$ref" --force-with-lease="$ref:$REMOTE_SHA"
+            fi
+            check_refs
+            [[ "$actual" == "$candidate" ]] || { echo "::error::Release head moved"; exit 1; }
+            args=(--repo "$REPO" --title "$(<"$PLAN/title")" --body-file "$PLAN/body")
+            if [ -n "$REMOTE_SHA" ]; then
+              gh pr edit "$(jq -r '.[0].number' <<< "$prs")" "${args[@]}" --add-label 'autorelease: pending'
+            else
+              gh pr create --head "$PR_BRANCH" --base "$BASE_BRANCH" "${args[@]}" --label 'autorelease: pending'
+            fi
           fi
 
       - name: Assert release PR exists for unreleased commits (fail loud)
@@ -291,12 +267,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.SDK_WRITE_TOKEN }}
           REPO: ${{ github.repository }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          # The release-pr CLI above is wrapped in `|| true`, so an API error
-          # or scan regression leaves the run green with no PR — exactly how
-          # the 2026-07-09 silent skip hid for weeks. Fail loud instead: if
-          # next has user-facing (feat/fix) or Release-As commits since the
-          # latest release and no open release PR exists, this run is broken.
+          set -eo pipefail
+          # Require a trusted release PR for unreleased user-facing commits.
           latest_tag=$(gh release view --repo "$REPO" --json tagName --jq '.tagName' 2>/dev/null || echo "")
           if [ -z "$latest_tag" ]; then
             echo "No releases yet; skipping assertion."
@@ -313,9 +287,12 @@ jobs:
             exit 0
           fi
           open_prs=0
-          for attempt in 1 2 3; do
-            open_prs=$(gh pr list --repo "$REPO" --state open --json headRefName \
-              --jq '[.[] | select(.headRefName | startswith("release-please--"))] | length')
+          for _ in 1 2 3; do
+            open_prs=$(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" |
+              jq -s --arg repo "$REPO" --arg base "$BASE_BRANCH" '
+              [ .[][] | select(.head.repo.full_name == $repo and .base.ref == $base) |
+                select(.head.ref | startswith("release-please--")) |
+                if .user.login != "ankitTelnyx" or .user.id != 253082483 then error("untrusted release writer") else . end ] | length')
             [ "$open_prs" -eq 1 ] && break
             sleep 10
           done
