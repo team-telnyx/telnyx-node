@@ -87,6 +87,47 @@ class SingleHeadTests(unittest.TestCase):
         self.assertNotIn('insteadOf', workflow)
         self.assertEqual(workflow.count('git push origin'), 1)
 
+    def test_invalid_pull_pages(self):
+        import subprocess, textwrap
+        workflow = Path('.github/workflows/release-please.yml').read_text()
+        gate = textwrap.dedent(workflow.split('release_prs() {', 1)[1].split('prs=$(release_prs)', 1)[0])
+        script = 'gh() { /bin/cat; }\nREPO=org/sdk BASE_BRANCH=main\nrelease_prs() {' + gate + 'release_prs'
+        for pages in ('', '{}', '[{}]', '[null]', '[] {}', '[{"head":{"ref":"release-please--main"}}]'):
+            with self.subTest(pages=pages):
+                result = subprocess.run(['bash', '-eo', 'pipefail', '-c', script], input=pages,
+                                        capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(subprocess.check_output(['bash', '-ec', script], input='[]', text=True).strip(), '[]')
+
+    def test_release_base_ancestry(self):
+        import json, os, subprocess, tempfile, textwrap
+        workflow = Path('.github/workflows/release-please.yml').read_text()
+        gate = textwrap.dedent(workflow.split("REMOTE_SHA=''", 1)[1].split('git checkout -f --detach', 1)[0])
+        with tempfile.TemporaryDirectory() as repo:
+            def git(*args):
+                return subprocess.check_output(['git', *args], cwd=repo, text=True).strip()
+            git('init', '-q')
+            tree = git('write-tree')
+            def commit(label, *args):
+                return git('-c', 'user.name=CI', '-c', 'user.email=ci@example.org',
+                           'commit-tree', tree, '-m', label, *args)
+            old = commit('old')
+            current = commit('master', '-p', old)
+            unrelated = commit('unrelated')
+            for parent, valid in [(old, True), (current, True), (unrelated, False),
+                                  (commit('sibling', '-p', old), False),
+                                  ('0' * 40, False), ('master', False), (None, False)]:
+                with self.subTest(parent=parent):
+                    pr = dict(author='ankitTelnyx', id=253082483, repo='org/sdk', branch='release',
+                              base='master', sha='a' * 40, parent=parent)
+                    env = dict(os.environ, REPO='org/sdk', PR_BRANCH='release', BASE_BRANCH='master',
+                               RELEASE_BASE=current, release_pr_count='1', prs=json.dumps([pr]))
+                    result = subprocess.run(['bash', '-ec', gate + '\necho "$REMOTE_SHA"'],
+                                            cwd=repo, env=env, text=True, capture_output=True)
+                    self.assertEqual(result.returncode == 0, valid, result.stderr)
+                    if valid:
+                        self.assertEqual(result.stdout.strip(), pr['sha'])
+
     def test_create_refresh_stale(self):
         """Set RP_MODULES to the absolute node_modules from install_release_please.sh."""
         import os
@@ -144,7 +185,13 @@ case "$1 $2" in
  'api user') printf '%s' '{"login":"ankitTelnyx","id":253082483}' ;;
  'api --paginate') cat "$HOME/prs" ;;
  'auth setup-git') exit 0 ;;
- 'pr create'|'pr edit')
+ 'api -X')
+   if [ "$3" = PATCH ]; then
+     tee "$HOME/payload" | jq -ej '.body' > "$HOME/body" || exit 98
+     if [ -f "$HOME/interrupt" ]; then exit 75; fi
+   fi
+   printf '%s\\n' "$*" >> "$HOME/actions" ;;
+ 'pr create')
    args="$*"
    while [ "$1" != --body-file ]; do shift; done
    cp "$2" "$HOME/body" || exit 98
@@ -236,7 +283,7 @@ fi
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn('stale info', result.stderr)
                     self.assertEqual(events, [])
-                    self.assertEqual(len(actions), 2)
+                    self.assertEqual(len(actions), 3)
                     self.assertEqual(git('--git-dir=' + str(remote), 'rev-parse', ref), base)
                     continue
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -250,14 +297,18 @@ fi
                 self.assertIn('## previous', git('show', head + ':CHANGELOG.md'))
                 self.assertIn(env['RELEASE_AS'], git('show', head + ':CHANGELOG.md'))
                 self.assertEqual(json.loads(git('show', head + ':.release-please-manifest.json'))['.'], env['RELEASE_AS'])
-                self.assertEqual(len(actions), index)
-                self.assertTrue(actions[-1].startswith('pr ' + action))
-                self.assertIn('release: ' + env['RELEASE_AS'], actions[-1])
-                self.assertIn('autorelease: pending', actions[-1])
+                if action == 'create':
+                    self.assertEqual(len(actions), 1)
+                    self.assertTrue(actions[0].startswith('pr create '))
+                    self.assertIn('release: ' + env['RELEASE_AS'], actions[0])
+                    self.assertIn('autorelease: pending', actions[0])
                 if action == 'edit':
                     self.assertEqual(head, prs[0]['head']['sha'])
-                    self.assertTrue(actions[-1].startswith('pr edit 42 '))
-                    self.assertIn('--add-label autorelease: pending', actions[-1])
+                    self.assertEqual(len(actions), 3)
+                    self.assertEqual(actions[1], f"api -X PATCH repos/{env['REPO']}/pulls/42 --input -")
+                    self.assertEqual(actions[2], f"api -X POST repos/{env['REPO']}/issues/42/labels -f labels[]=autorelease: pending")
+                    self.assertEqual(json.loads((home / 'payload').read_text()),
+                                     dict(title='release: ' + env['RELEASE_AS'], body=expected_body.decode()))
                     self.assertTrue(expected_body)
                     self.assertEqual((home / 'body').read_bytes(), expected_body)
                 prs = [dict(number=42, user=dict(login='ankitTelnyx', id=253082483), base=dict(ref=env['BASE_BRANCH'], sha=base),
