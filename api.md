@@ -5495,6 +5495,7 @@ Methods:
 - <code title="delete /voice_clones/{id}">client.voiceClones.<a href="./src/resources/voice-clones.ts">delete</a>(id) -> void</code>
 - <code title="patch /voice_clones/{id}">client.voiceClones.<a href="./src/resources/voice-clones.ts">update</a>(id, { ...params }) -> VoiceCloneResponse</code>
 - <code title="get /voice_clones/{id}/sample">client.voiceClones.<a href="./src/resources/voice-clones.ts">downloadSample</a>(id) -> Response</code>
+- <code title="post /voice_clones/from_sample">client.voiceClones.<a href="./src/resources/voice-clones.ts">fromSample</a>({ ...params }) -> VoiceCloneResponse</code>
 
 # VoiceDesigns
 
@@ -7307,3 +7308,21 @@ Methods:
 
 - <code title="post /meeting_bot_login_groups/{id}/logins">client.meetingBotLoginGroups.logins.<a href="./src/resources/meeting-bot-login-groups/logins.ts">create</a>(id, { ...params }) -> LoginCreateResponse</code>
 - <code title="delete /meeting_bot_login_groups/{id}/logins/{login_id}">client.meetingBotLoginGroups.logins.<a href="./src/resources/meeting-bot-login-groups/logins.ts">delete</a>(loginID, { ...params }) -> void</code>
+
+# VoiceSamples
+
+Types:
+
+- <code><a href="./src/resources/voice-samples.ts">VoiceSampleData</a></code>
+- <code><a href="./src/resources/voice-samples.ts">VoiceSampleResponse</a></code>
+- <code><a href="./src/resources/voice-samples.ts">VoiceSampleRetrieveReferenceResponse</a></code>
+
+Methods:
+
+- <code title="get /voice_samples">client.voiceSamples.<a href="./src/resources/voice-samples.ts">list</a>({ ...params }) -> VoiceSampleDataDefaultFlatPagination</code>
+- <code title="post /voice_samples">client.voiceSamples.<a href="./src/resources/voice-samples.ts">create</a>({ ...params }) -> VoiceSampleResponse</code>
+- <code title="post /voice_samples/from_clone">client.voiceSamples.<a href="./src/resources/voice-samples.ts">fromClone</a>({ ...params }) -> VoiceSampleResponse</code>
+- <code title="delete /voice_samples/{id}">client.voiceSamples.<a href="./src/resources/voice-samples.ts">delete</a>(id) -> void</code>
+- <code title="get /voice_samples/{id}">client.voiceSamples.<a href="./src/resources/voice-samples.ts">retrieve</a>(id) -> VoiceSampleResponse</code>
+- <code title="get /voice_samples/{id}/audio">client.voiceSamples.<a href="./src/resources/voice-samples.ts">retrieveAudio</a>(id, { ...params }) -> Response</code>
+- <code title="get /voice_samples/{id}/reference">client.voiceSamples.<a href="./src/resources/voice-samples.ts">retrieveReference</a>(id, { ...params }) -> VoiceSampleRetrieveReferenceResponse</code>

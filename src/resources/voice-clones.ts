@@ -143,6 +143,32 @@ export class VoiceClones extends APIResource {
       __binaryResponse: true,
     });
   }
+
+  /**
+   * Clones a stored voice sample with any provider and model. The sample is cut per
+   * model: 10 seconds, cut at a pause for Qwen3TTS, Bayan, and Resemble; up to 60
+   * seconds for Ultra; as is for Minimax. For models that use a transcript
+   * (Qwen3TTS, Bayan), `ref_text` is transcribed from that exact cut unless given.
+   * Automatic transcription is available only in US data locality; elsewhere, Bayan
+   * clones require `ref_text`. Preview the cut and its transcript with
+   * `GET /voice_samples/{id}/reference`. Ultra clones return `202` with status
+   * `pending`; all other models return `201` with status `active`.
+   *
+   * @example
+   * ```ts
+   * const voiceCloneResponse =
+   *   await client.voiceClones.fromSample({
+   *     name: 'Narrator (Qwen3TTS)',
+   *     voice_sample_id: '7a1c2e4b-5d6f-4a8b-9c0d-1e2f3a4b5c6d',
+   *     gender: 'female',
+   *     model_id: 'Qwen3TTS',
+   *     provider: 'telnyx',
+   *   });
+   * ```
+   */
+  fromSample(body: VoiceCloneFromSampleParams, options?: RequestOptions): APIPromise<VoiceCloneResponse> {
+    return this._client.post('/voice_clones/from_sample', { body, ...options });
+  }
 }
 
 export type VoiceCloneDataDefaultFlatPagination = DefaultFlatPagination<VoiceCloneData>;
@@ -210,12 +236,14 @@ export interface VoiceCloneData {
   record_type?: 'voice_clone';
 
   /**
-   * UUID of the source voice design. `null` for upload-based clones.
+   * UUID of the source voice design. `null` for clones created from an upload or a
+   * voice sample.
    */
   source_voice_design_id?: string | null;
 
   /**
-   * Version of the source voice design used. `null` for upload-based clones.
+   * Version of the source voice design used. `null` for clones created from an
+   * upload or a voice sample.
    */
   source_voice_design_version?: number | null;
 
@@ -229,6 +257,12 @@ export interface VoiceCloneData {
    * Timestamp when the voice clone was last updated.
    */
   updated_at?: string;
+
+  /**
+   * UUID of the voice sample this clone was created from or backs, if any. Becomes
+   * `null` when that voice sample is deleted.
+   */
+  voice_sample_id?: string | null;
 }
 
 /**
@@ -268,6 +302,12 @@ export interface VoiceDesignsPaginationMeta {
 
 export interface VoiceCloneListParams extends DefaultFlatPaginationParams {
   /**
+   * When `true`, only voice clones that `POST /voice_samples/from_clone` accepts:
+   * uploaded clones with their own stored audio that do not back a voice sample yet.
+   */
+  'filter[importable]'?: boolean;
+
+  /**
    * Filter by TTS model. Case-insensitive.
    */
   'filter[model_id]'?: 'Qwen3TTS' | 'Ultra' | 'Bayan' | 'speech-2.8-turbo' | 'Pro' | 'Turbo' | 'Urdu';
@@ -281,6 +321,12 @@ export interface VoiceCloneListParams extends DefaultFlatPaginationParams {
    * Filter by voice synthesis provider. Case-insensitive.
    */
   'filter[provider]'?: 'telnyx' | 'minimax' | 'resemble';
+
+  /**
+   * Only voice clones created from, or turned into, this voice sample. A malformed
+   * ID returns an empty list.
+   */
+  'filter[voice_sample_id]'?: string;
 
   /**
    * Sort order. Prefix with `-` for descending. Defaults to `-created_at`.
@@ -656,6 +702,60 @@ export interface VoiceCloneUpdateParams {
   language?: string;
 }
 
+export interface VoiceCloneFromSampleParams {
+  /**
+   * Name for the voice clone. Must not be blank and must be unique per organization
+   * and provider.
+   */
+  name: string;
+
+  /**
+   * UUID of the voice sample to clone from.
+   */
+  voice_sample_id: string;
+
+  /**
+   * Gender of the voice clone.
+   */
+  gender?: 'male' | 'female' | 'neutral';
+
+  /**
+   * Optional custom label describing the voice style.
+   */
+  label?: string;
+
+  /**
+   * Clone language. Defaults to the voice sample's language, mapped to the model's
+   * language code (for example `en` becomes `en-US` for Resemble `Pro`). A language
+   * the model doesn't support returns `422`.
+   */
+  language?: string;
+
+  /**
+   * Model to clone with. Valid `provider` and `model_id` pairs: `telnyx` with
+   * `Qwen3TTS`, `Ultra`, or `Bayan`; `minimax` with `speech-2.8-turbo`; `resemble`
+   * with `Pro`, `Turbo`, or `Urdu`. Any other pair returns `422`. Defaults to
+   * `Qwen3TTS` for `telnyx` or `speech-2.8-turbo` for `minimax`; required for
+   * `resemble`.
+   */
+  model_id?: 'Qwen3TTS' | 'Ultra' | 'Bayan' | 'speech-2.8-turbo' | 'Pro' | 'Turbo' | 'Urdu';
+
+  /**
+   * Voice clone provider. Defaults to `telnyx`.
+   */
+  provider?: 'telnyx' | 'minimax' | 'resemble';
+
+  /**
+   * Exact transcript of this model's cut, overriding the automatic one. Preview the
+   * cut and its transcript with `GET /voice_samples/{id}/reference`. When omitted,
+   * the sample's own `ref_text` is used if the cut keeps the whole sample; otherwise
+   * the cut is transcribed automatically, in US data locality only. Bayan needs a
+   * transcript, so outside US data locality pass `ref_text` unless the sample's own
+   * `ref_text` applies.
+   */
+  ref_text?: string;
+}
+
 export declare namespace VoiceClones {
   export {
     type VoiceCloneData as VoiceCloneData,
@@ -666,5 +766,6 @@ export declare namespace VoiceClones {
     type VoiceCloneCreateParams as VoiceCloneCreateParams,
     type VoiceCloneCreateFromUploadParams as VoiceCloneCreateFromUploadParams,
     type VoiceCloneUpdateParams as VoiceCloneUpdateParams,
+    type VoiceCloneFromSampleParams as VoiceCloneFromSampleParams,
   };
 }

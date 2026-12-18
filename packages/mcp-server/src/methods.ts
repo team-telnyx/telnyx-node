@@ -6960,6 +6960,12 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/voice_clones/{id}/sample',
   },
   {
+    clientCallName: 'client.voiceClones.fromSample',
+    fullyQualifiedName: 'voiceClones.fromSample',
+    httpMethod: 'post',
+    httpPath: '/voice_clones/from_sample',
+  },
+  {
     clientCallName: 'client.voiceDesigns.list',
     fullyQualifiedName: 'voiceDesigns.list',
     httpMethod: 'get',
@@ -9526,6 +9532,48 @@ export const sdkMethods: SdkMethod[] = [
     fullyQualifiedName: 'meetingBotLoginGroups.logins.delete',
     httpMethod: 'delete',
     httpPath: '/meeting_bot_login_groups/{id}/logins/{login_id}',
+  },
+  {
+    clientCallName: 'client.voiceSamples.list',
+    fullyQualifiedName: 'voiceSamples.list',
+    httpMethod: 'get',
+    httpPath: '/voice_samples',
+  },
+  {
+    clientCallName: 'client.voiceSamples.create',
+    fullyQualifiedName: 'voiceSamples.create',
+    httpMethod: 'post',
+    httpPath: '/voice_samples',
+  },
+  {
+    clientCallName: 'client.voiceSamples.fromClone',
+    fullyQualifiedName: 'voiceSamples.fromClone',
+    httpMethod: 'post',
+    httpPath: '/voice_samples/from_clone',
+  },
+  {
+    clientCallName: 'client.voiceSamples.delete',
+    fullyQualifiedName: 'voiceSamples.delete',
+    httpMethod: 'delete',
+    httpPath: '/voice_samples/{id}',
+  },
+  {
+    clientCallName: 'client.voiceSamples.retrieve',
+    fullyQualifiedName: 'voiceSamples.retrieve',
+    httpMethod: 'get',
+    httpPath: '/voice_samples/{id}',
+  },
+  {
+    clientCallName: 'client.voiceSamples.retrieveAudio',
+    fullyQualifiedName: 'voiceSamples.retrieveAudio',
+    httpMethod: 'get',
+    httpPath: '/voice_samples/{id}/audio',
+  },
+  {
+    clientCallName: 'client.voiceSamples.retrieveReference',
+    fullyQualifiedName: 'voiceSamples.retrieveReference',
+    httpMethod: 'get',
+    httpPath: '/voice_samples/{id}/reference',
   },
 ];
 

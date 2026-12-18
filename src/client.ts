@@ -1086,6 +1086,7 @@ import {
   VoiceCloneCreateParams,
   VoiceCloneData,
   VoiceCloneDataDefaultFlatPagination,
+  VoiceCloneFromSampleParams,
   VoiceCloneListParams,
   VoiceCloneResponse,
   VoiceCloneUpdateParams,
@@ -1106,6 +1107,18 @@ import {
   VoiceDesignSummaryDataDefaultFlatPagination,
   VoiceDesigns,
 } from './resources/voice-designs';
+import {
+  VoiceSampleCreateParams,
+  VoiceSampleData,
+  VoiceSampleDataDefaultFlatPagination,
+  VoiceSampleFromCloneParams,
+  VoiceSampleListParams,
+  VoiceSampleResponse,
+  VoiceSampleRetrieveAudioParams,
+  VoiceSampleRetrieveReferenceParams,
+  VoiceSampleRetrieveReferenceResponse,
+  VoiceSamples,
+} from './resources/voice-samples';
 import {
   VoiceSDKCallReport,
   VoiceSDKCallReportListParams,
@@ -3535,6 +3548,10 @@ export class Telnyx {
    * Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as.
    */
   meetingBotLoginGroups: API.MeetingBotLoginGroups = new API.MeetingBotLoginGroups(this);
+  /**
+   * Store reusable reference recordings and clone them with any voice clone provider and model.
+   */
+  voiceSamples: API.VoiceSamples = new API.VoiceSamples(this);
 }
 
 Telnyx.BrowserSessions = BrowserSessions;
@@ -3744,6 +3761,7 @@ Telnyx.SttIntegrations = SttIntegrations;
 Telnyx.AudioWatermarkDetections = AudioWatermarkDetections;
 Telnyx.AgentRepos = AgentRepos;
 Telnyx.MeetingBotLoginGroups = MeetingBotLoginGroups;
+Telnyx.VoiceSamples = VoiceSamples;
 
 export declare namespace Telnyx {
   export type RequestOptions = Opts.RequestOptions;
@@ -5521,6 +5539,7 @@ export declare namespace Telnyx {
     type VoiceCloneCreateParams as VoiceCloneCreateParams,
     type VoiceCloneCreateFromUploadParams as VoiceCloneCreateFromUploadParams,
     type VoiceCloneUpdateParams as VoiceCloneUpdateParams,
+    type VoiceCloneFromSampleParams as VoiceCloneFromSampleParams,
   };
 
   export {
@@ -6013,6 +6032,19 @@ export declare namespace Telnyx {
     type MeetingBotLoginGroupResponse as MeetingBotLoginGroupResponse,
     type MeetingBotLoginGroupListResponse as MeetingBotLoginGroupListResponse,
     type MeetingBotLoginGroupCreateParams as MeetingBotLoginGroupCreateParams,
+  };
+
+  export {
+    VoiceSamples as VoiceSamples,
+    type VoiceSampleData as VoiceSampleData,
+    type VoiceSampleResponse as VoiceSampleResponse,
+    type VoiceSampleRetrieveReferenceResponse as VoiceSampleRetrieveReferenceResponse,
+    type VoiceSampleDataDefaultFlatPagination as VoiceSampleDataDefaultFlatPagination,
+    type VoiceSampleListParams as VoiceSampleListParams,
+    type VoiceSampleCreateParams as VoiceSampleCreateParams,
+    type VoiceSampleFromCloneParams as VoiceSampleFromCloneParams,
+    type VoiceSampleRetrieveAudioParams as VoiceSampleRetrieveAudioParams,
+    type VoiceSampleRetrieveReferenceParams as VoiceSampleRetrieveReferenceParams,
   };
 
   export type APIError = API.APIError;

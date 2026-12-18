@@ -1706,6 +1706,7 @@ export {
   type VoiceCloneCreateParams,
   type VoiceCloneCreateFromUploadParams,
   type VoiceCloneUpdateParams,
+  type VoiceCloneFromSampleParams,
   type VoiceCloneDataDefaultFlatPagination,
 } from './voice-clones';
 export {
@@ -1730,6 +1731,18 @@ export {
   type VoiceSDKCallReportListParams,
   type VoiceSDKCallReportsDefaultFlatPagination,
 } from './voice-sdk-call-reports';
+export {
+  VoiceSamples,
+  type VoiceSampleData,
+  type VoiceSampleResponse,
+  type VoiceSampleRetrieveReferenceResponse,
+  type VoiceSampleListParams,
+  type VoiceSampleCreateParams,
+  type VoiceSampleFromCloneParams,
+  type VoiceSampleRetrieveAudioParams,
+  type VoiceSampleRetrieveReferenceParams,
+  type VoiceSampleDataDefaultFlatPagination,
+} from './voice-samples';
 export {
   WebSearch,
   type WebSearchResult,
