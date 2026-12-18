@@ -89,9 +89,10 @@ import {
   ActionUpdateClientStateResponse,
   Actions,
   AssistantMessage,
-  AwsVoiceSettings,
+  AwsVoiceSettings as ActionsAPIAwsVoiceSettings,
   CallControlCommandResult,
   CallControlCommandResultWithConversationID,
+  ConversationRelayBackgroundAudio,
   ConversationRelayInterruptible,
   ConversationRelayTranscriptionEngineConfig,
   DeepgramEnglishTranscriptionLanguage,
@@ -102,16 +103,16 @@ import {
   DeepgramNova3Config,
   DeepgramNova3MedicalConfig,
   DeveloperMessage,
-  ElevenLabsVoiceSettings,
+  ElevenLabsVoiceSettings as ActionsAPIElevenLabsVoiceSettings,
   GoogleTranscriptionLanguage,
   InterruptionSettings,
   Loopcount,
   PayPromptValue,
-  SonioxVoiceSettings,
+  SonioxVoiceSettings as ActionsAPISonioxVoiceSettings,
   StopRecordingRequest,
   SystemMessage,
   TelnyxTranscriptionLanguage,
-  TelnyxVoiceSettings,
+  TelnyxVoiceSettings as ActionsAPITelnyxVoiceSettings,
   ToolMessage,
   TranscriptionConfig,
   TranscriptionEngineAConfig,
@@ -590,7 +591,7 @@ export interface ConversationRelayEmbeddedConfig {
    *   `Max`, `TTS2`.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
    *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
-   *   `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
+   *   `s2-pro`, `drama-3`. `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -607,18 +608,147 @@ export interface ConversationRelayEmbeddedConfig {
   voice?: string;
 
   /**
-   * The settings associated with the voice selected
+   * The settings associated with the voice selected. `background_audio` sets audio
+   * that loops under the relay session for its whole duration.
    */
   voice_settings?:
-    | ActionsAPI.ElevenLabsVoiceSettings
-    | ActionsAPI.TelnyxVoiceSettings
-    | ActionsAPI.AwsVoiceSettings
-    | Shared.MinimaxVoiceSettings
-    | Shared.AzureVoiceSettings
-    | Shared.ResembleVoiceSettings
-    | Shared.InworldVoiceSettings
-    | Shared.XaiVoiceSettings
-    | ActionsAPI.SonioxVoiceSettings;
+    | ConversationRelayEmbeddedConfig.ElevenLabsVoiceSettings
+    | ConversationRelayEmbeddedConfig.TelnyxVoiceSettings
+    | ConversationRelayEmbeddedConfig.AwsVoiceSettings
+    | ConversationRelayEmbeddedConfig.MinimaxVoiceSettings
+    | ConversationRelayEmbeddedConfig.AzureVoiceSettings
+    | ConversationRelayEmbeddedConfig.ResembleVoiceSettings
+    | ConversationRelayEmbeddedConfig.InworldVoiceSettings
+    | ConversationRelayEmbeddedConfig.XAIVoiceSettings
+    | ConversationRelayEmbeddedConfig.SonioxVoiceSettings;
+}
+
+export namespace ConversationRelayEmbeddedConfig {
+  export interface ElevenLabsVoiceSettings extends ActionsAPI.ElevenLabsVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface TelnyxVoiceSettings extends ActionsAPI.TelnyxVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface AwsVoiceSettings extends ActionsAPI.AwsVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface MinimaxVoiceSettings extends Shared.MinimaxVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface AzureVoiceSettings extends Shared.AzureVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface ResembleVoiceSettings extends Shared.ResembleVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface InworldVoiceSettings extends Shared.InworldVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface XAIVoiceSettings extends Shared.XaiVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface SonioxVoiceSettings extends ActionsAPI.SonioxVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
 }
 
 /**
@@ -718,18 +848,148 @@ export interface ConversationRelayLanguage {
   voice?: string;
 
   /**
-   * The settings associated with the voice selected
+   * The settings associated with the voice selected. `background_audio` replaces the
+   * session's background audio while this language is active; a language without one
+   * uses the top-level `voice_settings.background_audio`.
    */
   voice_settings?:
-    | ActionsAPI.ElevenLabsVoiceSettings
-    | ActionsAPI.TelnyxVoiceSettings
-    | ActionsAPI.AwsVoiceSettings
-    | Shared.MinimaxVoiceSettings
-    | Shared.AzureVoiceSettings
-    | Shared.ResembleVoiceSettings
-    | Shared.InworldVoiceSettings
-    | Shared.XaiVoiceSettings
-    | ActionsAPI.SonioxVoiceSettings;
+    | ConversationRelayLanguage.ElevenLabsVoiceSettings
+    | ConversationRelayLanguage.TelnyxVoiceSettings
+    | ConversationRelayLanguage.AwsVoiceSettings
+    | ConversationRelayLanguage.MinimaxVoiceSettings
+    | ConversationRelayLanguage.AzureVoiceSettings
+    | ConversationRelayLanguage.ResembleVoiceSettings
+    | ConversationRelayLanguage.InworldVoiceSettings
+    | ConversationRelayLanguage.XAIVoiceSettings
+    | ConversationRelayLanguage.SonioxVoiceSettings;
+}
+
+export namespace ConversationRelayLanguage {
+  export interface ElevenLabsVoiceSettings extends ActionsAPI.ElevenLabsVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface TelnyxVoiceSettings extends ActionsAPI.TelnyxVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface AwsVoiceSettings extends ActionsAPI.AwsVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface MinimaxVoiceSettings extends Shared.MinimaxVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface AzureVoiceSettings extends Shared.AzureVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface ResembleVoiceSettings extends Shared.ResembleVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface InworldVoiceSettings extends Shared.InworldVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface XAIVoiceSettings extends Shared.XaiVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface SonioxVoiceSettings extends ActionsAPI.SonioxVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
 }
 
 export interface CustomSipHeader {
@@ -1528,7 +1788,7 @@ export namespace CallDialParams {
      * Maximum time Telnyx waits, in milliseconds, for the iOS call-screening prompt to
      * end after Premium AMD initially detects a `machine`. Used when
      * `answering_machine_detection` is `premium_ios_call_screening_detection`.
-     * Defaults to 5000 milliseconds.
+     * Defaults to 30000 milliseconds.
      */
     prompt_end_timeout_millis?: number;
 
@@ -1702,9 +1962,10 @@ export declare namespace Calls {
     Actions as Actions,
     type AIAssistantJoinParticipant as AIAssistantJoinParticipant,
     type AssistantMessage as AssistantMessage,
-    type AwsVoiceSettings as AwsVoiceSettings,
+    type ActionsAPIAwsVoiceSettings as AwsVoiceSettings,
     type CallControlCommandResult as CallControlCommandResult,
     type CallControlCommandResultWithConversationID as CallControlCommandResultWithConversationID,
+    type ConversationRelayBackgroundAudio as ConversationRelayBackgroundAudio,
     type ConversationRelayInterruptible as ConversationRelayInterruptible,
     type ConversationRelayTranscriptionEngineConfig as ConversationRelayTranscriptionEngineConfig,
     type DeepgramEnglishTranscriptionLanguage as DeepgramEnglishTranscriptionLanguage,
@@ -1715,16 +1976,16 @@ export declare namespace Calls {
     type DeepgramNova3Config as DeepgramNova3Config,
     type DeepgramNova3MedicalConfig as DeepgramNova3MedicalConfig,
     type DeveloperMessage as DeveloperMessage,
-    type ElevenLabsVoiceSettings as ElevenLabsVoiceSettings,
+    type ActionsAPIElevenLabsVoiceSettings as ElevenLabsVoiceSettings,
     type GoogleTranscriptionLanguage as GoogleTranscriptionLanguage,
     type InterruptionSettings as InterruptionSettings,
     type Loopcount as Loopcount,
     type PayPromptValue as PayPromptValue,
-    type SonioxVoiceSettings as SonioxVoiceSettings,
+    type ActionsAPISonioxVoiceSettings as SonioxVoiceSettings,
     type StopRecordingRequest as StopRecordingRequest,
     type SystemMessage as SystemMessage,
     type TelnyxTranscriptionLanguage as TelnyxTranscriptionLanguage,
-    type TelnyxVoiceSettings as TelnyxVoiceSettings,
+    type ActionsAPITelnyxVoiceSettings as TelnyxVoiceSettings,
     type ToolMessage as ToolMessage,
     type TranscriptionConfig as TranscriptionConfig,
     type TranscriptionEngineAConfig as TranscriptionEngineAConfig,

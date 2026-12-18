@@ -13,8 +13,26 @@ import { path } from '../../../internal/utils/path';
 export class Loa extends APIResource {
   /**
    * Point the enterprise's reputation settings at a new signed LOA document. This
-   * resets LOA approval to `pending`; the new document must be approved before
-   * additional phone numbers can be added.
+   * resets LOA approval to `pending` (and clears `loa_approved_at`); the new
+   * document must be approved before additional phone numbers can be added.
+   *
+   * Allowed while `loa_status` is `pending` or `rejected`. Once the LOA is
+   * `approved` the document is locked in, with one exception: when
+   * `loa_resign_required` is `true`, you may replace it with a document generated
+   * from a form that appoints Telnyx as RND Caller Agent (send its
+   * `loa_template_version`, see `GET .../reputation/loa`). That re-sign also resets
+   * `loa_status` to `pending`, so no numbers can be added until the new LOA is
+   * approved; `loa_resign_required` becomes `false` as soon as the new document is
+   * recorded, so ownership proof can be submitted right away.
+   *
+   * Failure modes:
+   *
+   * - `400` - LOA already approved and the change is not a required re-sign ("The
+   *   authorization document cannot be changed after it has been approved.").
+   * - `400` - `loa_template_version` is not a known Telnyx reputation LOA template
+   *   name (error code `10015`, `detail` lists the accepted names).
+   * - `404` - enterprise does not exist, does not belong to your account, or
+   *   reputation is not enabled.
    *
    * @example
    * ```ts
@@ -24,6 +42,7 @@ export class Loa extends APIResource {
    *     {
    *       loa_document_id:
    *         '2a7e8337-e803-4057-a4ae-26c40eb0bc6c',
+   *       loa_template_version: 'reputation_loa_v2',
    *     },
    *   );
    * ```
@@ -44,6 +63,9 @@ export class Loa extends APIResource {
    * provided). Sign it and upload it to the Telnyx Documents API
    * (`POST /v2/documents`, see https://developers.telnyx.com/api/documents) to
    * obtain the `loa_document_id` required by `POST .../reputation`.
+   * `GET .../reputation/loa` tells you which form is rendered; pass its
+   * `template_version` as `loa_template_version` together with the
+   * `loa_document_id`.
    *
    * @example
    * ```ts
@@ -67,6 +89,35 @@ export class Loa extends APIResource {
       headers: buildHeaders([{ Accept: 'application/pdf' }, options?.headers]),
       __binaryResponse: true,
     });
+  }
+
+  /**
+   * Describe the LOA form that `POST .../reputation/loa` renders today.
+   * `template_version` is the name of that form (the rendered PDF is named after
+   * it); send it back as `loa_template_version` when you enable reputation or
+   * replace the LOA with a document generated from that form. Always copy the value
+   * from this response rather than hard-coding a form name: the rendered form
+   * changes when Telnyx publishes a new version, and the value you send is recorded
+   * as the form that was signed. `rnd_caller_agent_appointment` tells you whether
+   * the form appoints Telnyx as the enterprise's Caller Agent for the FCC Reassigned
+   * Numbers Database (RND); a signed LOA with that appointment is required before
+   * phone numbers hosted with another provider can be verified (see
+   * `loa_resign_required` on the reputation settings).
+   *
+   * Failure modes:
+   *
+   * - `403` - Phone Number Reputation Terms of Service not accepted.
+   * - `404` - enterprise does not exist or does not belong to your account.
+   *
+   * @example
+   * ```ts
+   * const loas = await client.enterprises.reputation.loa.list(
+   *   '4a6192a4-573d-446d-b3ce-aff9117272a6',
+   * );
+   * ```
+   */
+  list(enterpriseID: string, options?: RequestOptions): APIPromise<LoaListResponse> {
+    return this._client.get(path`/enterprises/${enterpriseID}/reputation/loa`, options);
   }
 }
 
@@ -143,6 +194,29 @@ export interface AgentInput {
   extended_address?: string | null;
 }
 
+export interface LoaListResponse {
+  data: LoaListResponse.Data;
+}
+
+export namespace LoaListResponse {
+  export interface Data {
+    /**
+     * `true` when the form appoints Telnyx as the enterprise's Caller Agent for the
+     * FCC Reassigned Numbers Database (`reputation_loa_v2` and later). A signed LOA
+     * with this appointment is required before numbers hosted with another provider
+     * can be verified.
+     */
+    rnd_caller_agent_appointment: boolean;
+
+    /**
+     * Name of the LOA form that `POST .../reputation/loa` renders today; the rendered
+     * PDF is named `<template_version>.pdf`. Send it as `loa_template_version` with a
+     * document generated from this form.
+     */
+    template_version: string;
+  }
+}
+
 export interface LoaUpdateParams {
   /**
    * Id of the new signed LOA document (from the Telnyx Documents API). Changing it
@@ -150,6 +224,16 @@ export interface LoaUpdateParams {
    * be added.
    */
   loa_document_id: string;
+
+  /**
+   * Name of the Telnyx LOA form the document was generated from, as returned in
+   * `template_version` by `GET .../reputation/loa` at the time you rendered it. Copy
+   * that value; do not hard-code a form name. Recorded with the document so Telnyx
+   * knows which form was signed. Omit when uploading a letter that was not generated
+   * by Telnyx. `400` (error code `10015`) when the value is not a known Telnyx
+   * reputation LOA template name.
+   */
+  loa_template_version?: string;
 }
 
 export interface LoaRenderParams {
@@ -214,6 +298,7 @@ export namespace LoaRenderParams {
 export declare namespace Loa {
   export {
     type AgentInput as AgentInput,
+    type LoaListResponse as LoaListResponse,
     type LoaUpdateParams as LoaUpdateParams,
     type LoaRenderParams as LoaRenderParams,
   };

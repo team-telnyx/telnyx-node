@@ -66,6 +66,7 @@ describe('resource sandboxes', () => {
       name: 'train-run-42',
       queue_timeout: 1800,
       readiness_probe: { tcp_port: 1, exec: null },
+      secrets: ['_1k__0'],
       tags: { project: 'llm-ft' },
       timeout: 36000,
       workdir: '/app',

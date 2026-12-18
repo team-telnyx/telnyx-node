@@ -7,7 +7,13 @@ export {
   type ExternalVerificationWrapped,
   type ExternalVerificationCreateParams,
 } from './external-verification';
-export { Loa, type AgentInput, type LoaUpdateParams, type LoaRenderParams } from './loa';
+export {
+  Loa,
+  type AgentInput,
+  type LoaListResponse,
+  type LoaUpdateParams,
+  type LoaRenderParams,
+} from './loa';
 export {
   Numbers,
   type ReputationNumberSource,
