@@ -1300,6 +1300,7 @@ const fuse = new Fuse(
     'client.enterprises.reputation.numbers.refresh',
     'client.enterprises.reputation.numbers.retrieve',
     'client.enterprises.reputation.numbers.retrieveOwnership',
+    'client.enterprises.reputation.loa.list',
     'client.enterprises.reputation.loa.render',
     'client.enterprises.reputation.loa.update',
     'client.enterprises.reputation.remediation.create',

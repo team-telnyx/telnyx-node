@@ -117,7 +117,6 @@ export type AnchorsiteOverride =
   | 'Amsterdam, Netherlands'
   | 'London, UK'
   | 'Toronto, Canada'
-  | 'Vancouver, Canada'
   | 'Frankfurt, Germany';
 
 /**

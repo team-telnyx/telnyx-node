@@ -5599,11 +5599,13 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/enterprises/reputation/loa.ts">AgentInput</a></code>
+- <code><a href="./src/resources/enterprises/reputation/loa.ts">LoaListResponse</a></code>
 
 Methods:
 
 - <code title="patch /enterprises/{enterprise_id}/reputation/loa">client.enterprises.reputation.loa.<a href="./src/resources/enterprises/reputation/loa.ts">update</a>(enterpriseID, { ...params }) -> EnterpriseReputationPublicWrapped</code>
 - <code title="post /enterprises/{enterprise_id}/reputation/loa">client.enterprises.reputation.loa.<a href="./src/resources/enterprises/reputation/loa.ts">render</a>(enterpriseID, { ...params }) -> Response</code>
+- <code title="get /enterprises/{enterprise_id}/reputation/loa">client.enterprises.reputation.loa.<a href="./src/resources/enterprises/reputation/loa.ts">list</a>(enterpriseID) -> LoaListResponse</code>
 
 ### Remediation
 

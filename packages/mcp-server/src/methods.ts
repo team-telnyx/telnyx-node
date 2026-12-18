@@ -7158,6 +7158,12 @@ export const sdkMethods: SdkMethod[] = [
     httpPath: '/enterprises/{enterprise_id}/reputation/loa',
   },
   {
+    clientCallName: 'client.enterprises.reputation.loa.list',
+    fullyQualifiedName: 'enterprises.reputation.loa.list',
+    httpMethod: 'get',
+    httpPath: '/enterprises/{enterprise_id}/reputation/loa',
+  },
+  {
     clientCallName: 'client.enterprises.reputation.remediation.list',
     fullyQualifiedName: 'enterprises.reputation.remediation.list',
     httpMethod: 'get',
