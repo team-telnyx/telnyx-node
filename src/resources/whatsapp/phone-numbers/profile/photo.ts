@@ -14,7 +14,7 @@ import { path } from '../../../../internal/utils/path';
  */
 export class Photo extends APIResource {
   /**
-   * Removes the business-profile photo from the specified WhatsApp phone number.
+   * Delete the profile photo of a WhatsApp phone number.
    *
    * @example
    * ```ts
@@ -24,15 +24,14 @@ export class Photo extends APIResource {
    * ```
    */
   delete(phoneNumber: string, options?: RequestOptions): APIPromise<void> {
-    return this._client.delete(path`/v2/whatsapp/phone_numbers/${phoneNumber}/profile/photo`, {
+    return this._client.delete(path`/whatsapp/phone_numbers/${phoneNumber}/profile/photo`, {
       ...options,
       headers: buildHeaders([{ Accept: '*/*' }, options?.headers]),
     });
   }
 
   /**
-   * Uploads and assigns a business-profile photo to the specified WhatsApp phone
-   * number.
+   * Upload a new profile photo for a WhatsApp phone number.
    *
    * @example
    * ```ts
@@ -49,14 +48,13 @@ export class Photo extends APIResource {
     options?: RequestOptions,
   ): APIPromise<PhotoUploadResponse> {
     return this._client.post(
-      path`/v2/whatsapp/phone_numbers/${phoneNumber}/profile/photo`,
+      path`/whatsapp/phone_numbers/${phoneNumber}/profile/photo`,
       multipartFormRequestOptions({ body, ...options }, this._client),
     );
   }
 
   /**
-   * Returns the current business-profile photo for the specified WhatsApp phone
-   * number.
+   * Retrieve the profile photo of a WhatsApp phone number.
    *
    * @example
    * ```ts
@@ -67,7 +65,7 @@ export class Photo extends APIResource {
    * ```
    */
   retrieve(phoneNumber: string, options?: RequestOptions): APIPromise<PhotoRetrieveResponse> {
-    return this._client.get(path`/v2/whatsapp/phone_numbers/${phoneNumber}/profile/photo`, options);
+    return this._client.get(path`/whatsapp/phone_numbers/${phoneNumber}/profile/photo`, options);
   }
 }
 

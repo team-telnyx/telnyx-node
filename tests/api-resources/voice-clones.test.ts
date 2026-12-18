@@ -26,9 +26,11 @@ describe('resource voiceClones', () => {
     await expect(
       client.voiceClones.list(
         {
+          'filter[importable]': true,
           'filter[model_id]': 'Qwen3TTS',
           'filter[name]': 'filter[name]',
           'filter[provider]': 'telnyx',
+          'filter[voice_sample_id]': '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
           'page[number]': 1,
           'page[size]': 1,
           sort: 'name',
@@ -139,6 +141,35 @@ describe('resource voiceClones', () => {
       name: 'updated-clone',
       gender: 'male',
       language: 'language',
+    });
+  });
+
+  // Mock server tests are disabled
+  test.skip('fromSample: only required params', async () => {
+    const responsePromise = client.voiceClones.fromSample({
+      name: 'Narrator (Qwen3TTS)',
+      voice_sample_id: '7a1c2e4b-5d6f-4a8b-9c0d-1e2f3a4b5c6d',
+    });
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  // Mock server tests are disabled
+  test.skip('fromSample: required and optional params', async () => {
+    const response = await client.voiceClones.fromSample({
+      name: 'Narrator (Qwen3TTS)',
+      voice_sample_id: '7a1c2e4b-5d6f-4a8b-9c0d-1e2f3a4b5c6d',
+      gender: 'female',
+      label: 'label',
+      language: 'language',
+      model_id: 'Qwen3TTS',
+      provider: 'telnyx',
+      ref_text: 'ref_text',
     });
   });
 });

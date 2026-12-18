@@ -53,7 +53,6 @@ import {
   RunUpdateParams,
   Runs,
 } from './runs/runs';
-import * as TestSuitesRunsAPI from '../assistants/tests/test-suites/runs';
 import { APIPromise } from '../../../core/api-promise';
 import {
   DefaultFlatPagination,
@@ -212,10 +211,20 @@ export type MissionDataDefaultFlatPagination = DefaultFlatPagination<MissionData
 export interface EventsListResponse {
   data: Array<EventsAPI.EventData>;
 
-  meta: TestSuitesRunsAPI.Meta;
+  meta: InferenceMissionsMeta;
 }
 
 export type ExecutionMode = 'external' | 'managed';
+
+export interface InferenceMissionsMeta {
+  page_number: number;
+
+  page_size: number;
+
+  total_pages: number;
+
+  total_results: number;
+}
 
 export interface MissionData {
   created_at: string;
@@ -289,6 +298,7 @@ export declare namespace Missions {
   export {
     type EventsListResponse as EventsListResponse,
     type ExecutionMode as ExecutionMode,
+    type InferenceMissionsMeta as InferenceMissionsMeta,
     type MissionData as MissionData,
     type MissionResponse as MissionResponse,
     type MissionCloneMissionResponse as MissionCloneMissionResponse,

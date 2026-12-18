@@ -114,10 +114,22 @@ export interface SqlDatabase {
   record_type?: string;
 
   /**
+   * Region hosting the database, set at creation. Absent for databases hosted in the
+   * platform's default region.
+   */
+  region?: string;
+
+  /**
    * Provisioning status. A database is usable once `status` is `provision_ok`. Once
    * deletion completes, the database no longer appears in the API.
    */
   status?: 'pending' | 'provision_ok' | 'provision_failed' | 'deleting' | 'delete_failed';
+
+  /**
+   * Region holding the database's artifacts (export dumps and import upload slots),
+   * mapped from `region` at create. Present only when `region` is set.
+   */
+  storage_region?: string;
 
   updated_at?: string;
 }
@@ -149,6 +161,14 @@ export interface SqldbCreateParams {
    * with a letter or number.
    */
   name: string;
+
+  /**
+   * Region to host the database in, for example `us-east-2` or `eu-west-1`. The
+   * region is fixed at creation and cannot be changed later. Omitted values place
+   * the database in the platform's default region; regional responses expose the
+   * value as `region`.
+   */
+  region?: string;
 }
 
 export interface SqldbDeleteParams {

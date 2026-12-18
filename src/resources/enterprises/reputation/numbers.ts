@@ -62,8 +62,18 @@ export class Numbers extends APIResource {
    * and the enterprise's ownership proof must be approved first
    * (`POST /enterprises/{enterprise_id}/reputation/external_verification`);
    * otherwise the request fails with a 400 whose `detail` contains
-   * `external_verification_required`. Ownership of such numbers is checked every
-   * day.
+   * `external_verification_required`. Once the ownership proof is approved, numbers
+   * hosted with another provider are still rejected while the reputation settings
+   * report `loa_resign_required: true`: a 400 whose per-number `detail` has the form
+   * `+13127367000: loa_resign_required: ...` (the `external_verification_required`
+   * check runs first, so an unapproved proof is reported as that instead). To clear
+   * it, render the current form (`GET .../reputation/loa` for its
+   * `template_version`, `POST .../reputation/loa` for the PDF), sign and upload it
+   * to the Documents API, then `PATCH .../reputation/loa` with the new
+   * `loa_document_id` and `loa_template_version`. The request is atomic, so one
+   * rejected number fails the whole request; Telnyx-hosted numbers are only affected
+   * when the same request also contains external numbers. Ownership of such numbers
+   * is checked every day.
    *
    * @example
    * ```ts

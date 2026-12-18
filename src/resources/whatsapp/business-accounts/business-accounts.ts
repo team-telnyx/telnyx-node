@@ -5,8 +5,6 @@ import * as PhoneNumbersAPI from './phone-numbers';
 import {
   PhoneNumberInitializeVerificationParams,
   PhoneNumberListParams,
-  PhoneNumberListResponse,
-  PhoneNumberListResponsesDefaultFlatPagination,
   PhoneNumbers,
 } from './phone-numbers';
 import * as SettingsAPI from './settings';
@@ -35,7 +33,8 @@ export class BusinessAccounts extends APIResource {
   settings: SettingsAPI.Settings = new SettingsAPI.Settings(this._client);
 
   /**
-   * Returns WhatsApp Business Accounts linked to the authenticated Telnyx account.
+   * Retrieve a list of the WhatsApp Business Accounts (WABAs) connected to your
+   * Telnyx account.
    *
    * @example
    * ```ts
@@ -50,15 +49,14 @@ export class BusinessAccounts extends APIResource {
     options?: RequestOptions,
   ): PagePromise<BusinessAccountListResponsesDefaultFlatPagination, BusinessAccountListResponse> {
     return this._client.getAPIList(
-      '/v2/whatsapp/business_accounts',
+      '/whatsapp/business_accounts',
       DefaultFlatPagination<BusinessAccountListResponse>,
       { query, ...options },
     );
   }
 
   /**
-   * Unlinks and deletes the specified WhatsApp Business Account resource from
-   * Telnyx.
+   * Delete a WhatsApp Business Account connection from your Telnyx account.
    *
    * @example
    * ```ts
@@ -66,14 +64,14 @@ export class BusinessAccounts extends APIResource {
    * ```
    */
   delete(id: string, options?: RequestOptions): APIPromise<void> {
-    return this._client.delete(path`/v2/whatsapp/business_accounts/${id}`, {
+    return this._client.delete(path`/whatsapp/business_accounts/${id}`, {
       ...options,
       headers: buildHeaders([{ Accept: '*/*' }, options?.headers]),
     });
   }
 
   /**
-   * Returns the configuration and status of the specified WhatsApp Business Account.
+   * Retrieve the details of a specific WhatsApp Business Account.
    *
    * @example
    * ```ts
@@ -82,7 +80,7 @@ export class BusinessAccounts extends APIResource {
    * ```
    */
   retrieve(id: string, options?: RequestOptions): APIPromise<BusinessAccountRetrieveResponse> {
-    return this._client.get(path`/v2/whatsapp/business_accounts/${id}`, options);
+    return this._client.get(path`/whatsapp/business_accounts/${id}`, options);
   }
 }
 
@@ -202,8 +200,6 @@ export declare namespace BusinessAccounts {
 
   export {
     PhoneNumbers as PhoneNumbers,
-    type PhoneNumberListResponse as PhoneNumberListResponse,
-    type PhoneNumberListResponsesDefaultFlatPagination as PhoneNumberListResponsesDefaultFlatPagination,
     type PhoneNumberListParams as PhoneNumberListParams,
     type PhoneNumberInitializeVerificationParams as PhoneNumberInitializeVerificationParams,
   };
