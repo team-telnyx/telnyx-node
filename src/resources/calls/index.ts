@@ -7,6 +7,7 @@ export {
   type AwsVoiceSettings,
   type CallControlCommandResult,
   type CallControlCommandResultWithConversationID,
+  type ConversationRelayBackgroundAudio,
   type ConversationRelayInterruptible,
   type ConversationRelayTranscriptionEngineConfig,
   type DeepgramEnglishTranscriptionLanguage,

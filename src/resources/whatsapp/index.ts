@@ -19,7 +19,6 @@ export {
 export {
   PhoneNumbers,
   type WhatsappPhoneResponse,
-  type PhoneNumberListResponse,
   type PhoneNumberGetResponse,
   type PhoneNumberRetrieveConversationWindowResponse,
   type PhoneNumberRetrievePhoneNumberResponse,
@@ -28,7 +27,7 @@ export {
   type PhoneNumberVerifyParams,
   type PhoneNumberRetrieveConversationWindowParams,
   type PhoneNumberGetParams,
-  type PhoneNumberListResponsesDefaultFlatPagination,
+  type WhatsappPhoneResponsesDefaultFlatPagination,
 } from './phone-numbers/index';
 export {
   Signup,

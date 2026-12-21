@@ -10,7 +10,11 @@ export interface BucketIDs {
   /**
    * List of
    * [embedded storage buckets](https://developers.telnyx.com/api-reference/embeddings/embed-documents)
-   * to use for retrieval-augmented generation.
+   * to use for retrieval-augmented generation. Multiple buckets can be searched
+   * through a single retrieval tool: list them all here. An assistant allows only
+   * one tool of type `retrieval` (HTTP 400 with error code 10015 otherwise), so a
+   * per-language or per-topic knowledge base is added by appending its bucket id to
+   * this array, not by attaching a second retrieval tool.
    */
   bucket_ids: Array<string>;
 

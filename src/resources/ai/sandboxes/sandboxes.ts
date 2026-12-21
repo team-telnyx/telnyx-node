@@ -72,9 +72,9 @@ export class Sandboxes extends APIResource {
    * `GET /ai/sandboxes/{sandbox_id}/wait`.
    *
    * Set `gpu` to a type and a count from its `allowed_counts`, as listed by
-   * `GET /ai/sandbox-gpu-types`. Currently each type lists one count, its node's GPU
-   * count, so a sandbox rents a whole GPU node. Its CPU, memory and disk come from
-   * the type.
+   * `GET /ai/sandbox-gpu-types`: from one GPU up to the type's largest count, which
+   * is a whole GPU node. The sandbox's CPU, memory and disk are the type's per-GPU
+   * sizes × the count.
    *
    * Defaults: `timeout` 300 s (send `null` for no limit), `queue_timeout` 600 s,
    * network mode `public`.
@@ -83,6 +83,14 @@ export class Sandboxes extends APIResource {
    * `queue_timeout`; queued and preparing time isn't billed. A create that would
    * take your organization over its GPU limit for the type fails at once with
    * `quota_exceeded`; contact support to raise the limit.
+   *
+   * Each identifier in `secrets` names one of your organization's integration
+   * secrets and becomes an environment variable named by the identifier in upper
+   * case (`hf_token` → `HF_TOKEN`), holding the secret's value when the sandbox
+   * starts. Only `bearer` secrets whose identifiers are lowercase letters, digits
+   * and `_` (not starting with a digit) can be named; anything else fails at once
+   * with `invalid_env` or `unknown_secret`. A secret deleted before the sandbox
+   * starts ends it with `secret_not_found`.
    *
    * Send an `Idempotency-Key`: if the response is lost, a retry with the same key
    * returns the same sandbox instead of starting (and billing) a second one.
@@ -314,13 +322,12 @@ export type SandboxesDefaultFlatPagination = DefaultFlatPagination<Sandbox>;
 /**
  * The GPU type and count to rent. Only types listed by `GET /ai/sandbox-gpu-types`
  * are accepted, with a count from their `allowed_counts`; anything else fails with
- * `resources_not_allowed`. Currently each type lists one count, so the sandbox
- * gets a whole node of that type.
+ * `resources_not_allowed`. The type's largest count is a whole node of that type.
  */
 export interface GPUSpec {
   /**
-   * A count from the type's `allowed_counts`. Currently that's the node's GPU count,
-   * so the sandbox rents a whole node.
+   * A count from the type's `allowed_counts`: from one GPU up to the node's GPU
+   * count, which rents the whole node.
    */
   count: number;
 
@@ -511,6 +518,12 @@ export interface Sandbox {
   resolved: Sandbox.Resolved | null;
 
   /**
+   * The identifiers of the integration secrets given to the sandbox as environment
+   * variables. Values are never shown.
+   */
+  secrets: Array<string>;
+
+  /**
    * When it entered `running`.
    */
   started_at: string | null;
@@ -534,12 +547,12 @@ export interface Sandbox {
 
   /**
    * Why the sandbox ended, when there's more to say than `termination_reason`. Set
-   * in two cases only. With `image_pull_failed`, before the sandbox ran: the
+   * in three cases only. With `image_pull_failed`, before the sandbox ran: the
    * registry's own message, or what Telnyx's checks of the image found (the
    * reference, the image's platform, ENTRYPOINT/CMD, WorkingDir or User). Text from
    * your registry is shown as received, cleaned of control characters. With
    * `internal_error`: a short reason from Telnyx, such as the sandbox's disk not
-   * being ready.
+   * being ready. With `secret_not_found`: which secret couldn't be read, and why.
    */
   termination_message: string | null;
 
@@ -549,8 +562,10 @@ export interface Sandbox {
    * - Before running: `queue_timeout`, `terminated_by_user` (cancelled while
    *   queued), `image_pull_failed` (the image can't be used; `termination_message`
    *   says why when it's known), `no_command` (the image has no ENTRYPOINT or CMD
-   *   and no `command` was given), `account_suspended`, `killed_by_operator`,
-   *   `spend_limit_reached`, `internal_error`.
+   *   and no `command` was given), `secret_not_found` (a secret named in `secrets`
+   *   couldn't be read when the sandbox started; `termination_message` says which),
+   *   `account_suspended`, `killed_by_operator`, `spend_limit_reached`,
+   *   `internal_error`.
    * - From running: `exit` (see `exit_code`), `timeout`, `idle_timeout`,
    *   `terminated_by_user`, `oom_killed`, `disk_limit_exceeded`,
    *   `account_suspended`, `killed_by_operator`, `spend_limit_reached`, `node_lost`,
@@ -568,6 +583,7 @@ export interface Sandbox {
     | 'terminated_by_user'
     | 'image_pull_failed'
     | 'no_command'
+    | 'secret_not_found'
     | 'oom_killed'
     | 'disk_limit_exceeded'
     | 'account_suspended'
@@ -989,8 +1005,8 @@ export interface SandboxListParams extends DefaultFlatPaginationParams {
 export interface SandboxCreateParams {
   /**
    * Body param: The GPU type and a count from its `allowed_counts`, as listed by
-   * `GET /ai/sandbox-gpu-types`. Currently that's the node's GPU count, so the
-   * sandbox gets a whole node of that type, with the type's CPU, memory and disk.
+   * `GET /ai/sandbox-gpu-types`. The sandbox gets that many GPUs of the type, with
+   * the type's per-GPU CPU, memory and disk × the count.
    */
   gpu: GPUSpec;
 
@@ -1024,7 +1040,8 @@ export interface SandboxCreateParams {
   /**
    * Body param: Environment variables, on top of the image's. Names must be POSIX
    * names and can't start with `TELNYX_SANDBOX_`; at most 256 variables, 32 KiB each
-   * and 256 KiB in total (else `invalid_env`).
+   * and 256 KiB in total (else `invalid_env`). A secret wins over a plain variable
+   * of the same name.
    */
   env?: { [key: string]: string };
 
@@ -1069,6 +1086,19 @@ export interface SandboxCreateParams {
    * exactly one of `tcp_port` or `exec`; the other may be omitted or `null`.
    */
   readiness_probe?: ReadinessProbe | null;
+
+  /**
+   * Body param: Identifiers of integration secrets, each given to the sandbox as an
+   * environment variable named by the identifier in upper case (`hf_token` →
+   * `HF_TOKEN`), holding the secret's value when the sandbox starts. Identifiers
+   * must be lowercase letters, digits and `_`, not starting with a digit, at most
+   * 253 characters; at most 32 secrets, none twice (else `invalid_env`). Only
+   * `bearer` secrets of your organization can be named (else `unknown_secret`). A
+   * secret wins over an `env` variable of the same name. Values are never stored or
+   * returned. If a secret is deleted before the sandbox starts, the sandbox ends
+   * with `secret_not_found`.
+   */
+  secrets?: Array<string>;
 
   /**
    * Body param: Your own key/value labels, e.g. `{"project": "llm-ft"}`. At most 20

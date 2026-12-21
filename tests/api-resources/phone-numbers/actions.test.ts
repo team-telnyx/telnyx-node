@@ -68,4 +68,28 @@ describe('resource actions', () => {
       emergency_enabled: true,
     });
   });
+
+  // Mock server tests are disabled
+  test.skip('updateDisablePidfloMime', async () => {
+    const responsePromise = client.phoneNumbers.actions.updateDisablePidfloMime('1293384261075731499');
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  // Mock server tests are disabled
+  test.skip('updateEnablePidfloMime', async () => {
+    const responsePromise = client.phoneNumbers.actions.updateEnablePidfloMime('1293384261075731499');
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
 });
