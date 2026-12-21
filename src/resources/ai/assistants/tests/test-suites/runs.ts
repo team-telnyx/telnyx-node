@@ -1,6 +1,7 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../../../../../core/resource';
+import * as DeletedAPI from '../../deleted';
 import * as RunsAPI from '../runs';
 import { TestRunResponsesDefaultFlatPagination } from '../runs';
 import { APIPromise } from '../../../../../core/api-promise';
@@ -72,13 +73,9 @@ export class Runs extends APIResource {
 }
 
 export interface Meta {
-  page_number: number;
+  next_cursor?: string;
 
-  page_size: number;
-
-  total_pages: number;
-
-  total_results: number;
+  page_size?: number;
 }
 
 /**
@@ -96,7 +93,7 @@ export interface PaginatedTestRunList {
   /**
    * Pagination metadata including total counts and current page info.
    */
-  meta: Meta;
+  meta: DeletedAPI.InferenceEmbeddingMeta;
 }
 
 export type RunTriggerResponse = Array<RunsAPI.TestRunResponse>;

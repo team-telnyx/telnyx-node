@@ -1,5 +1,17 @@
 # Changelog
 
+## [7.36.0](https://github.com/team-telnyx/telnyx-node/compare/v7.35.0...v7.36.0) (2026-12-21)
+
+
+### Features
+
+* promote from staging a6f2ed6 ([932c8f6](https://github.com/team-telnyx/telnyx-node/commit/932c8f6de92ff84126a89b8da12eadfd21a89c8a))
+
+
+### Bug Fixes
+
+* **ci:** verify staging-only receipt removal during reconciliation ([#568](https://github.com/team-telnyx/telnyx-node/issues/568)) ([b791b1b](https://github.com/team-telnyx/telnyx-node/commit/b791b1bc57c07bc389bbcae0183dc967caedea3b))
+
 ## [7.35.0](https://github.com/team-telnyx/telnyx-node/compare/v7.34.0...v7.35.0) (2026-12-12)
 
 

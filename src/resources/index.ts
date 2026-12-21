@@ -63,6 +63,12 @@ export {
   type AgentGatewaysDefaultFlatPagination,
 } from './agent-gateways/agent-gateways';
 export {
+  AgentRepos,
+  type Envelope,
+  type AgentRepoRetrieveEventsResponse,
+  type AgentRepoRetrieveEventsParams,
+} from './agent-repos/agent-repos';
+export {
   AlphanumericSenderIDs,
   type AlphanumericSenderID,
   type MessagingPaginationMeta0b38e7044b,
@@ -765,6 +771,13 @@ export {
   type MediaUpdateParams,
 } from './media';
 export { MeetingBot } from './meeting-bot/meeting-bot';
+export {
+  MeetingBotLoginGroups,
+  type MeetingBotLoginGroup,
+  type MeetingBotLoginGroupResponse,
+  type MeetingBotLoginGroupListResponse,
+  type MeetingBotLoginGroupCreateParams,
+} from './meeting-bot-login-groups/meeting-bot-login-groups';
 export {
   MeetingSessions,
   type MeetingSession,
@@ -1693,6 +1706,7 @@ export {
   type VoiceCloneCreateParams,
   type VoiceCloneCreateFromUploadParams,
   type VoiceCloneUpdateParams,
+  type VoiceCloneFromSampleParams,
   type VoiceCloneDataDefaultFlatPagination,
 } from './voice-clones';
 export {
@@ -1717,6 +1731,18 @@ export {
   type VoiceSDKCallReportListParams,
   type VoiceSDKCallReportsDefaultFlatPagination,
 } from './voice-sdk-call-reports';
+export {
+  VoiceSamples,
+  type VoiceSampleData,
+  type VoiceSampleResponse,
+  type VoiceSampleRetrieveReferenceResponse,
+  type VoiceSampleListParams,
+  type VoiceSampleCreateParams,
+  type VoiceSampleFromCloneParams,
+  type VoiceSampleRetrieveAudioParams,
+  type VoiceSampleRetrieveReferenceParams,
+  type VoiceSampleDataDefaultFlatPagination,
+} from './voice-samples';
 export {
   WebSearch,
   type WebSearchResult,

@@ -124,6 +124,7 @@ describe('resource conversations', () => {
     const response = await client.ai.conversations.addMessage('182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', {
       role: 'Role',
       content: '',
+      ended_at: '2019-12-27T18:11:19.117Z',
       metadata: { foo: 'string' },
       name: 'Name',
       sent_at: '2024-01-23T18:10:02.574Z',

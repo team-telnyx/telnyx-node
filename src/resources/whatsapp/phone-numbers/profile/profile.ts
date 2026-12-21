@@ -14,7 +14,7 @@ export class Profile extends APIResource {
   photo: PhotoAPI.Photo = new PhotoAPI.Photo(this._client);
 
   /**
-   * Returns the business profile displayed for the specified WhatsApp phone number.
+   * Retrieve the WhatsApp business profile associated with a phone number.
    *
    * @example
    * ```ts
@@ -25,12 +25,11 @@ export class Profile extends APIResource {
    * ```
    */
   retrieve(phoneNumber: string, options?: RequestOptions): APIPromise<ProfileRetrieveResponse> {
-    return this._client.get(path`/v2/whatsapp/phone_numbers/${phoneNumber}/profile`, options);
+    return this._client.get(path`/whatsapp/phone_numbers/${phoneNumber}/profile`, options);
   }
 
   /**
-   * Updates the supplied business-profile fields for the specified WhatsApp phone
-   * number.
+   * Update the WhatsApp business profile associated with a phone number.
    *
    * @example
    * ```ts
@@ -55,7 +54,7 @@ export class Profile extends APIResource {
     body: ProfileUpdateParams,
     options?: RequestOptions,
   ): APIPromise<ProfileUpdateResponse> {
-    return this._client.patch(path`/v2/whatsapp/phone_numbers/${phoneNumber}/profile`, { body, ...options });
+    return this._client.patch(path`/whatsapp/phone_numbers/${phoneNumber}/profile`, { body, ...options });
   }
 }
 

@@ -91,6 +91,7 @@ export {
 export {
   Deleted,
   type DeletedAssistant,
+  type InferenceEmbeddingMeta,
   type DeletedListParams,
   type DeletedAssistantsDefaultFlatPagination,
 } from './deleted';

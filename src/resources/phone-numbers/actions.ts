@@ -1,6 +1,7 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../../core/resource';
+import * as PhoneNumbersAPI from './phone-numbers';
 import * as VoiceAPI from './voice';
 import { APIPromise } from '../../core/api-promise';
 import { DefaultFlatPagination } from '../../core/pagination';
@@ -75,6 +76,48 @@ export class Actions extends APIResource {
     options?: RequestOptions,
   ): APIPromise<ActionEnableEmergencyResponse> {
     return this._client.post(path`/phone_numbers/${id}/actions/enable_emergency`, { body, ...options });
+  }
+
+  /**
+   * Disable dynamic emergency calling with PIDF-LO MIME on this phone number. If
+   * standard emergency calling is active, its registered address and configuration
+   * stay in effect. Send the request without a body.
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.phoneNumbers.actions.updateDisablePidfloMime(
+   *     '1293384261075731499',
+   *   );
+   * ```
+   */
+  updateDisablePidfloMime(
+    id: string,
+    options?: RequestOptions,
+  ): APIPromise<ActionUpdateDisablePidfloMimeResponse> {
+    return this._client.patch(path`/phone_numbers/${id}/actions/disable_pidflo_mime`, options);
+  }
+
+  /**
+   * Enable dynamic emergency calling so the caller can supply a location in a
+   * PIDF-LO MIME attachment in the SIP INVITE. The account must have accepted the
+   * emergency calling terms, and the number must be eligible for updates. Numbers
+   * using Operator Connect dynamic emergency calling are ineligible. Standard
+   * emergency calling can remain active. Send the request without a body.
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.phoneNumbers.actions.updateEnablePidfloMime(
+   *     '1293384261075731499',
+   *   );
+   * ```
+   */
+  updateEnablePidfloMime(
+    id: string,
+    options?: RequestOptions,
+  ): APIPromise<ActionUpdateEnablePidfloMimeResponse> {
+    return this._client.patch(path`/phone_numbers/${id}/actions/enable_pidflo_mime`, options);
   }
 }
 
@@ -151,7 +194,7 @@ export interface NumbersPhoneNumberWithVoiceSettings {
   /**
    * The emergency services settings for a phone number.
    */
-  emergency?: EmergencySettings;
+  emergency?: NumbersPhoneNumberWithVoiceSettings.Emergency;
 
   /**
    * The inbound_call_screening setting is a phone number configuration option
@@ -192,6 +235,39 @@ export interface NumbersPhoneNumberWithVoiceSettings {
    * Controls whether a number is billed per minute or uses your concurrent channels.
    */
   usage_payment_method?: 'pay-per-minute' | 'channel';
+}
+
+export namespace NumbersPhoneNumberWithVoiceSettings {
+  /**
+   * The emergency services settings for a phone number.
+   */
+  export interface Emergency {
+    /**
+     * Identifies the address to be used with emergency services.
+     */
+    emergency_address_id?: string;
+
+    /**
+     * Allows you to enable or disable emergency services on the phone number. In order
+     * to enable emergency services, you must also set an emergency_address_id.
+     */
+    emergency_enabled?: boolean;
+
+    /**
+     * Represents the state of the number regarding emergency activation.
+     */
+    emergency_status?: 'disabled' | 'active' | 'provisioning' | 'deprovisioning' | 'provisioning-failed';
+
+    /**
+     * Whether dynamic emergency calling with PIDF-LO MIME is enabled for this phone
+     * number. If the field is omitted, the response does not report this setting.
+     */
+    pidflo_mime_enabled?: boolean;
+  }
+}
+
+export interface PhoneNumberWithEmbeddedVoiceSettings extends PhoneNumbersAPI.NumbersPhoneNumberDetailed {
+  voice: NumbersPhoneNumberWithVoiceSettings;
 }
 
 export interface PhoneNumberWithVoiceSettings {
@@ -279,6 +355,14 @@ export interface ActionEnableEmergencyResponse {
   data?: NumbersPhoneNumberWithVoiceSettings;
 }
 
+export interface ActionUpdateDisablePidfloMimeResponse {
+  data: PhoneNumberWithEmbeddedVoiceSettings;
+}
+
+export interface ActionUpdateEnablePidfloMimeResponse {
+  data: PhoneNumberWithEmbeddedVoiceSettings;
+}
+
 export interface ActionVerifyOwnershipResponse {
   data?: ActionVerifyOwnershipResponse.Data;
 }
@@ -350,9 +434,12 @@ export declare namespace Actions {
   export {
     type EmergencySettings as EmergencySettings,
     type NumbersPhoneNumberWithVoiceSettings as NumbersPhoneNumberWithVoiceSettings,
+    type PhoneNumberWithEmbeddedVoiceSettings as PhoneNumberWithEmbeddedVoiceSettings,
     type PhoneNumberWithVoiceSettings as PhoneNumberWithVoiceSettings,
     type ActionChangeBundleStatusResponse as ActionChangeBundleStatusResponse,
     type ActionEnableEmergencyResponse as ActionEnableEmergencyResponse,
+    type ActionUpdateDisablePidfloMimeResponse as ActionUpdateDisablePidfloMimeResponse,
+    type ActionUpdateEnablePidfloMimeResponse as ActionUpdateEnablePidfloMimeResponse,
     type ActionVerifyOwnershipResponse as ActionVerifyOwnershipResponse,
     type ActionVerifyOwnershipParams as ActionVerifyOwnershipParams,
     type ActionChangeBundleStatusParams as ActionChangeBundleStatusParams,
