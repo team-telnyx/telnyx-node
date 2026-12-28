@@ -1819,7 +1819,6 @@ Types:
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineDeepgramConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineFishAudioConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineGoogleConfig</a></code>
-- <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineHumainConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineParakeetConfig</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineReson8Config</a></code>
 - <code><a href="./src/resources/calls/actions.ts">TranscriptionEngineSonioxConfig</a></code>

@@ -2500,24 +2500,6 @@ export namespace TranscriptionEngineGoogleConfig {
   }
 }
 
-export interface TranscriptionEngineHumainConfig {
-  /**
-   * The language of the audio to be transcribed. `codeswitch` enables Arabic/English
-   * code-switching. `auto` resolves server-side to code-switching.
-   */
-  language?: 'ar' | 'en' | 'codeswitch' | 'auto';
-
-  /**
-   * Engine identifier for Humain transcription service
-   */
-  transcription_engine?: 'Humain';
-
-  /**
-   * The model to use for transcription.
-   */
-  transcription_model?: 'humain/realtime';
-}
-
 export interface TranscriptionEngineParakeetConfig {
   /**
    * Whether to send also interim results. If set to false, only final results will
@@ -2819,7 +2801,7 @@ export interface TranscriptionStartRequest {
     | TranscriptionEngineSpeechmaticsConfig
     | TranscriptionEngineSonioxConfig
     | TranscriptionEngineParakeetConfig
-    | TranscriptionEngineHumainConfig
+    | TranscriptionStartRequest.TranscriptionEngineHumainConfig
     | TranscriptionEngineReson8Config
     | TranscriptionEngineFishAudioConfig
     | TranscriptionEngineCohereConfig
@@ -2833,6 +2815,26 @@ export interface TranscriptionStartRequest {
    * both legs of the call. Will default to `inbound`.
    */
   transcription_tracks?: string;
+}
+
+export namespace TranscriptionStartRequest {
+  export interface TranscriptionEngineHumainConfig {
+    /**
+     * The language of the audio to be transcribed. `codeswitch` enables Arabic/English
+     * code-switching. `auto` resolves server-side to code-switching.
+     */
+    language?: 'ar' | 'en' | 'codeswitch' | 'auto';
+
+    /**
+     * Engine identifier for Humain transcription service
+     */
+    transcription_engine?: 'Humain';
+
+    /**
+     * The model to use for transcription.
+     */
+    transcription_model?: 'humain/realtime';
+  }
 }
 
 /**
@@ -5367,7 +5369,7 @@ export interface ActionStartTranscriptionParams {
     | TranscriptionEngineSpeechmaticsConfig
     | TranscriptionEngineSonioxConfig
     | TranscriptionEngineParakeetConfig
-    | TranscriptionEngineHumainConfig
+    | ActionStartTranscriptionParams.TranscriptionEngineHumainConfig
     | TranscriptionEngineReson8Config
     | TranscriptionEngineFishAudioConfig
     | TranscriptionEngineCohereConfig
@@ -5381,6 +5383,26 @@ export interface ActionStartTranscriptionParams {
    * both legs of the call. Will default to `inbound`.
    */
   transcription_tracks?: string;
+}
+
+export namespace ActionStartTranscriptionParams {
+  export interface TranscriptionEngineHumainConfig {
+    /**
+     * The language of the audio to be transcribed. `codeswitch` enables Arabic/English
+     * code-switching. `auto` resolves server-side to code-switching.
+     */
+    language?: 'ar' | 'en' | 'codeswitch' | 'auto';
+
+    /**
+     * Engine identifier for Humain transcription service
+     */
+    transcription_engine?: 'Humain';
+
+    /**
+     * The model to use for transcription.
+     */
+    transcription_model?: 'humain/realtime';
+  }
 }
 
 export interface ActionStopTranscriptionParams {
@@ -6553,7 +6575,6 @@ export declare namespace Actions {
     type TranscriptionEngineDeepgramConfig as TranscriptionEngineDeepgramConfig,
     type TranscriptionEngineFishAudioConfig as TranscriptionEngineFishAudioConfig,
     type TranscriptionEngineGoogleConfig as TranscriptionEngineGoogleConfig,
-    type TranscriptionEngineHumainConfig as TranscriptionEngineHumainConfig,
     type TranscriptionEngineParakeetConfig as TranscriptionEngineParakeetConfig,
     type TranscriptionEngineReson8Config as TranscriptionEngineReson8Config,
     type TranscriptionEngineSonioxConfig as TranscriptionEngineSonioxConfig,

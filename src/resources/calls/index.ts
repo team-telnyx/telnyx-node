@@ -39,7 +39,6 @@ export {
   type TranscriptionEngineDeepgramConfig,
   type TranscriptionEngineFishAudioConfig,
   type TranscriptionEngineGoogleConfig,
-  type TranscriptionEngineHumainConfig,
   type TranscriptionEngineParakeetConfig,
   type TranscriptionEngineReson8Config,
   type TranscriptionEngineSonioxConfig,
