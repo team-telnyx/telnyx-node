@@ -2013,19 +2013,15 @@ export interface TranscriptionConfig {
    * code-switching; language codes (`en`, `es`, `de`, `fr`, `pt`, `it`, `tr`, `nl`,
    * `sv`, `no`, `da`, `fi`, `hi`, `vi`, `ar`, `he`, `ja`, `zh`, `ur`, `ru`, `ko`,
    * `ca`, `gl`, `ro`, `et`, `fa`, `yue`, `af`, `mr`, `zu`, `xh`, `nn`) bias the
-   * session to that language. For `humain/realtime`, supported values are `ar`,
-   * `en`, `codeswitch` (Arabic/English code-switching), and `auto` (resolves
-   * server-side to code-switching). Unlike other models, `humain/realtime` does not
-   * fall back to `auto` when `language` is omitted — omitting it applies `en`
-   * instead. For `reson8/turns`, supported values are `auto` (or unset) for
-   * automatic language detection, and the language codes `nl`, `en`, `fr`, `fy`,
-   * `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the transcription language. For
-   * `cohere/ar-stt`, supported values are `ar` and `en`; unlike other models, this
-   * model does not auto-detect and defaults to `ar` when `language` is omitted. For
-   * `speechmatics/linden-1`, there is no auto-detect; set a code from Speechmatics'
-   * Realtime language list (see `SpeechmaticsTranscriptionLanguage`); unset defaults
-   * to `en`, while an explicit `auto`, `auto_beta`, or `multi` is rejected (unlike
-   * `speechmatics/standard`, which defaults to `en`). For
+   * session to that language. For `reson8/turns`, supported values are `auto` (or
+   * unset) for automatic language detection, and the language codes `nl`, `en`,
+   * `fr`, `fy`, `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the transcription
+   * language. For `cohere/ar-stt`, supported values are `ar` and `en`; unlike other
+   * models, this model does not auto-detect and defaults to `ar` when `language` is
+   * omitted. For `speechmatics/linden-1`, there is no auto-detect; set a code from
+   * Speechmatics' Realtime language list (see `SpeechmaticsTranscriptionLanguage`);
+   * unset defaults to `en`, while an explicit `auto`, `auto_beta`, or `multi` is
+   * rejected (unlike `speechmatics/standard`, which defaults to `en`). For
    * `fish/transcribe-stream-2`, supported values are `auto` (or unset) and `ar`,
    * `cs`, `da`, `de`, `el`, `en`, `es`, `fa`, `fi`, `fr`, `hi`, `hu`, `id`, `it`,
    * `ja`, `ko`, `mk`, `ms`, `nl`, `pl`, `pt`, `ro`, `ru`, `sv`, `th`, `tl`, `tr`,
@@ -2057,8 +2053,6 @@ export interface TranscriptionConfig {
    *   detection.
    * - `omi-health/omi-med-stt-v1` for English-only medical transcription
    *   (Parakeet-based).
-   * - `humain/realtime` for live streaming transcription with native Arabic and
-   *   Arabic/English code-switching support.
    * - `reson8/turns` for live streaming turn-based transcription of 10 European
    *   languages with automatic language detection.
    * - `fish/transcribe-stream-2` for live streaming turn-based transcription with
@@ -2094,7 +2088,6 @@ export interface TranscriptionConfig {
     | 'soniox/stt-rt-v6'
     | 'nvidia/parakeet-v3'
     | 'omi-health/omi-med-stt-v1'
-    | 'humain/realtime'
     | 'reson8/turns'
     | 'fish/transcribe-stream-2'
     | 'cohere/ar-stt'
@@ -2772,7 +2765,6 @@ export interface TranscriptionStartRequest {
     | 'Speechmatics'
     | 'Soniox'
     | 'Parakeet'
-    | 'Humain'
     | 'Reson8'
     | 'Cohere'
     | 'FishAudio'
@@ -2801,7 +2793,6 @@ export interface TranscriptionStartRequest {
     | TranscriptionEngineSpeechmaticsConfig
     | TranscriptionEngineSonioxConfig
     | TranscriptionEngineParakeetConfig
-    | TranscriptionStartRequest.TranscriptionEngineHumainConfig
     | TranscriptionEngineReson8Config
     | TranscriptionEngineFishAudioConfig
     | TranscriptionEngineCohereConfig
@@ -2815,26 +2806,6 @@ export interface TranscriptionStartRequest {
    * both legs of the call. Will default to `inbound`.
    */
   transcription_tracks?: string;
-}
-
-export namespace TranscriptionStartRequest {
-  export interface TranscriptionEngineHumainConfig {
-    /**
-     * The language of the audio to be transcribed. `codeswitch` enables Arabic/English
-     * code-switching. `auto` resolves server-side to code-switching.
-     */
-    language?: 'ar' | 'en' | 'codeswitch' | 'auto';
-
-    /**
-     * Engine identifier for Humain transcription service
-     */
-    transcription_engine?: 'Humain';
-
-    /**
-     * The model to use for transcription.
-     */
-    transcription_model?: 'humain/realtime';
-  }
 }
 
 /**
@@ -3856,10 +3827,6 @@ export interface ActionGatherUsingAIParams {
    *   `voice_settings` to configure `speed` (0.7 to 1.3) and `reduce_silence`.
    * - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`,
    *   `ara`, `rex`, `sal`, `leo`.
-   * - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-   *   `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`,
-   *   `abdullah-ar`. Native Arabic (Saudi dialect) and English voices only — no
-   *   `ModelId` segment.
    */
   voice?: string;
 
@@ -4035,10 +4002,6 @@ export interface ActionGatherUsingSpeakParams {
    *   `voice_settings` to configure `speed` (0.7 to 1.3) and `reduce_silence`.
    * - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`,
    *   `ara`, `rex`, `sal`, `leo`.
-   * - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-   *   `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`,
-   *   `abdullah-ar`. Native Arabic (Saudi dialect) and English voices only — no
-   *   `ModelId` segment.
    *
    * For service_level basic, you may define the gender of the speaker (male or
    * female).
@@ -4972,10 +4935,6 @@ export interface ActionSpeakParams {
    *   `voice_settings` to configure `speed` (0.7 to 1.3) and `reduce_silence`.
    * - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`,
    *   `ara`, `rex`, `sal`, `leo`.
-   * - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-   *   `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`,
-   *   `abdullah-ar`. Native Arabic (Saudi dialect) and English voices only — no
-   *   `ModelId` segment.
    *
    * For service_level basic, you may define the gender of the speaker (male or
    * female).
@@ -5340,7 +5299,6 @@ export interface ActionStartTranscriptionParams {
     | 'Speechmatics'
     | 'Soniox'
     | 'Parakeet'
-    | 'Humain'
     | 'Reson8'
     | 'Cohere'
     | 'FishAudio'
@@ -5369,7 +5327,6 @@ export interface ActionStartTranscriptionParams {
     | TranscriptionEngineSpeechmaticsConfig
     | TranscriptionEngineSonioxConfig
     | TranscriptionEngineParakeetConfig
-    | ActionStartTranscriptionParams.TranscriptionEngineHumainConfig
     | TranscriptionEngineReson8Config
     | TranscriptionEngineFishAudioConfig
     | TranscriptionEngineCohereConfig
@@ -5383,26 +5340,6 @@ export interface ActionStartTranscriptionParams {
    * both legs of the call. Will default to `inbound`.
    */
   transcription_tracks?: string;
-}
-
-export namespace ActionStartTranscriptionParams {
-  export interface TranscriptionEngineHumainConfig {
-    /**
-     * The language of the audio to be transcribed. `codeswitch` enables Arabic/English
-     * code-switching. `auto` resolves server-side to code-switching.
-     */
-    language?: 'ar' | 'en' | 'codeswitch' | 'auto';
-
-    /**
-     * Engine identifier for Humain transcription service
-     */
-    transcription_engine?: 'Humain';
-
-    /**
-     * The model to use for transcription.
-     */
-    transcription_model?: 'humain/realtime';
-  }
 }
 
 export interface ActionStopTranscriptionParams {
@@ -6116,10 +6053,6 @@ export interface ActionStartConversationRelayParams {
    *   `voice_settings` to configure `speed` (0.7 to 1.3) and `reduce_silence`.
    * - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`,
    *   `ara`, `rex`, `sal`, `leo`.
-   * - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-   *   `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`,
-   *   `abdullah-ar`. Native Arabic (Saudi dialect) and English voices only — no
-   *   `ModelId` segment.
    */
   voice?: string;
 

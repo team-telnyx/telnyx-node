@@ -51,7 +51,7 @@ export class SpeechToText extends APIResource {
    * `Authorization: Bearer <API_KEY>` header.
    *
    * Supported engines: `Azure`, `Deepgram`, `Google`, `Telnyx`, `xAI`,
-   * `Speechmatics`, `Soniox`, `Parakeet`, `Humain`, `Reson8`, `Cohere`, `FishAudio`.
+   * `Speechmatics`, `Soniox`, `Parakeet`, `Reson8`, `Cohere`, `FishAudio`.
    *
    * **Connection flow:**
    *
@@ -240,7 +240,6 @@ export interface SpeechToTextListProvidersParams {
     | 'xai'
     | 'soniox'
     | 'parakeet'
-    | 'humain'
     | 'reson8'
     | 'fish'
     | 'cohere'
@@ -281,7 +280,6 @@ export interface SpeechToTextRetrieveTranscriptionParams {
     | 'Speechmatics'
     | 'Soniox'
     | 'Parakeet'
-    | 'Humain'
     | 'Reson8'
     | 'Cohere'
     | 'FishAudio';
@@ -349,7 +347,6 @@ export interface SpeechToTextRetrieveTranscriptionParams {
     | 'soniox/stt-rt-v6'
     | 'nvidia/parakeet-v3'
     | 'omi-health/omi-med-stt-v1'
-    | 'humain/realtime'
     | 'reson8/turns'
     | 'fish/transcribe-stream-2'
     | 'cohere/ar-stt';
