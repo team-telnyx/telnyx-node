@@ -12,6 +12,7 @@ import dataclasses
 from unittest import mock
 
 from release_pr_auto_merge import (
+    ChecksPending,
     GateError,
     GateConfig,
     GitHubClient,
@@ -293,6 +294,31 @@ class ReleasePRAutoMergeGateTests(unittest.TestCase):
                 else:
                     build.update(status="in_progress", conclusion=None)
                 self.assert_blocked(client, "timed out")
+
+    def test_provisional_codeql(self):
+        config = GateConfig.for_repository("team-telnyx/telnyx-node")
+        gate = ReleasePRAutoMergeGate(config=config, client=mock.Mock(), sleep=lambda _: None)
+        checks = {name: dict(name=name, app={"slug": app}, head_sha=HEAD,
+                             status="completed", conclusion="success")
+                  for name, app in config.expected_checks.items()}
+        snapshot = dict(checks=list(checks.values()), required_contexts=[])
+        report = checks["CodeQL"]
+        analysis = checks["Analyze (javascript-typescript)"]
+        report.update(conclusion="neutral")
+        analysis.update(status="in_progress", conclusion=None)
+        with self.assertRaises(ChecksPending):
+            gate._attest_checks(snapshot, HEAD)
+        with mock.patch.dict(report, conclusion="failure"):
+            with self.assertRaisesRegex(GateError, "check failed: CodeQL"):
+                gate._attest_checks(snapshot, HEAD)
+        for change in (dict(head_sha="0" * 40), dict(app={"slug": "other"}),
+                       dict(status="completed", conclusion="success")):
+            with self.subTest(change=change), mock.patch.dict(analysis, change):
+                with self.assertRaisesRegex(GateError, "check failed: CodeQL"):
+                    gate._attest_checks(snapshot, HEAD)
+        analysis.update(status="completed", conclusion="success")
+        report.update(conclusion="success")
+        gate._attest_checks(snapshot, HEAD)
 
     def test_failed_only_required_check_blocks(self):
         client = FixtureClient()
