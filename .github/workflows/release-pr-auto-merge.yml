@@ -78,6 +78,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MERGE_TOKEN: ${{ secrets.SDK_WRITE_TOKEN }}
+          SDK_DELIVERY_APP_ID: ${{ vars.SDK_DELIVERY_APP_ID }}
+          SDK_DELIVERY_APP_SLUG: ${{ vars.SDK_DELIVERY_APP_SLUG }}
+          SDK_DELIVERY_APP_ACTOR_ID: ${{ vars.SDK_DELIVERY_APP_ACTOR_ID }}
           EVENT_NAME: ${{ github.event_name }}
           EVENT_PR_NUMBER: ${{ github.event.pull_request.number }}
           EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
