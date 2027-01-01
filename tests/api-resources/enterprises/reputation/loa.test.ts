@@ -26,6 +26,7 @@ describe('resource loa', () => {
   test.skip('update: required and optional params', async () => {
     const response = await client.enterprises.reputation.loa.update('4a6192a4-573d-446d-b3ce-aff9117272a6', {
       loa_document_id: '2a7e8337-e803-4057-a4ae-26c40eb0bc6c',
+      loa_template_version: 'reputation_loa_v2',
     });
   });
 
@@ -55,5 +56,17 @@ describe('resource loa', () => {
         { path: '/_stainless_unknown_path' },
       ),
     ).rejects.toThrow(Telnyx.NotFoundError);
+  });
+
+  // Mock server tests are disabled
+  test.skip('list', async () => {
+    const responsePromise = client.enterprises.reputation.loa.list('4a6192a4-573d-446d-b3ce-aff9117272a6');
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
   });
 });

@@ -555,6 +555,12 @@ export namespace MeetingSession {
      * Non-default recording layout. Omitted for the default speaker_view layout.
      */
     recording_view?: 'gallery_view' | 'gallery_view_v2' | 'audio_only' | 'speaker_view_no_sidebar';
+
+    /**
+     * The sign-in settings frozen at creation: the login group reference and the
+     * applied mode. Account addresses and secrets are never returned.
+     */
+    sign_in?: Config.SignIn;
   }
 
   export namespace Config {
@@ -579,6 +585,19 @@ export namespace MeetingSession {
        * Instant at which the recording is deleted.
        */
       delete_at: string;
+    }
+
+    /**
+     * The sign-in settings frozen at creation: the login group reference and the
+     * applied mode. Account addresses and secrets are never returned.
+     */
+    export interface SignIn {
+      /**
+       * Login group ID: `blg_` followed by 16 letters or digits.
+       */
+      login_group_id: string;
+
+      mode: 'only_if_required' | 'always';
     }
   }
 }
@@ -1209,6 +1228,16 @@ export interface MeetingSessionCreateParams {
     | 'speaker_view_no_sidebar';
 
   /**
+   * Join as one of the accounts in a login group owned by the authenticated account,
+   * instead of as an anonymous guest. Google Meet and Teams only. The bot uses the
+   * account's own display name and picture; `bot_name` is not shown. A signed-in bot
+   * never falls back to joining as a guest: when its sign-in fails, the session
+   * fails with `failure_reason` `join_failed`. See
+   * [Signed-in bots](/docs/meeting/join-meeting/signed-in-bots).
+   */
+  sign_in?: MeetingSessionCreateParams.SignIn;
+
+  /**
    * Text the bot speaks after joining. Available for sessions without a digital
    * avatar. With an AI Assistant, the greeting waits until the assistant is
    * connected. Rejected with 400 invalid_request when assistant.avatar is true.
@@ -1343,6 +1372,28 @@ export namespace MeetingSessionCreateParams {
      * most 365 days after it.
      */
     delete_at: string;
+  }
+
+  /**
+   * Join as one of the accounts in a login group owned by the authenticated account,
+   * instead of as an anonymous guest. Google Meet and Teams only. The bot uses the
+   * account's own display name and picture; `bot_name` is not shown. A signed-in bot
+   * never falls back to joining as a guest: when its sign-in fails, the session
+   * fails with `failure_reason` `join_failed`. See
+   * [Signed-in bots](/docs/meeting/join-meeting/signed-in-bots).
+   */
+  export interface SignIn {
+    /**
+     * Login group ID: `blg_` followed by 16 letters or digits.
+     */
+    login_group_id: string;
+
+    /**
+     * `only_if_required` joins as a guest first and signs in only when the meeting
+     * requires an account. `always` signs in before the first join attempt, which adds
+     * join time.
+     */
+    mode?: 'only_if_required' | 'always';
   }
 }
 

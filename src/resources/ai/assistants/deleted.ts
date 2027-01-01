@@ -75,11 +75,22 @@ export interface DeletedAssistant extends AssistantsAPI.InferenceEmbedding {
   permanently_deleted_at: string;
 }
 
+export interface InferenceEmbeddingMeta {
+  page_number: number;
+
+  page_size: number;
+
+  total_pages: number;
+
+  total_results: number;
+}
+
 export interface DeletedListParams extends DefaultFlatPaginationParams {}
 
 export declare namespace Deleted {
   export {
     type DeletedAssistant as DeletedAssistant,
+    type InferenceEmbeddingMeta as InferenceEmbeddingMeta,
     type DeletedAssistantsDefaultFlatPagination as DeletedAssistantsDefaultFlatPagination,
     type DeletedListParams as DeletedListParams,
   };

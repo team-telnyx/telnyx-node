@@ -25,6 +25,7 @@ import {
   DeletedAssistant,
   DeletedAssistantsDefaultFlatPagination,
   DeletedListParams,
+  InferenceEmbeddingMeta,
 } from './deleted';
 import * as InstructionsAPI from './instructions';
 import { InstructionEnhanceParams, InstructionEnhanceResponse, Instructions } from './instructions';
@@ -2721,12 +2722,22 @@ export interface InferenceEmbeddingVoiceSettings {
    * `Georgian`, `Kannada`, `Malayalam` and `Tagalog` are accepted only for Telnyx
    * Ultra. Telnyx Qwen3TTS accepts `auto`, `Chinese`, `English`, `French`, `German`,
    * `Italian`, `Japanese`, `Korean`, `Portuguese`, `Russian` and `Spanish`. MiniMax
-   * accepts every listed value except `Bengali`, `Georgian`, `Gujarati`, `Kannada`,
-   * `Malayalam`, `Marathi`, `Māori`, `Punjabi`, `Tagalog` and `Telugu`. For any
-   * other voice, the API accepts every listed value except the four that are Telnyx
-   * Ultra only; whether the hint has an effect depends on the voice provider.
-   * Supports dynamic variable templates like `{{caller_language}}`, resolved from
-   * the assistant's dynamic variables at fetch time.
+   * accepts the plain language names except `Bengali`, `Georgian`, `Gujarati`,
+   * `Kannada`, `Malayalam`, `Marathi`, `Māori`, `Punjabi`, `Tagalog` and `Telugu`.
+   * For any other voice, the API accepts every plain language name except the four
+   * that are Telnyx Ultra only; whether the hint has an effect depends on the voice
+   * provider. The regional locales in this list are accepted only by Telnyx Ultra
+   * voices; other voices reject them with a `400`. Supports dynamic variable
+   * templates like `{{caller_language}}`, resolved from the assistant's dynamic
+   * variables at fetch time.
+   *
+   * Only Telnyx Ultra voices additionally accept regional locales in
+   * `<base>-<REGION>` form (`es-MX`, `en-GB`, `pt-BR`, …) — the regional locales
+   * Cartesia's Sonic 3 synthesis supports, used to select an accent where the voice
+   * offers one. A regional value is matched case-insensitively and with underscores
+   * normalized (`ES-mx` and `es_mx` both save as `es-MX`); a value that is not a
+   * supported locale is rejected with a `400`. This list mirrors the accepted
+   * regional locales; the plain names above stay accepted.
    */
   language_boost?:
     | 'auto'
@@ -2780,6 +2791,62 @@ export interface InferenceEmbeddingVoiceSettings {
     | 'Punjabi'
     | 'Tagalog'
     | 'Telugu'
+    | 'bg-BG'
+    | 'bn-IN'
+    | 'cs-CZ'
+    | 'da-DK'
+    | 'de-DE'
+    | 'el-GR'
+    | 'en-AU'
+    | 'en-CA'
+    | 'en-GB'
+    | 'en-IE'
+    | 'en-IN'
+    | 'en-NZ'
+    | 'en-SG'
+    | 'en-US'
+    | 'en-ZA'
+    | 'es-ES'
+    | 'es-MX'
+    | 'es-US'
+    | 'fi-FI'
+    | 'fr-CA'
+    | 'fr-FR'
+    | 'gu-IN'
+    | 'he-IL'
+    | 'hi-IN'
+    | 'hr-HR'
+    | 'hu-HU'
+    | 'id-ID'
+    | 'it-IT'
+    | 'ja-JP'
+    | 'ka-GE'
+    | 'kn-IN'
+    | 'ko-KR'
+    | 'ml-IN'
+    | 'mr-IN'
+    | 'ms-MY'
+    | 'nl-BE'
+    | 'nl-NL'
+    | 'no-NO'
+    | 'or-IN'
+    | 'pa-IN'
+    | 'pl-PL'
+    | 'pt-BR'
+    | 'pt-PT'
+    | 'ro-RO'
+    | 'ru-RU'
+    | 'sk-SK'
+    | 'sv-SE'
+    | 'ta-IN'
+    | 'te-IN'
+    | 'th-TH'
+    | 'tl-PH'
+    | 'tr-TR'
+    | 'uk-UA'
+    | 'ur-IN'
+    | 'vi-VN'
+    | 'zh-CN'
     | null
     | (string & {});
 
@@ -2932,6 +2999,12 @@ export namespace InferenceEmbeddingVoiceSettings {
      * voice does not accept). Set to `auto` for automatic language detection. Dynamic
      * variable templates are only supported on the assistant-level
      * `voice_settings.language_boost`, not on an entry.
+     *
+     * The plain language names here are the common superset; the regional locales in
+     * this list are accepted only when the entry's voice is a Telnyx Ultra voice
+     * (`Telnyx.Ultra.*`), which also accepts them in `<base>-<REGION>` form (`es-MX`,
+     * `en-GB`, …), canonicalized the same way as the parent
+     * `voice_settings.language_boost`.
      */
     language_boost?:
       | 'auto'
@@ -2985,6 +3058,62 @@ export namespace InferenceEmbeddingVoiceSettings {
       | 'Turkish'
       | 'Ukrainian'
       | 'Vietnamese'
+      | 'bg-BG'
+      | 'bn-IN'
+      | 'cs-CZ'
+      | 'da-DK'
+      | 'de-DE'
+      | 'el-GR'
+      | 'en-AU'
+      | 'en-CA'
+      | 'en-GB'
+      | 'en-IE'
+      | 'en-IN'
+      | 'en-NZ'
+      | 'en-SG'
+      | 'en-US'
+      | 'en-ZA'
+      | 'es-ES'
+      | 'es-MX'
+      | 'es-US'
+      | 'fi-FI'
+      | 'fr-CA'
+      | 'fr-FR'
+      | 'gu-IN'
+      | 'he-IL'
+      | 'hi-IN'
+      | 'hr-HR'
+      | 'hu-HU'
+      | 'id-ID'
+      | 'it-IT'
+      | 'ja-JP'
+      | 'ka-GE'
+      | 'kn-IN'
+      | 'ko-KR'
+      | 'ml-IN'
+      | 'mr-IN'
+      | 'ms-MY'
+      | 'nl-BE'
+      | 'nl-NL'
+      | 'no-NO'
+      | 'or-IN'
+      | 'pa-IN'
+      | 'pl-PL'
+      | 'pt-BR'
+      | 'pt-PT'
+      | 'ro-RO'
+      | 'ru-RU'
+      | 'sk-SK'
+      | 'sv-SE'
+      | 'ta-IN'
+      | 'te-IN'
+      | 'th-TH'
+      | 'tl-PH'
+      | 'tr-TR'
+      | 'uk-UA'
+      | 'ur-IN'
+      | 'vi-VN'
+      | 'zh-CN'
       | null;
 
     /**
@@ -4150,7 +4279,7 @@ export interface TranscriptionChallenger {
    * `deepgram/nova-2`, `assemblyai/stt-3-7-realtime-agent` or its legacy aliases
    * `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
    * `assemblyai/universal-streaming`, `xai/grok-stt`, `soniox/stt-rt-v4`,
-   * `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`,
+   * `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `reson8/turns`,
    * `fish/transcribe-stream-2`) or both non-streaming (`azure/fast`,
    * `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
    * `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`,
@@ -4172,7 +4301,6 @@ export interface TranscriptionChallenger {
     | 'soniox/stt-rt-v6'
     | 'nvidia/parakeet-v3'
     | 'omi-health/omi-med-stt-v1'
-    | 'humain/realtime'
     | 'reson8/turns'
     | 'fish/transcribe-stream-2'
     | 'cohere/ar-stt'
@@ -4259,7 +4387,7 @@ export interface TranscriptionFallbackModel {
    * its legacy aliases `assemblyai/universal-3-6-pro`,
    * `assemblyai/universal-3-5-pro`, and `assemblyai/universal-streaming`),
    * `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
-   * `humain/realtime`, `reson8/turns`, or `fish/transcribe-stream-2`.
+   * `reson8/turns`, or `fish/transcribe-stream-2`.
    */
   model:
     | 'deepgram/flux'
@@ -4273,7 +4401,6 @@ export interface TranscriptionFallbackModel {
     | 'soniox/stt-rt-v4'
     | 'soniox/stt-rt-v5'
     | 'soniox/stt-rt-v6'
-    | 'humain/realtime'
     | 'reson8/turns'
     | 'fish/transcribe-stream-2';
 
@@ -4330,15 +4457,11 @@ export interface TranscriptionSettings {
    * `soniox/stt-rt-v5`, and `soniox/stt-rt-v6`, `auto` omits the language hint and
    * lets Soniox auto-detect; ISO 639-1 codes (e.g. `en`, `es`) bias detection toward
    * that language; `settings.language_hints` can pin multiple languages at once
-   * instead. For `humain/realtime`, supported values are `ar`, `en`, `codeswitch`
-   * (Arabic/English code-switching), and `auto` (resolves server-side to
-   * code-switching). Unlike other models, `humain/realtime` does not fall back to
-   * `auto` when `language` is omitted — omitting it applies `en` instead. For
-   * `reson8/turns`, supported values are `auto` (or unset) for automatic language
-   * detection, and the language codes `nl`, `en`, `fr`, `fy`, `de`, `it`, `pl`,
-   * `pt`, `es`, and `sv` to fix the transcription language. For `cohere/ar-stt`,
-   * supported values are `ar` and `en`; unlike other models, this model does not
-   * auto-detect and defaults to `ar` when `language` is omitted. For
+   * instead. For `reson8/turns`, supported values are `auto` (or unset) for
+   * automatic language detection, and the language codes `nl`, `en`, `fr`, `fy`,
+   * `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the transcription language. For
+   * `cohere/ar-stt`, supported values are `ar` and `en`; unlike other models, this
+   * model does not auto-detect and defaults to `ar` when `language` is omitted. For
    * `speechmatics/linden-1`, there is no auto-detect; set a code from Speechmatics'
    * Realtime language list (67 language codes, including `es-bilingual-en` for
    * Spanish and English bilingual, and the spelling and script variants `en-US`,
@@ -4378,8 +4501,6 @@ export interface TranscriptionSettings {
    *   language detection.
    * - `omi-health/omi-med-stt-v1` is an English-only medical transcription model
    *   (Parakeet-based).
-   * - `humain/realtime` is a streaming model with native Arabic and Arabic/English
-   *   code-switching support.
    * - `reson8/turns` is a turn-based streaming model covering 10 European languages
    *   with automatic language detection.
    * - `fish/transcribe-stream-2` is a vendor-hosted turn-based streaming model that
@@ -4410,7 +4531,6 @@ export interface TranscriptionSettings {
     | 'soniox/stt-rt-v6'
     | 'nvidia/parakeet-v3'
     | 'omi-health/omi-med-stt-v1'
-    | 'humain/realtime'
     | 'reson8/turns'
     | 'fish/transcribe-stream-2'
     | 'cohere/ar-stt'
@@ -5234,14 +5354,20 @@ export interface AssistantCreateParams {
 
   /**
    * Body param: IDs of shared tools to attach to the assistant. New integrations
-   * should prefer `tool_ids` over inline `tools`.
+   * should prefer `tool_ids` over inline `tools`. Single-instance tool types are
+   * counted across inline `tools` and `tool_ids` combined, so attaching a shared
+   * tool of such a type when an instance already exists returns HTTP 400 with error
+   * code 10015.
    */
   tool_ids?: Array<string>;
 
   /**
    * Body param: Deprecated for new integrations. Inline tool definitions available
    * to the assistant. Prefer `tool_ids` to attach shared tools created with the AI
-   * Tools endpoints.
+   * Tools endpoints. Each tool type except `function`, `webhook`, and
+   * `client_side_tool` allows at most one instance per assistant, counted across
+   * inline `tools` and shared `tool_ids` combined — sending a duplicate of such a
+   * type returns HTTP 400 with error code 10015.
    */
   tools?: Array<AssistantTool>;
 
@@ -5844,6 +5970,7 @@ export declare namespace Assistants {
   export {
     Deleted as Deleted,
     type DeletedAssistant as DeletedAssistant,
+    type InferenceEmbeddingMeta as InferenceEmbeddingMeta,
     type DeletedAssistantsDefaultFlatPagination as DeletedAssistantsDefaultFlatPagination,
     type DeletedListParams as DeletedListParams,
   };

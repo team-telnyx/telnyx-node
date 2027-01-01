@@ -18,7 +18,7 @@ export class UserData extends APIResource {
    * ```
    */
   retrieve(options?: RequestOptions): APIPromise<UserDataRetrieveResponse> {
-    return this._client.get('/v2/whatsapp/user_data', options);
+    return this._client.get('/whatsapp/user_data', options);
   }
 
   /**
@@ -34,7 +34,7 @@ export class UserData extends APIResource {
    * ```
    */
   update(body: UserDataUpdateParams, options?: RequestOptions): APIPromise<UserDataUpdateResponse> {
-    return this._client.patch('/v2/whatsapp/user_data', { body, ...options });
+    return this._client.patch('/whatsapp/user_data', { body, ...options });
   }
 }
 

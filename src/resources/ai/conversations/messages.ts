@@ -60,6 +60,13 @@ export interface MessageListResponse {
    */
   created_at?: string;
 
+  /**
+   * When the message turn ended. On user messages, the time end-of-speech was
+   * detected; on assistant messages, the time the response finished. Optional on
+   * message create; null while the message has not ended.
+   */
+  ended_at?: string | null;
+
   metadata?: { [key: string]: string | number | boolean | Array<string | number | boolean> };
 
   /**

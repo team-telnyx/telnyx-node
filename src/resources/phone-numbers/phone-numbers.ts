@@ -7,11 +7,14 @@ import {
   ActionChangeBundleStatusResponse,
   ActionEnableEmergencyParams,
   ActionEnableEmergencyResponse,
+  ActionUpdateDisablePidfloMimeResponse,
+  ActionUpdateEnablePidfloMimeResponse,
   ActionVerifyOwnershipParams,
   ActionVerifyOwnershipResponse,
   Actions,
   EmergencySettings,
   NumbersPhoneNumberWithVoiceSettings,
+  PhoneNumberWithEmbeddedVoiceSettings,
   PhoneNumberWithVoiceSettings,
 } from './actions';
 import * as CsvDownloadsAPI from './csv-downloads';
@@ -421,6 +424,12 @@ export interface NumbersPhoneNumberDetailed {
    * `UNAVAILABLE`.
    */
   messaging_profile_name?: string | null;
+
+  /**
+   * Whether dynamic emergency calling with PIDF-LO MIME is enabled for this phone
+   * number. If the field is omitted, the response does not report this setting.
+   */
+  pidflo_mime_enabled?: boolean;
 
   /**
    * Indicates if the phone number was purchased or ported in. For some numbers this
@@ -1518,9 +1527,12 @@ export declare namespace PhoneNumbers {
     Actions as Actions,
     type EmergencySettings as EmergencySettings,
     type NumbersPhoneNumberWithVoiceSettings as NumbersPhoneNumberWithVoiceSettings,
+    type PhoneNumberWithEmbeddedVoiceSettings as PhoneNumberWithEmbeddedVoiceSettings,
     type PhoneNumberWithVoiceSettings as PhoneNumberWithVoiceSettings,
     type ActionChangeBundleStatusResponse as ActionChangeBundleStatusResponse,
     type ActionEnableEmergencyResponse as ActionEnableEmergencyResponse,
+    type ActionUpdateDisablePidfloMimeResponse as ActionUpdateDisablePidfloMimeResponse,
+    type ActionUpdateEnablePidfloMimeResponse as ActionUpdateEnablePidfloMimeResponse,
     type ActionVerifyOwnershipResponse as ActionVerifyOwnershipResponse,
     type ActionVerifyOwnershipParams as ActionVerifyOwnershipParams,
     type ActionChangeBundleStatusParams as ActionChangeBundleStatusParams,

@@ -184,6 +184,7 @@ import * as MissionsAPI from './missions/missions';
 import {
   EventsListResponse,
   ExecutionMode,
+  InferenceMissionsMeta,
   MissionCloneMissionResponse,
   MissionCreateParams,
   MissionData,
@@ -375,14 +376,17 @@ export class AI extends APIResource {
   }
 
   /**
-   * Lists the GPU types you can rent: each with its GPU count per node, the CPU,
-   * memory and disk a sandbox of that type gets per GPU, and prices.
+   * Lists the GPU types you can rent: each with the GPU counts it can be rented
+   * with, the CPU, memory and disk a sandbox of that type gets per GPU, and your
+   * organization's current price for it (`prices`). Types are priced per GPU per
+   * minute and billed per second while a sandbox runs.
    *
-   * A sandbox's `gpu.count` must be one of the type's `allowed_counts`. Currently
-   * each type lists exactly one, its node's GPU count, so a sandbox rents the whole
-   * node; read the count from this list rather than hard-coding it. A sandbox's CPU,
-   * memory and disk are the type's per-GPU defaults × its GPU count. Requesting a
-   * type or count that isn't listed fails with `resources_not_allowed`.
+   * A sandbox's `gpu.count` must be one of the type's `allowed_counts`. The largest
+   * is the number of GPUs on a node of the type, so it rents the whole node; a
+   * smaller count, such as `1`, rents that many of the node's GPUs. Read the count
+   * from this list rather than hard-coding it. A sandbox's CPU, memory and disk are
+   * the type's per-GPU defaults × its GPU count. Requesting a type or count that
+   * isn't listed fails with `resources_not_allowed`.
    *
    * @example
    * ```ts
@@ -703,14 +707,13 @@ export interface AIRetrieveSandboxGPUTypesResponse {
 
 export namespace AIRetrieveSandboxGPUTypesResponse {
   /**
-   * A GPU type you can rent; only types you can rent now are listed. Currently a
-   * sandbox of this type gets a whole node.
+   * A GPU type you can rent; only types you can rent now are listed.
    */
   export interface Data {
     /**
-     * The GPU counts that can be requested as `gpu.count`. Currently each type lists
-     * exactly one, its node's GPU count, so a sandbox rents the whole node. Read
-     * `gpu.count` from this list rather than hard-coding it.
+     * The GPU counts that can be requested as `gpu.count`, in ascending order. The
+     * largest is the number of GPUs on a node of this type, so it rents the whole
+     * node. Read `gpu.count` from this list rather than hard-coding it.
      */
     allowed_counts: Array<number>;
 
@@ -731,7 +734,10 @@ export namespace AIRetrieveSandboxGPUTypesResponse {
     memory_mib: AIAPI.IntRange;
 
     /**
-     * Prices, billed per second while running; `null` until published.
+     * Your organization's current price for this type, billed per second while a
+     * sandbox runs. A sandbox costs `amount` × `gpu.count` per minute. Prices can
+     * change, and a change applies to running sandboxes too. `null` when the price
+     * isn't available right now; it doesn't mean the type is free.
      */
     prices: Array<Data.Price> | null;
 
@@ -765,7 +771,7 @@ export namespace AIRetrieveSandboxGPUTypesResponse {
     }
 
     /**
-     * One billed unit.
+     * What one unit of a type costs.
      */
     export interface Price {
       /**
@@ -779,12 +785,12 @@ export namespace AIRetrieveSandboxGPUTypesResponse {
       currency: string;
 
       /**
-       * Billing SKU, e.g. `sandbox.node.b300`.
+       * Billing code the type is charged under, e.g. `SANDBOXES-B300-USA`.
        */
       sku: string;
 
       /**
-       * Billing unit, e.g. `node-second`.
+       * What `amount` pays for: `gpu-minute`, one GPU for one minute.
        */
       unit: string;
     }
@@ -1101,6 +1107,7 @@ export declare namespace AI {
     Missions as Missions,
     type EventsListResponse as EventsListResponse,
     type ExecutionMode as ExecutionMode,
+    type InferenceMissionsMeta as InferenceMissionsMeta,
     type MissionData as MissionData,
     type MissionResponse as MissionResponse,
     type MissionCloneMissionResponse as MissionCloneMissionResponse,

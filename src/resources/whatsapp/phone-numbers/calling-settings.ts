@@ -10,7 +10,7 @@ import { path } from '../../../internal/utils/path';
  */
 export class CallingSettings extends APIResource {
   /**
-   * Returns the WhatsApp calling configuration for the specified phone number.
+   * Retrieve the WhatsApp calling settings for a phone number.
    *
    * @example
    * ```ts
@@ -21,11 +21,12 @@ export class CallingSettings extends APIResource {
    * ```
    */
   retrieve(phoneNumber: string, options?: RequestOptions): APIPromise<CallingSettingRetrieveResponse> {
-    return this._client.get(path`/v2/whatsapp/phone_numbers/${phoneNumber}/calling_settings`, options);
+    return this._client.get(path`/whatsapp/phone_numbers/${phoneNumber}/calling_settings`, options);
   }
 
   /**
-   * Enables or disables WhatsApp calling for the specified phone number.
+   * Enable or disable WhatsApp calling for a phone number and manage its calling
+   * configuration.
    *
    * @example
    * ```ts
@@ -41,7 +42,7 @@ export class CallingSettings extends APIResource {
     body: CallingSettingUpdateParams,
     options?: RequestOptions,
   ): APIPromise<CallingSettingUpdateResponse> {
-    return this._client.patch(path`/v2/whatsapp/phone_numbers/${phoneNumber}/calling_settings`, {
+    return this._client.patch(path`/whatsapp/phone_numbers/${phoneNumber}/calling_settings`, {
       body,
       ...options,
     });

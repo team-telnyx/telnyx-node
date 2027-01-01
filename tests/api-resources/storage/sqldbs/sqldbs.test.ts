@@ -51,7 +51,7 @@ describe('resource sqldbs', () => {
 
   // Mock server tests are disabled
   test.skip('create: required and optional params', async () => {
-    const response = await client.storage.sqldbs.create({ name: 'my-database' });
+    const response = await client.storage.sqldbs.create({ name: 'my-database', region: 'us-east-2' });
   });
 
   // Mock server tests are disabled

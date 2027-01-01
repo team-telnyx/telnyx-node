@@ -42,7 +42,7 @@ export class TextToSpeech extends APIResource {
    * parameters.
    *
    * Supported providers: `aws`, `telnyx`, `azure`, `elevenlabs`, `minimax`,
-   * `resemble`, `xai`, `humain`, `soniox`.
+   * `resemble`, `xai`, `soniox`.
    *
    * The Telnyx `Ultra` model supports 44 languages with emotion control, speed
    * adjustment, and volume control. Use the `telnyx` provider-specific parameters to
@@ -69,7 +69,6 @@ export class TextToSpeech extends APIResource {
    *     gender: 'string',
    *   },
    *   elevenlabs: { language_code: 'string', api_key: 'string' },
-   *   humain: { voice_id: 'sara-en', ttfb_eagerness: 0 },
    *   language: 'string',
    *   minimax: {
    *     speed: 0,
@@ -125,7 +124,7 @@ export class TextToSpeech extends APIResource {
    * synthesize; receive JSON frames containing base64-encoded audio chunks.
    *
    * Supported providers: `aws`, `telnyx`, `azure`, `minimax`, `resemble`,
-   * `elevenlabs`, `xai`, `humain`, `soniox`.
+   * `elevenlabs`, `xai`, `soniox`.
    *
    * **Connection flow:**
    *
@@ -348,7 +347,7 @@ export interface TextToSpeechListVoicesParams {
   /**
    * Filter voices by provider. If omitted, voices from all providers are returned.
    */
-  provider?: 'aws' | 'telnyx' | 'azure' | 'elevenlabs' | 'minimax' | 'resemble' | 'xai' | 'humain' | 'soniox';
+  provider?: 'aws' | 'telnyx' | 'azure' | 'elevenlabs' | 'minimax' | 'resemble' | 'xai' | 'soniox';
 }
 
 export interface TextToSpeechGenerateSpeechParams {
@@ -373,13 +372,6 @@ export interface TextToSpeechGenerateSpeechParams {
   elevenlabs?: TextToSpeechGenerateSpeechParams.Elevenlabs;
 
   /**
-   * Humain provider-specific parameters. Unlike other providers, Humain has no
-   * format/sample-rate negotiation (output is always PCM16 24kHz mono) and no
-   * language parameter — language is fixed per voice.
-   */
-  humain?: TextToSpeechGenerateSpeechParams.Humain;
-
-  /**
    * Language code (e.g. `en-US`). Usage varies by provider.
    */
   language?: string;
@@ -398,7 +390,7 @@ export interface TextToSpeechGenerateSpeechParams {
   /**
    * TTS provider. Required unless `voice` is provided.
    */
-  provider?: 'aws' | 'telnyx' | 'azure' | 'elevenlabs' | 'minimax' | 'resemble' | 'xai' | 'humain' | 'soniox';
+  provider?: 'aws' | 'telnyx' | 'azure' | 'elevenlabs' | 'minimax' | 'resemble' | 'xai' | 'soniox';
 
   /**
    * Resemble AI provider-specific parameters.
@@ -548,23 +540,6 @@ export namespace TextToSpeechGenerateSpeechParams {
      * ElevenLabs voice settings (stability, similarity_boost, etc.).
      */
     voice_settings?: { [key: string]: unknown };
-  }
-
-  /**
-   * Humain provider-specific parameters. Unlike other providers, Humain has no
-   * format/sample-rate negotiation (output is always PCM16 24kHz mono) and no
-   * language parameter — language is fixed per voice.
-   */
-  export interface Humain {
-    /**
-     * Humain voice identifier.
-     */
-    voice_id: 'sara-en' | 'abdulaziz-en' | 'sara-ar' | 'abdulaziz-ar' | 'nourah-ar' | 'abdullah-ar';
-
-    /**
-     * Time-to-first-byte eagerness, trading synthesis latency for quality.
-     */
-    ttfb_eagerness?: number;
   }
 
   /**
@@ -755,7 +730,7 @@ export interface TextToSpeechRetrieveSpeechParams {
    * TTS provider. Defaults to `telnyx` if not specified. Ignored when `voice` is
    * provided.
    */
-  provider?: 'aws' | 'telnyx' | 'azure' | 'elevenlabs' | 'minimax' | 'resemble' | 'xai' | 'humain' | 'soniox';
+  provider?: 'aws' | 'telnyx' | 'azure' | 'elevenlabs' | 'minimax' | 'resemble' | 'xai' | 'soniox';
 
   /**
    * Client-provided socket identifier for tracking. If not provided, one is
