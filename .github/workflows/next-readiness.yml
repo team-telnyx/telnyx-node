@@ -51,6 +51,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MERGE_TOKEN: ${{ secrets.SDK_WRITE_TOKEN }}
+          SDK_DELIVERY_APP_ID: ${{ vars.SDK_DELIVERY_APP_ID }}
+          SDK_DELIVERY_APP_SLUG: ${{ vars.SDK_DELIVERY_APP_SLUG }}
+          SDK_DELIVERY_APP_ACTOR_ID: ${{ vars.SDK_DELIVERY_APP_ACTOR_ID }}
         run: |
           python3 .github/scripts/validate_next_provenance.py \
             --repository "$GITHUB_REPOSITORY" \

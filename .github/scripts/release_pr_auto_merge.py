@@ -306,8 +306,9 @@ class ReleasePRAutoMergeGate:
         version = title_match.group(1) if title_match else ""
 
         user = self._mapping(pr.get("user"), "PR author")
-        self._require(user.get("login") == self.config.author_login, "wrong PR author login")
-        self._require(user.get("id") == self.config.author_id, "wrong PR author ID")
+        author_login, author_id = self._delivery_author()
+        self._require(user.get("login") == author_login, "wrong PR author login")
+        self._require(type(user.get("id")) is int and user["id"] == author_id, "wrong PR author ID")
         labels = pr.get("labels")
         self._require(isinstance(labels, list), "ambiguous PR labels")
         label_names = {
@@ -368,6 +369,20 @@ class ReleasePRAutoMergeGate:
             require_version_only_change(kind, str(pair.get("head", "")), str(pair.get("next", "")), version)
         self._require(head_filtered == next_filtered, "non-release tree differs from current next")
 
+    def _delivery_author(self) -> Tuple[str, int]:
+        app_id = os.environ.get("SDK_DELIVERY_APP_ID", "")
+        if not app_id:
+            return self.config.author_login, self.config.author_id
+        slug = os.environ.get("SDK_DELIVERY_APP_SLUG", "")
+        actor_id = os.environ.get("SDK_DELIVERY_APP_ACTOR_ID", "")
+        self._require(
+            bool(re.fullmatch(r"[1-9][0-9]*", app_id)
+                 and re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug)
+                 and re.fullmatch(r"[1-9][0-9]{0,15}", actor_id)),
+            "invalid delivery App identity",
+        )
+        return slug + "[bot]", int(actor_id)
+
     def _attest_provenance(
         self, snapshot: Mapping[str, Any], version: str
     ) -> Tuple[str, str]:
@@ -393,9 +408,10 @@ class ReleasePRAutoMergeGate:
         self._require(staging_pr.get("state") == "closed" and staging_pr.get("merged_at"), "staging PR not merged")
         self._require(staging_pr.get("merge_commit_sha") == staging_sha, "staging merge SHA mismatch")
         staging_user = self._mapping(staging_pr.get("user"), "staging PR author")
+        author_login, author_id = self._delivery_author()
         self._require(
-            staging_user.get("login") == self.config.author_login
-            and staging_user.get("id") == self.config.author_id,
+            staging_user.get("login") == author_login
+            and type(staging_user.get("id")) is int and staging_user["id"] == author_id,
             "wrong staging PR author",
         )
         staging_base = self._mapping(staging_pr.get("base"), "staging PR base")
@@ -423,8 +439,8 @@ class ReleasePRAutoMergeGate:
             "generated staging PR not merged",
         )
         self._require(
-            generated_user.get("login") == self.config.author_login
-            and generated_user.get("id") == self.config.author_id,
+            generated_user.get("login") == author_login
+            and type(generated_user.get("id")) is int and generated_user["id"] == author_id,
             "wrong generated staging PR author",
         )
         self._require(

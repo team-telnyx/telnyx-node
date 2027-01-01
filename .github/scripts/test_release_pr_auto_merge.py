@@ -162,6 +162,26 @@ class ReleasePRAutoMergeGateTests(unittest.TestCase):
             self.gate(client).run(415, HEAD, True)
         self.assertEqual(client.merge_calls, [])
 
+    @mock.patch.dict("os.environ", SDK_DELIVERY_APP_ID="42", SDK_DELIVERY_APP_SLUG="delivery",
+                     SDK_DELIVERY_APP_ACTOR_ID="12345")
+    def test_delivery_app_requires_exact_identity_throughout_provenance(self):
+        client = FixtureClient()
+        self.assert_blocked(client, "wrong PR author")
+        snapshot = client.snapshot
+        snapshot["generated_staging_prs"] = copy.deepcopy(snapshot["staging_prs"])
+        authors = [snapshot["pr"], snapshot["staging_prs"][0], snapshot["generated_staging_prs"][0]]
+        for pr in authors:
+            pr["user"] = {"login": "delivery[bot]", "id": 12345}
+        self.assertEqual(self.gate(client).run(415, HEAD, True)["status"], "ready")
+        for pr in authors:
+            for change in ({"login": "other[bot]"}, {"id": 42}, {"id": "12345"}):
+                with mock.patch.dict(pr["user"], change):
+                    self.assert_blocked(client)
+        with mock.patch.dict("os.environ", SDK_DELIVERY_APP_ACTOR_ID=""):
+            self.assert_blocked(client, "invalid delivery App identity")
+        with mock.patch.dict("os.environ", SDK_DELIVERY_APP_ID=""):
+            self.assert_blocked(client, "wrong PR author")
+
     def test_fully_attested_exact_head_is_ready_without_merging_in_dry_run(self):
         client = FixtureClient()
         result = self.gate(client).run(415, HEAD, True)
