@@ -167,6 +167,13 @@ export interface FqdnConnection {
   call_cost_in_webhooks?: boolean;
 
   /**
+   * Whether confirmed blind-transfer handling is requested for this SIP connection.
+   * Returns the saved value. The preference defaults to false on creation. Call
+   * handling depends on runtime support.
+   */
+  confirm_blind_transfer?: boolean;
+
+  /**
    * Whether conversation persistence is enabled for this connection. When enabled,
    * calls handled by the connection are transcribed, stored, and indexed. Defaults
    * to false.
@@ -693,6 +700,14 @@ export interface FqdnConnectionCreateParams {
   call_cost_in_webhooks?: boolean;
 
   /**
+   * Whether confirmed blind-transfer handling is requested for this SIP connection.
+   * Optional. Defaults to false when omitted on creation. Only JSON true and false
+   * are accepted. Null and non-boolean values return HTTP 422. Call handling depends
+   * on runtime support.
+   */
+  confirm_blind_transfer?: boolean;
+
+  /**
    * When enabled, Telnyx will generate comfort noise when you place the call on
    * hold. If disabled, you will need to generate comfort noise or on hold music to
    * avoid RTP timeout.
@@ -843,6 +858,14 @@ export interface FqdnConnectionUpdateParams {
    * Specifies if call cost webhooks should be sent for this connection.
    */
   call_cost_in_webhooks?: boolean;
+
+  /**
+   * Whether confirmed blind-transfer handling is requested for this SIP connection.
+   * Optional. Omit this field to keep the saved value, or send false to disable the
+   * preference. Only JSON true and false are accepted. Null and non-boolean values
+   * return HTTP 422. Call handling depends on runtime support.
+   */
+  confirm_blind_transfer?: boolean;
 
   /**
    * A user-assigned name to help manage the connection.

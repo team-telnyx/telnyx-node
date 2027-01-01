@@ -1,5 +1,18 @@
 # Changelog
 
+## [7.36.0](https://github.com/team-telnyx/telnyx-node/compare/v7.35.0...v7.36.0) (2027-01-01)
+
+
+### Features
+
+* promote from staging fa14f68 ([9b633f4](https://github.com/team-telnyx/telnyx-node/commit/9b633f4259052ea4fba97d74dd36f9e0cfffb381))
+
+
+### Bug Fixes
+
+* **ci:** verify staging-only receipt removal during reconciliation ([#568](https://github.com/team-telnyx/telnyx-node/issues/568)) ([b791b1b](https://github.com/team-telnyx/telnyx-node/commit/b791b1bc57c07bc389bbcae0183dc967caedea3b))
+* **ci:** wait for active language analysis on provisional neutral CodeQL ([#572](https://github.com/team-telnyx/telnyx-node/issues/572)) ([5e9d1cf](https://github.com/team-telnyx/telnyx-node/commit/5e9d1cf9d05c44a0df5f9c5a39e6227042106e53))
+
 ## [7.35.0](https://github.com/team-telnyx/telnyx-node/compare/v7.34.0...v7.35.0) (2026-12-12)
 
 

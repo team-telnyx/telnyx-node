@@ -1,6 +1,7 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../../../core/resource';
+import * as DeletedAPI from '../assistants/deleted';
 import * as ConversationInsightsAPI from './conversation-insights';
 import {
   ConversationInsightRetrieveAggregatesParams,
@@ -42,7 +43,6 @@ import {
   InsightTemplateGroupDetail,
   InsightTemplateGroupsDefaultFlatPagination,
 } from './insight-groups/insight-groups';
-import * as RunsAPI from '../assistants/tests/test-suites/runs';
 import { APIPromise } from '../../../core/api-promise';
 import { buildHeaders } from '../../../internal/headers';
 import { RequestOptions } from '../../../internal/request-options';
@@ -275,7 +275,7 @@ export interface ConversationListResponse {
 export interface ConversationRetrieveConversationsInsightsResponse {
   data: Array<ConversationRetrieveConversationsInsightsResponse.Data>;
 
-  meta: RunsAPI.Meta;
+  meta: DeletedAPI.InferenceEmbeddingMeta;
 }
 
 export namespace ConversationRetrieveConversationsInsightsResponse {
@@ -437,6 +437,13 @@ export interface ConversationAddMessageParams {
    * Body param
    */
   content?: string;
+
+  /**
+   * Body param: When the message turn ended. On user messages, the time
+   * end-of-speech was detected; on assistant messages, the time the response
+   * finished. Optional on message create; null while the message has not ended.
+   */
+  ended_at?: string | null;
 
   /**
    * Body param

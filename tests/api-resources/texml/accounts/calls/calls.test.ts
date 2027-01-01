@@ -87,7 +87,7 @@ describe('resource calls', () => {
         MachineDetectionBeepSpectralMinPurity: 0.8,
         MachineDetectionBeepSpectralRejectFaxCng: true,
         MachineDetectionBeepSpectralWindow: 100,
-        MachineDetectionPromptEndTimeout: 5000,
+        MachineDetectionPromptEndTimeout: 30000,
         MachineDetectionSilenceTimeout: 2000,
         MachineDetectionSpeechEndThreshold: 2000,
         MachineDetectionSpeechThreshold: 2000,

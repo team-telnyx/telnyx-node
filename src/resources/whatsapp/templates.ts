@@ -12,8 +12,7 @@ import { RequestOptions } from '../../internal/request-options';
  */
 export class Templates extends APIResource {
   /**
-   * Returns WhatsApp message templates owned by the authenticated account, including
-   * their current review state.
+   * Retrieve the WhatsApp message templates for your WhatsApp Business Accounts.
    *
    * @example
    * ```ts
@@ -28,15 +27,15 @@ export class Templates extends APIResource {
     options?: RequestOptions,
   ): PagePromise<WhatsappTemplateDataDefaultFlatPagination, Shared.WhatsappTemplateData> {
     return this._client.getAPIList(
-      '/v2/whatsapp/message_templates',
+      '/whatsapp/message_templates',
       DefaultFlatPagination<Shared.WhatsappTemplateData>,
       { query, ...options },
     );
   }
 
   /**
-   * Creates a WhatsApp message template for review and subsequent use in template
-   * messages.
+   * Create a new WhatsApp message template. Templates must be approved by WhatsApp
+   * before they can be used in messages.
    *
    * @example
    * ```ts
@@ -50,7 +49,7 @@ export class Templates extends APIResource {
    * ```
    */
   create(body: TemplateCreateParams, options?: RequestOptions): APIPromise<TemplateCreateResponse> {
-    return this._client.post('/v2/whatsapp/message_templates', { body, ...options });
+    return this._client.post('/whatsapp/message_templates', { body, ...options });
   }
 }
 

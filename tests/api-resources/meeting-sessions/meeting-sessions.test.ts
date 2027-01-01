@@ -76,6 +76,7 @@ describe('resource meetingSessions', () => {
       recording_retention: { days: 30 },
       recording_screenshare_participants: 'overlap',
       recording_view: 'speaker_view',
+      sign_in: { login_group_id: 'blg_Ab12Cd34Ef56Gh78', mode: 'only_if_required' },
       speak_on_enter: 'x',
       summarize_on_end: true,
       voice: 'x',

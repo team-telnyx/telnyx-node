@@ -26,6 +26,16 @@ export {
   type AgentGatewaysDefaultFlatPagination,
 } from './agent-gateways';
 export {
+  CaCertificates,
+  type AgentGatewayCaCertificate,
+  type AgentGatewayCaCertificateResponse,
+  type CaCertificateListParams,
+  type CaCertificateCreateParams,
+  type CaCertificateDeleteParams,
+  type CaCertificateRetrieveParams,
+  type AgentGatewayCaCertificatesDefaultFlatPagination,
+} from './ca-certificates';
+export {
   Guardrails,
   type AgentGatewayGuardrail,
   type AgentGatewayGuardrailResponse,

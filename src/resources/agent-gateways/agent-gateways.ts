@@ -16,6 +16,17 @@ import {
   AgentGatewayShownAuth,
   AgentGatewayStaticAuth,
 } from './apis';
+import * as CaCertificatesAPI from './ca-certificates';
+import {
+  AgentGatewayCaCertificate,
+  AgentGatewayCaCertificateResponse,
+  AgentGatewayCaCertificatesDefaultFlatPagination,
+  CaCertificateCreateParams,
+  CaCertificateDeleteParams,
+  CaCertificateListParams,
+  CaCertificateRetrieveParams,
+  CaCertificates,
+} from './ca-certificates';
 import * as GuardrailsAPI from './guardrails';
 import {
   AgentGatewayGuardrail,
@@ -97,6 +108,7 @@ export class AgentGateways extends APIResource {
     this._client,
   );
   teams: TeamsAPI.Teams = new TeamsAPI.Teams(this._client);
+  caCertificates: CaCertificatesAPI.CaCertificates = new CaCertificatesAPI.CaCertificates(this._client);
 
   /**
    * Lists the account's Agent Gateway instances, newest first, one page at a time.
@@ -509,6 +521,7 @@ AgentGateways.McpServers = McpServers;
 AgentGateways.Policies = Policies;
 AgentGateways.PolicyAttachments = PolicyAttachments;
 AgentGateways.Teams = Teams;
+AgentGateways.CaCertificates = CaCertificates;
 
 export declare namespace AgentGateways {
   export {
@@ -601,5 +614,16 @@ export declare namespace AgentGateways {
     type TeamCreateParams as TeamCreateParams,
     type TeamDeleteParams as TeamDeleteParams,
     type TeamUpdateParams as TeamUpdateParams,
+  };
+
+  export {
+    CaCertificates as CaCertificates,
+    type AgentGatewayCaCertificate as AgentGatewayCaCertificate,
+    type AgentGatewayCaCertificateResponse as AgentGatewayCaCertificateResponse,
+    type AgentGatewayCaCertificatesDefaultFlatPagination as AgentGatewayCaCertificatesDefaultFlatPagination,
+    type CaCertificateListParams as CaCertificateListParams,
+    type CaCertificateCreateParams as CaCertificateCreateParams,
+    type CaCertificateDeleteParams as CaCertificateDeleteParams,
+    type CaCertificateRetrieveParams as CaCertificateRetrieveParams,
   };
 }

@@ -10,8 +10,8 @@ import { path } from '../../../internal/utils/path';
  */
 export class ConversationalComponents extends APIResource {
   /**
-   * Returns the conversational components configured for the specified WhatsApp
-   * phone number.
+   * Retrieve the conversational components configuration for a WhatsApp phone
+   * number.
    *
    * @example
    * ```ts
@@ -22,15 +22,12 @@ export class ConversationalComponents extends APIResource {
    * ```
    */
   list(phoneNumber: string, options?: RequestOptions): APIPromise<ConversationalComponentListResponse> {
-    return this._client.get(
-      path`/v2/whatsapp/phone_numbers/${phoneNumber}/conversational_components`,
-      options,
-    );
+    return this._client.get(path`/whatsapp/phone_numbers/${phoneNumber}/conversational_components`, options);
   }
 
   /**
-   * Updates the conversational components configured for the specified WhatsApp
-   * phone number.
+   * Update the conversational components configuration, such as welcome messages and
+   * commands, for a WhatsApp phone number.
    *
    * @example
    * ```ts
@@ -51,7 +48,7 @@ export class ConversationalComponents extends APIResource {
     body: ConversationalComponentPatchAllParams,
     options?: RequestOptions,
   ): APIPromise<ConversationalComponentPatchAllResponse> {
-    return this._client.patch(path`/v2/whatsapp/phone_numbers/${phoneNumber}/conversational_components`, {
+    return this._client.patch(path`/whatsapp/phone_numbers/${phoneNumber}/conversational_components`, {
       body,
       ...options,
     });

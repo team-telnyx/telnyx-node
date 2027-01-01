@@ -1,6 +1,7 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../../../../core/resource';
+import * as MissionsAPI from '../missions';
 import * as EventsAPI from './events';
 import {
   EventData,
@@ -37,7 +38,6 @@ import {
   TelnyxAgentUnlinkParams,
   TelnyxAgents,
 } from './telnyx-agents';
-import * as TestSuitesRunsAPI from '../../assistants/tests/test-suites/runs';
 import { APIPromise } from '../../../../core/api-promise';
 import {
   DefaultFlatPagination,
@@ -274,7 +274,7 @@ export interface MissionRunResponse {
 export interface MissionRunsListResponse {
   data: Array<MissionRunData>;
 
-  meta: TestSuitesRunsAPI.Meta;
+  meta: MissionsAPI.InferenceMissionsMeta;
 }
 
 export type RunStatus = 'pending' | 'running' | 'paused' | 'succeeded' | 'failed' | 'cancelled';

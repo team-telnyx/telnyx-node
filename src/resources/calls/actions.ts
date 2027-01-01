@@ -1181,6 +1181,67 @@ export interface CallControlCommandResultWithConversationID {
 }
 
 /**
+ * Background audio that Conversation Relay loops under the relay session. It
+ * starts with the session and stops when the session ends, so no `playback_stop`
+ * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+ * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+ * URL, plays silence without returning an error. This is the same setting as the
+ * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+ * attributes; see
+ * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+ */
+export type ConversationRelayBackgroundAudio =
+  | ConversationRelayBackgroundAudio.PredefinedMedia
+  | ConversationRelayBackgroundAudio.MediaURL
+  | ConversationRelayBackgroundAudio.MediaName;
+
+export namespace ConversationRelayBackgroundAudio {
+  export interface PredefinedMedia {
+    /**
+     * Select from predefined media options.
+     */
+    type: 'predefined_media';
+
+    /**
+     * The predefined media to use. `silence` plays no background audio.
+     */
+    value: 'office' | 'silence';
+
+    /**
+     * Volume level for the predefined background audio, from 0.0 to 1.0 in 0.1
+     * increments. `0.0` plays silence.
+     */
+    volume?: 0 | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1;
+  }
+
+  export interface MediaURL {
+    /**
+     * Provide a direct URL to an audio file. The audio loops during the relay session.
+     */
+    type: 'media_url';
+
+    /**
+     * Absolute HTTP(S) URL of an MP3 or WAV file.
+     */
+    value: string;
+  }
+
+  export interface MediaName {
+    /**
+     * Reference a previously uploaded media by its name from Telnyx Media Storage.
+     */
+    type: 'media_name';
+
+    /**
+     * The `media_name` of a media asset created with the
+     * [Media Storage API](/api-reference/media-storage-api/upload-media). The audio
+     * loops during the relay session.
+     */
+    value: string;
+  }
+}
+
+/**
  * Controls when caller input can interrupt assistant speech. `any` allows speech
  * or DTMF interruptions; `none` disables interruptions; `speech` allows speech
  * only; `dtmf` allows DTMF only.
@@ -1952,19 +2013,15 @@ export interface TranscriptionConfig {
    * code-switching; language codes (`en`, `es`, `de`, `fr`, `pt`, `it`, `tr`, `nl`,
    * `sv`, `no`, `da`, `fi`, `hi`, `vi`, `ar`, `he`, `ja`, `zh`, `ur`, `ru`, `ko`,
    * `ca`, `gl`, `ro`, `et`, `fa`, `yue`, `af`, `mr`, `zu`, `xh`, `nn`) bias the
-   * session to that language. For `humain/realtime`, supported values are `ar`,
-   * `en`, `codeswitch` (Arabic/English code-switching), and `auto` (resolves
-   * server-side to code-switching). Unlike other models, `humain/realtime` does not
-   * fall back to `auto` when `language` is omitted — omitting it applies `en`
-   * instead. For `reson8/turns`, supported values are `auto` (or unset) for
-   * automatic language detection, and the language codes `nl`, `en`, `fr`, `fy`,
-   * `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the transcription language. For
-   * `cohere/ar-stt`, supported values are `ar` and `en`; unlike other models, this
-   * model does not auto-detect and defaults to `ar` when `language` is omitted. For
-   * `speechmatics/linden-1`, there is no auto-detect; set a code from Speechmatics'
-   * Realtime language list (see `SpeechmaticsTranscriptionLanguage`); unset defaults
-   * to `en`, while an explicit `auto`, `auto_beta`, or `multi` is rejected (unlike
-   * `speechmatics/standard`, which defaults to `en`). For
+   * session to that language. For `reson8/turns`, supported values are `auto` (or
+   * unset) for automatic language detection, and the language codes `nl`, `en`,
+   * `fr`, `fy`, `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the transcription
+   * language. For `cohere/ar-stt`, supported values are `ar` and `en`; unlike other
+   * models, this model does not auto-detect and defaults to `ar` when `language` is
+   * omitted. For `speechmatics/linden-1`, there is no auto-detect; set a code from
+   * Speechmatics' Realtime language list (see `SpeechmaticsTranscriptionLanguage`);
+   * unset defaults to `en`, while an explicit `auto`, `auto_beta`, or `multi` is
+   * rejected (unlike `speechmatics/standard`, which defaults to `en`). For
    * `fish/transcribe-stream-2`, supported values are `auto` (or unset) and `ar`,
    * `cs`, `da`, `de`, `el`, `en`, `es`, `fa`, `fi`, `fr`, `hi`, `hu`, `id`, `it`,
    * `ja`, `ko`, `mk`, `ms`, `nl`, `pl`, `pt`, `ro`, `ru`, `sv`, `th`, `tl`, `tr`,
@@ -1996,8 +2053,6 @@ export interface TranscriptionConfig {
    *   detection.
    * - `omi-health/omi-med-stt-v1` for English-only medical transcription
    *   (Parakeet-based).
-   * - `humain/realtime` for live streaming transcription with native Arabic and
-   *   Arabic/English code-switching support.
    * - `reson8/turns` for live streaming turn-based transcription of 10 European
    *   languages with automatic language detection.
    * - `fish/transcribe-stream-2` for live streaming turn-based transcription with
@@ -2033,7 +2088,6 @@ export interface TranscriptionConfig {
     | 'soniox/stt-rt-v6'
     | 'nvidia/parakeet-v3'
     | 'omi-health/omi-med-stt-v1'
-    | 'humain/realtime'
     | 'reson8/turns'
     | 'fish/transcribe-stream-2'
     | 'cohere/ar-stt'
@@ -2439,24 +2493,6 @@ export namespace TranscriptionEngineGoogleConfig {
   }
 }
 
-export interface TranscriptionEngineHumainConfig {
-  /**
-   * The language of the audio to be transcribed. `codeswitch` enables Arabic/English
-   * code-switching. `auto` resolves server-side to code-switching.
-   */
-  language?: 'ar' | 'en' | 'codeswitch' | 'auto';
-
-  /**
-   * Engine identifier for Humain transcription service
-   */
-  transcription_engine?: 'Humain';
-
-  /**
-   * The model to use for transcription.
-   */
-  transcription_model?: 'humain/realtime';
-}
-
 export interface TranscriptionEngineParakeetConfig {
   /**
    * Whether to send also interim results. If set to false, only final results will
@@ -2729,7 +2765,6 @@ export interface TranscriptionStartRequest {
     | 'Speechmatics'
     | 'Soniox'
     | 'Parakeet'
-    | 'Humain'
     | 'Reson8'
     | 'Cohere'
     | 'FishAudio'
@@ -2758,7 +2793,6 @@ export interface TranscriptionStartRequest {
     | TranscriptionEngineSpeechmaticsConfig
     | TranscriptionEngineSonioxConfig
     | TranscriptionEngineParakeetConfig
-    | TranscriptionEngineHumainConfig
     | TranscriptionEngineReson8Config
     | TranscriptionEngineFishAudioConfig
     | TranscriptionEngineCohereConfig
@@ -3784,7 +3818,7 @@ export interface ActionGatherUsingAIParams {
    *   `Max`, `TTS2`.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
    *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
-   *   `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
+   *   `s2-pro`, `drama-3`. `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -3793,10 +3827,6 @@ export interface ActionGatherUsingAIParams {
    *   `voice_settings` to configure `speed` (0.7 to 1.3) and `reduce_silence`.
    * - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`,
    *   `ara`, `rex`, `sal`, `leo`.
-   * - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-   *   `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`,
-   *   `abdullah-ar`. Native Arabic (Saudi dialect) and English voices only — no
-   *   `ModelId` segment.
    */
   voice?: string;
 
@@ -3963,7 +3993,7 @@ export interface ActionGatherUsingSpeakParams {
    *   `BALANCED`, `CREATIVE`), supported by `TTS2` only.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
    *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
-   *   `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
+   *   `s2-pro`, `drama-3`. `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -3972,10 +4002,6 @@ export interface ActionGatherUsingSpeakParams {
    *   `voice_settings` to configure `speed` (0.7 to 1.3) and `reduce_silence`.
    * - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`,
    *   `ara`, `rex`, `sal`, `leo`.
-   * - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-   *   `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`,
-   *   `abdullah-ar`. Native Arabic (Saudi dialect) and English voices only — no
-   *   `ModelId` segment.
    *
    * For service_level basic, you may define the gender of the speaker (male or
    * female).
@@ -4900,7 +4926,7 @@ export interface ActionSpeakParams {
    *   `BALANCED`, `CREATIVE`), supported by `TTS2` only.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
    *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
-   *   `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
+   *   `s2-pro`, `drama-3`. `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -4909,10 +4935,6 @@ export interface ActionSpeakParams {
    *   `voice_settings` to configure `speed` (0.7 to 1.3) and `reduce_silence`.
    * - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`,
    *   `ara`, `rex`, `sal`, `leo`.
-   * - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-   *   `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`,
-   *   `abdullah-ar`. Native Arabic (Saudi dialect) and English voices only — no
-   *   `ModelId` segment.
    *
    * For service_level basic, you may define the gender of the speaker (male or
    * female).
@@ -5277,7 +5299,6 @@ export interface ActionStartTranscriptionParams {
     | 'Speechmatics'
     | 'Soniox'
     | 'Parakeet'
-    | 'Humain'
     | 'Reson8'
     | 'Cohere'
     | 'FishAudio'
@@ -5306,7 +5327,6 @@ export interface ActionStartTranscriptionParams {
     | TranscriptionEngineSpeechmaticsConfig
     | TranscriptionEngineSonioxConfig
     | TranscriptionEngineParakeetConfig
-    | TranscriptionEngineHumainConfig
     | TranscriptionEngineReson8Config
     | TranscriptionEngineFishAudioConfig
     | TranscriptionEngineCohereConfig
@@ -5755,7 +5775,7 @@ export namespace ActionTransferParams {
      * Maximum time Telnyx waits, in milliseconds, for the iOS call-screening prompt to
      * end after Premium AMD initially detects a `machine`. Used when
      * `answering_machine_detection` is `premium_ios_call_screening_detection`.
-     * Defaults to 5000 milliseconds.
+     * Defaults to 30000 milliseconds.
      */
     prompt_end_timeout_millis?: number;
 
@@ -6024,7 +6044,7 @@ export interface ActionStartConversationRelayParams {
    *   `Max`, `TTS2`.
    * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
    *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
-   *   `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
+   *   `s2-pro`, `drama-3`. `VoiceId` is a Fish Voice-Library reference ID.
    * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
    *   Supported model: `tts-rt-v2`. Browse the catalog via the
    *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -6033,26 +6053,23 @@ export interface ActionStartConversationRelayParams {
    *   `voice_settings` to configure `speed` (0.7 to 1.3) and `reduce_silence`.
    * - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`,
    *   `ara`, `rex`, `sal`, `leo`.
-   * - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-   *   `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`,
-   *   `abdullah-ar`. Native Arabic (Saudi dialect) and English voices only — no
-   *   `ModelId` segment.
    */
   voice?: string;
 
   /**
-   * The settings associated with the voice selected
+   * The settings associated with the voice selected. `background_audio` sets audio
+   * that loops under the relay session for its whole duration.
    */
   voice_settings?:
-    | ElevenLabsVoiceSettings
-    | TelnyxVoiceSettings
-    | AwsVoiceSettings
-    | Shared.MinimaxVoiceSettings
-    | Shared.AzureVoiceSettings
-    | Shared.ResembleVoiceSettings
-    | Shared.InworldVoiceSettings
-    | Shared.XaiVoiceSettings
-    | SonioxVoiceSettings;
+    | ActionStartConversationRelayParams.ElevenLabsVoiceSettings
+    | ActionStartConversationRelayParams.TelnyxVoiceSettings
+    | ActionStartConversationRelayParams.AwsVoiceSettings
+    | ActionStartConversationRelayParams.MinimaxVoiceSettings
+    | ActionStartConversationRelayParams.AzureVoiceSettings
+    | ActionStartConversationRelayParams.ResembleVoiceSettings
+    | ActionStartConversationRelayParams.InworldVoiceSettings
+    | ActionStartConversationRelayParams.XAIVoiceSettings
+    | ActionStartConversationRelayParams.SonioxVoiceSettings;
 }
 
 export namespace ActionStartConversationRelayParams {
@@ -6115,6 +6132,132 @@ export namespace ActionStartConversationRelayParams {
      * Language-specific TTS and transcription settings.
      */
     languages?: Array<CallsAPI.ConversationRelayLanguage>;
+  }
+
+  export interface ElevenLabsVoiceSettings extends ActionsAPI.ElevenLabsVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface TelnyxVoiceSettings extends ActionsAPI.TelnyxVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface AwsVoiceSettings extends ActionsAPI.AwsVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface MinimaxVoiceSettings extends Shared.MinimaxVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface AzureVoiceSettings extends Shared.AzureVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface ResembleVoiceSettings extends Shared.ResembleVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface InworldVoiceSettings extends Shared.InworldVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface XAIVoiceSettings extends Shared.XaiVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
+  }
+
+  export interface SonioxVoiceSettings extends ActionsAPI.SonioxVoiceSettings {
+    /**
+     * Background audio that Conversation Relay loops under the relay session. It
+     * starts with the session and stops when the session ends, so no `playback_stop`
+     * command is needed. `volume` applies to `predefined_media` only. An unrecognized
+     * `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+     * URL, plays silence without returning an error. This is the same setting as the
+     * TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+     * attributes; see
+     * [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+     */
+    background_audio?: ActionsAPI.ConversationRelayBackgroundAudio;
   }
 }
 
@@ -6333,6 +6476,7 @@ export declare namespace Actions {
     type AwsVoiceSettings as AwsVoiceSettings,
     type CallControlCommandResult as CallControlCommandResult,
     type CallControlCommandResultWithConversationID as CallControlCommandResultWithConversationID,
+    type ConversationRelayBackgroundAudio as ConversationRelayBackgroundAudio,
     type ConversationRelayInterruptible as ConversationRelayInterruptible,
     type ConversationRelayTranscriptionEngineConfig as ConversationRelayTranscriptionEngineConfig,
     type DeepgramEnglishTranscriptionLanguage as DeepgramEnglishTranscriptionLanguage,
@@ -6364,7 +6508,6 @@ export declare namespace Actions {
     type TranscriptionEngineDeepgramConfig as TranscriptionEngineDeepgramConfig,
     type TranscriptionEngineFishAudioConfig as TranscriptionEngineFishAudioConfig,
     type TranscriptionEngineGoogleConfig as TranscriptionEngineGoogleConfig,
-    type TranscriptionEngineHumainConfig as TranscriptionEngineHumainConfig,
     type TranscriptionEngineParakeetConfig as TranscriptionEngineParakeetConfig,
     type TranscriptionEngineReson8Config as TranscriptionEngineReson8Config,
     type TranscriptionEngineSonioxConfig as TranscriptionEngineSonioxConfig,

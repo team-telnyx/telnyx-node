@@ -172,6 +172,7 @@ export {
   Missions,
   type EventsListResponse,
   type ExecutionMode,
+  type InferenceMissionsMeta,
   type MissionData,
   type MissionResponse,
   type MissionCloneMissionResponse,
